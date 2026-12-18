@@ -34,7 +34,7 @@ ${table(['Part', 'What it is', 'Where'], [
 ${table(['Item', 'Minimum', 'Recommended'], [
   ['Windows', 'Windows Server 2019', 'Windows Server 2022 Standard, fully updated'],
   ['CPU / memory', '2 cores, 4 GB free RAM for HR &amp; Payroll', '4 cores, 8–16 GB total RAM (more if SQL Server shares the server)'],
-  ['Disk', '5 GB free', 'SSD; data on a separate disk (e.g. <code>D:\\HRPayrollData</code>), 20 GB+ for 10 years of attendance and backups'],
+  ['Disk', '5 GB free', 'SSD; data on a separate disk (e.g. <code>D:\\HRPayrollData</code>), 20 GB+ for 10 years of attendance and backups. Program and data drives must be <b>NTFS</b> (or ReFS); setup refuses exFAT/FAT32.'],
   ['Rights', 'Local Administrator to install', '—'],
   ['Network', 'Static IP address', 'An internal DNS name, e.g. <code>hr.company.local</code> or <code>hr.company.com</code>'],
 ], ['20%', '34%'])}
@@ -55,7 +55,7 @@ ${steps([
   'Answer the questions: company name, administrator email and name, edition (<b>full</b> with FBR/EOBI/PF/gratuity, or <b>lite</b> for a small business) and, if you have one, the address users will open.',
   'Choose the drives. Setup lists the server\'s disks with their free space and asks for the <b>program folder</b> (default <code>C:\\HRPayroll</code>, about 250 MB: application, database engine, settings) and the <b>data folder</b> (database, documents, backups, logs; it grows over time). For the data folder it suggests the non-system disk with the most free space, e.g. <code>D:\\HRPayrollData</code>. Press Enter to accept, type another folder, or type just a drive letter (e.g. <code>D</code>) to use the suggested folder name on that drive. Only local fixed disks are accepted (no network drives, USB sticks or drive roots).',
   'Setup shows a summary (company, administrator, program and data folders). Type <b>Y</b> to install or <b>N</b> to stop without changing anything.',
-  'Setup checks the server (rights, free ports, disk), copies the files, creates the built-in database, the tables and the first administrator, starts both services, opens the firewall port, schedules the nightly backup and checks that the application answers. It takes about 5 minutes.',
+  'Setup first checks the server and shows each result as <b>[ OK ]</b> or <b>[ !! ]</b>: Windows version and administrator rights, pending Windows restart, NTFS drives and free space, another or a half-finished installation (it offers to stop and remove what a failed attempt left; a database it did not create is never deleted), the Microsoft Visual C++ runtime (installed from the package if missing), Task Scheduler and Firewall, free ports (offers the next free port), and a Microsoft Defender exclusion for the database folder. If HR &amp; Payroll is already installed it offers to <b>update</b> it instead. Then it copies the files, creates the built-in database, the tables and the first administrator, starts both services, opens the firewall port, schedules the nightly backup and checks that the application answers. It takes about 5 minutes.',
   'At the end it shows the address, the administrator email and, if you did not choose one, a <b>generated password</b> (shown once, on screen only: the setup log in %TEMP% stops before it is shown). A summary without the password is saved in <code>C:\\HRPayroll\\config\\install-summary.txt</code>.',
 ])}
 ${note('Keep a copy of the settings file off the server', '<code>C:\\HRPayroll\\config\\.env</code> holds <b>BACKUP_ENCRYPTION_KEY</b>. Without it no backup can be restored. Copy the file to a safe place (password manager, encrypted USB stick in a safe) right after installation.', 'bad')}
@@ -208,7 +208,8 @@ ${table(['Problem', 'Cause and fix'], [
   ['Setup: "The package is incomplete"', 'Extract the whole zip (not only Setup.cmd) and run it from the extracted folder.'],
   ['Browser: site cannot be reached', 'Check the status tool; check the firewall rule profile (Domain/Private) and that you use the right port.'],
   ['"Request origin is not allowed"', 'The address you typed is not in the allowed list. Add it to ALLOWED_ORIGINS in config\\.env and restart the application.'],
-  ['HR Payroll Database does not start', 'See <code>C:\\HRPayrollData\\logs\\postgresql</code>. Common: disk full, or antivirus locking database files.'],
+  ['HR Payroll Database does not start', 'During setup the reason is printed on screen (from the Windows event log). Later: see <code>C:\\HRPayrollData\\logs\\postgresql</code>. Common: disk full, or antivirus locking database files.'],
+  ['Setup stopped half-way', 'Fix the cause shown and run <b>Setup.cmd</b> again: it removes the unfinished database and services of the failed attempt by itself.'],
   ['HR Payroll Application stops again and again', 'See <code>C:\\HRPayrollData\\logs\\app</code>. Common: a typing error in .env, or a certificate path that does not exist.'],
   ['Backup failed (logs\\backup.log)', 'Disk full, or the share in BackupCopyTo not writable by the server\'s computer account.'],
   ['Browser on another PC: page stays blank, console shows ERR_SSL_PROTOCOL_ERROR', 'Fixed in 2026.11.08: plain <code>http://</code> addresses no longer tell browsers to switch to HTTPS. After updating, open the address in a private window once (or clear the site data) so the browser forgets the old instruction.'],

@@ -1,7 +1,7 @@
 // node --test server/legacy-import/cyberap.test.cjs
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { normalizeCnic, dayStatus, mapDay, mapEmployee, createContext, addRow, createTrailingAbsentFilter } = require('./cyberap.cjs');
+const { normalizeCnic, dayStatus, mapDay, mapEmployee, createContext, addRow, createTrailingAbsentFilter, legacyRecordForRow } = require('./cyberap.cjs');
 
 const header = {
   dayColumns: {
@@ -151,4 +151,20 @@ test('profile fields are real employee fields; withheld, per-day allowances and 
   assert.equal(plain.legacy.salaryWithheld, undefined);
   assert.equal(plain.legacy.dailyAllowanceGiven, undefined);
   assert.equal(plain.fatherName, undefined);
+});
+
+test('archive keys stay unique when a table repeats its first column', () => {
+  const ctx = createContext({ companyId: 'c1' });
+  const keys = [
+    legacyRecordForRow('employee_shift', { employee_id: 7, shift_id: 1 }, 1, ctx),
+    legacyRecordForRow('employee_shift', { employee_id: 7, shift_id: 2 }, 2, ctx),
+    legacyRecordForRow('employee_shift', { employee_id: 7, shift_id: 3 }, 3, ctx),
+    legacyRecordForRow('employee_shift', { employee_id: 8, shift_id: 1 }, 4, ctx),
+    legacyRecordForRow('branch', { branch_id: 7, branch_name: 'Main' }, 1, ctx),
+  ].map(r => `${r.kind}/${r.legacy_id}`);
+  assert.deepEqual(keys, ['employee_shift/7', 'employee_shift/7#2', 'employee_shift/7#3', 'employee_shift/8', 'branch/7']);
+  // A fresh import of the same package gives the same keys.
+  const again = createContext({ companyId: 'c1' });
+  assert.equal(legacyRecordForRow('employee_shift', { employee_id: 7 }, 1, again).legacy_id, '7');
+  assert.equal(legacyRecordForRow('employee_shift', { employee_id: 7 }, 2, again).legacy_id, '7#2');
 });

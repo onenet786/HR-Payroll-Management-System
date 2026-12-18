@@ -12,6 +12,9 @@
 ; removes it like the current one. The appId is unchanged, so the same install/uninstall registry keys are used.
 !define LEGACY_NAME "Bin Ishaq Attendance Kiosk"
 !define LEGACY_EXE "Bin Ishaq Attendance Kiosk.exe"
+; Second former name (AlJannatMall builds, up to 1.0.49).
+!define LEGACY2_NAME "AlJannatMall Attendance Kiosk"
+!define LEGACY2_EXE "AlJannatMall Attendance Kiosk.exe"
 
 ; An upgrade proposes the previous install folder (registry InstallLocation). When that is the old-named folder
 ; (...\Bin Ishaq Attendance Kiosk, 27 characters with the backslash), install into ...\<new name> next to it
@@ -20,6 +23,12 @@
   StrCpy $R9 "$INSTDIR" "" -27
   ${If} $R9 == "\${LEGACY_NAME}"
     StrCpy $R8 "$INSTDIR" -27
+    StrCpy $INSTDIR "$R8\${APP_FILENAME}"
+  ${EndIf}
+  ; Same for ...\AlJannatMall Attendance Kiosk (30 characters with the backslash).
+  StrCpy $R9 "$INSTDIR" "" -30
+  ${If} $R9 == "\${LEGACY2_NAME}"
+    StrCpy $R8 "$INSTDIR" -30
     StrCpy $INSTDIR "$R8\${APP_FILENAME}"
   ${EndIf}
 !macroend
@@ -43,7 +52,7 @@
   Pop $0
   ${Do}
     ; PowerShell exits 0 once no kiosk or bridge process is left, 1 if some survive.
-    nsExec::Exec `"$PowerShellPath" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Stop-Service -Name '${BRIDGE_SERVICE}' -Force -ErrorAction SilentlyContinue; $$n = @('${PRODUCT_FILENAME}', '${LEGACY_NAME}', 'URU4500Bridge'); for ($$i = 0; $$i -lt 10; $$i++) { $$p = Get-Process -Name $$n -ErrorAction SilentlyContinue; if (-not $$p) { exit 0 }; $$p | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700 }; if (Get-Process -Name $$n -ErrorAction SilentlyContinue) { exit 1 } else { exit 0 }"`
+    nsExec::Exec `"$PowerShellPath" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Stop-Service -Name '${BRIDGE_SERVICE}' -Force -ErrorAction SilentlyContinue; $$n = @('${PRODUCT_FILENAME}', '${LEGACY_NAME}', '${LEGACY2_NAME}', 'URU4500Bridge'); for ($$i = 0; $$i -lt 10; $$i++) { $$p = Get-Process -Name $$n -ErrorAction SilentlyContinue; if (-not $$p) { exit 0 }; $$p | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700 }; if (Get-Process -Name $$n -ErrorAction SilentlyContinue) { exit 1 } else { exit 0 }"`
     Pop $0
     ${If} $0 == 0
       ${Break}
@@ -54,6 +63,8 @@
     nsExec::Exec `"$SYSDIR\taskkill.exe" /F /T /IM "${APP_EXECUTABLE_FILENAME}"`
     Pop $0
     nsExec::Exec `"$SYSDIR\taskkill.exe" /F /T /IM "${LEGACY_EXE}"`
+    Pop $0
+    nsExec::Exec `"$SYSDIR\taskkill.exe" /F /T /IM "${LEGACY2_EXE}"`
     Pop $0
     nsExec::Exec `"$SYSDIR\taskkill.exe" /F /IM "URU4500Bridge.exe"`
     Pop $0
@@ -89,6 +100,7 @@
   ${EndIf}
   ${If} ${FileExists} "$previousDir\${APP_EXECUTABLE_FILENAME}"
   ${OrIf} ${FileExists} "$previousDir\${LEGACY_EXE}"
+  ${OrIf} ${FileExists} "$previousDir\${LEGACY2_EXE}"
     DetailPrint "Uninstalling the previous version from $previousDir..."
     StrCpy $1 0
     ${Do}
@@ -120,6 +132,13 @@
 
 !macro customInstall
   Var /GLOBAL bridgeExe
+  ; Shortcuts and auto-start entries of the former names point at the removed program: remove them.
+  Delete "$DESKTOP\${LEGACY_NAME}.lnk"
+  Delete "$DESKTOP\${LEGACY2_NAME}.lnk"
+  Delete "$SMPROGRAMS\${LEGACY_NAME}.lnk"
+  Delete "$SMPROGRAMS\${LEGACY2_NAME}.lnk"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.${LEGACY_NAME}"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.${LEGACY2_NAME}"
   StrCpy $bridgeExe "$INSTDIR\resources\uru4500-bridge\URU4500Bridge.exe"
   ; The bridge must run in the user's session; remove the legacy service and the old per-user startup task so
   ; neither grabs port 15896 from session 0 or starts a second copy.
@@ -155,5 +174,6 @@
     ; A full uninstall also stops the kiosk starting at Windows login.
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${AUTOSTART_VALUE}"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.${LEGACY_NAME}"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.${LEGACY2_NAME}"
   ${EndIf}
 !macroend

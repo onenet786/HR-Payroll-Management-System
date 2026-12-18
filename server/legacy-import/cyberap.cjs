@@ -126,6 +126,7 @@ function createContext({ companyId }) {
     headName: new Map(),
     employees: new Map(), // legacy employee id -> { id, status, branchId }
     branchByName: new Map(),
+    legacyIdSeen: new Map(), // "table\u0000first column value" -> times seen (archive keys)
   };
 }
 
@@ -578,7 +579,16 @@ async function insertLegacyRecords(db, records) {
 function legacyRecordForRow(table, row, index, ctx) {
   const keys = Object.keys(row);
   const firstKey = keys[0];
-  const legacyId = row[firstKey] !== null && row[firstKey] !== undefined ? String(row[firstKey]) : `row-${index}`;
+  const baseId = row[firstKey] !== null && row[firstKey] !== undefined ? String(row[firstKey]) : `row-${index}`;
+  // The first column is the key, but in some CyberAP tables it is not unique (e.g. several rows per employee). Repeats
+  // are numbered (#2, #3...) so no row overwrites another and one batch never holds the same key twice (PostgreSQL
+  // refuses that: "ON CONFLICT DO UPDATE command cannot affect row a second time"). The first occurrence keeps the
+  // plain value, so tables with a real unique key keep the keys earlier imports gave them; a re-import of the same
+  // package produces the same keys.
+  const seenKey = `${table}\u0000${baseId}`;
+  const occurrence = (ctx.legacyIdSeen.get(seenKey) || 0) + 1;
+  ctx.legacyIdSeen.set(seenKey, occurrence);
+  const legacyId = occurrence === 1 ? baseId : `${baseId}#${occurrence}`;
   const employeeLegacyId = row.employee_id;
   const year = num(row.salary_year || row.attendance_year || row.loan_year || row.sale_year);
   const month = num(row.salary_month || row.attendance_month || row.loan_month || row.sale_month);
@@ -838,5 +848,5 @@ module.exports = {
   SOURCE, WIPE_TABLES, LEGACY_TABLES_SQL,
   readPackage, analyzePackage, importPackage, wipeBusinessData, currentDataCounts, ensureLegacyTables,
   // exported for tests
-  normalizeCnic, dayStatus, mapDay, mapEmployee, refreshImportedEmployees, mapMasters, createContext, addRow, createTrailingAbsentFilter, ids,
+  normalizeCnic, dayStatus, mapDay, mapEmployee, refreshImportedEmployees, mapMasters, createContext, addRow, createTrailingAbsentFilter, ids, legacyRecordForRow,
 };

@@ -9,6 +9,7 @@
 //   payload\runtime\node\                  portable Node.js (checksum verified against nodejs.org)
 //   payload\runtime\pgsql\                 PostgreSQL engine only (bin, lib, share) — no pgAdmin, docs or Stack Builder
 //   payload\runtime\winsw\WinSW-x64.exe    runs Node.js as a Windows service
+//   payload\runtime\vcredist\vc_redist.x64.exe  Microsoft Visual C++ runtime; setup installs it only when missing
 //   docs\HR-Payroll-Windows-Server-Guide.pdf (when built)
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -130,6 +131,16 @@ console.log(`• WinSW ${WINSW_VERSION}`);
 const winsw = await download(`https://github.com/winsw/winsw/releases/download/v${WINSW_VERSION}/WinSW-x64.exe`, path.join(cache, `WinSW-${WINSW_VERSION}-x64.exe`));
 copy(winsw, path.join(stage, 'payload', 'runtime', 'winsw', 'WinSW-x64.exe'));
 
+// ── 5b. Microsoft Visual C++ runtime (the PostgreSQL engine needs it; clean servers may lack it) ────────────────
+console.log('• Microsoft Visual C++ runtime');
+const vcRedist = await download('https://aka.ms/vs/17/release/vc_redist.x64.exe', path.join(cache, 'vc_redist.x64.exe'));
+if (process.platform === 'win32') {
+  // Only a file signed by Microsoft goes into the package (setup checks the signature again before running it).
+  const signer = execFileSync('powershell.exe', ['-NoProfile', '-Command', `$s = Get-AuthenticodeSignature -LiteralPath '${vcRedist.replace(/'/g, "''")}'; "$($s.Status)|$($s.SignerCertificate.Subject)"`], { encoding: 'utf8' }).trim();
+  if (!/^Valid\|.*O=Microsoft Corporation/.test(signer)) { fs.rmSync(vcRedist, { force: true }); throw new Error(`vc_redist.x64.exe is not validly signed by Microsoft (${signer}). Run again.`); }
+}
+copy(vcRedist, path.join(stage, 'payload', 'runtime', 'vcredist', 'vc_redist.x64.exe'));
+
 // ── 6. setup scripts, guide, manifest ────────────────────────────────────────
 console.log('• Setup scripts');
 const setupSrc = path.join(here, 'setup');
@@ -166,7 +177,7 @@ fs.writeFileSync(path.join(stage, 'README.txt'), [
   'if the new version does not answer it switches back automatically.',
   '',
 ].join('\r\n'));
-const manifest = { version, builtAt: new Date().toISOString(), node: NODE_VERSION, nodeSha256: expectedNode, postgresql: pgOrigin, winsw: `${WINSW_VERSION} sha256 ${sha256(winsw)}`, runtimeDependencies: deps };
+const manifest = { version, builtAt: new Date().toISOString(), node: NODE_VERSION, nodeSha256: expectedNode, postgresql: pgOrigin, winsw: `${WINSW_VERSION} sha256 ${sha256(winsw)}`, vcRedist: `sha256 ${sha256(vcRedist)}`, runtimeDependencies: deps };
 fs.writeFileSync(path.join(stage, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
 // ── 7. zip ───────────────────────────────────────────────────────────────────

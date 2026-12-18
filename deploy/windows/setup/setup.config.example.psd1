@@ -19,6 +19,9 @@
   AppPort       = 8080          # HTTP port (with HTTPS: redirects to HTTPS)
   DbPort        = 5433          # embedded database, localhost only (5433 avoids any other PostgreSQL)
 
+  # Microsoft Defender: exclude the database folder (pgdata) from scanning (faster, no locked database files)
+  DefenderExclusion = $true
+
   # HTTPS (optional). Either a PFX file, or PEM certificate + key (e.g. from win-acme)
   HttpsPfxPath  = ''
   HttpsPfxPassphrase = ''

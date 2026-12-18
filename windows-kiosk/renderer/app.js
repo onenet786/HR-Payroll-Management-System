@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   AlJannatMall Attendance Kiosk — Professional Frontend
+   Attendance Kiosk — Professional Frontend
    ═══════════════════════════════════════════════════════════════════════════ */
 
 'use strict';
@@ -85,6 +85,8 @@ const el = {
   pinConfirmField:id('pinConfirmField'),
   pinConfirmInput:id('pinConfirmInput'),
   pinError:       id('pinError'),
+  pinHint:        id('pinHint'),
+  pinShow:        id('pinShow'),
   pinCancel:      id('pinCancel'),
   pinClose:       id('pinClose'),
   pinConfirm:     id('pinConfirm'),
@@ -2043,6 +2045,7 @@ function handlePunchResult(result) {
     clearPreview();
     api.getState().then(state => {
       kioskState = state;
+      renderBrand();
       refreshTodayFeed();
       renderDirectory(el.dirSearch.value);
     }).catch(() => refreshTodayFeed());
@@ -2436,6 +2439,7 @@ async function performSync() {
   try {
     const { report } = await api.sync();
     kioskState = await api.getState();
+    renderBrand();
     updateRegistrationBanner();
     applyModeSecurity();
     const errs = report.errors?.length || 0;
@@ -2482,8 +2486,34 @@ function closePinDialog(value) {
   resolve(value);
 }
 
+// PIN typing help. Urdu/Arabic keyboards type ۱۲۳ instead of 123 and a number pad with Num Lock off types
+// nothing; behind password dots both looked like "must be 6 to 12 digits". Digits of those scripts become 0-9,
+// anything else is dropped, and the dialog says how many digits it has.
+let pinSetupMode = false;
+function toAsciiDigits(value) {
+  return String(value || '').replace(/[\u0660-\u0669\u06F0-\u06F9\uFF10-\uFF19]/g, ch => {
+    const code = ch.charCodeAt(0);
+    return String(code - (code >= 0xFF10 ? 0xFF10 : code >= 0x06F0 ? 0x06F0 : 0x0660));
+  });
+}
+function cleanPinField(input) {
+  const clean = toAsciiDigits(input.value).replace(/\D/g, '').slice(0, 12);
+  if (input.value !== clean) input.value = clean;
+}
+function updatePinHint(numLockOff = false) {
+  const count = el.pinInput.value.length;
+  if (numLockOff) { el.pinHint.textContent = 'Num Lock is off: press Num Lock, then type the PIN.'; el.pinHint.style.color = '#fbbf24'; return; }
+  el.pinHint.style.color = '#9fb3cf';
+  if (!count) { el.pinHint.textContent = pinSetupMode ? 'Digits only, 6 to 12.' : 'Digits only.'; return; }
+  el.pinHint.textContent = `${count} digit${count === 1 ? '' : 's'}${pinSetupMode && count < 6 ? ` \u2013 ${6 - count} more needed` : ''}`;
+}
+
 function askPin({ title, text, setup = false, error = '' }) {
   if (pinResolver) return Promise.resolve(null);
+  pinSetupMode = setup;
+  el.pinShow.checked = false;
+  el.pinInput.type = 'password';
+  el.pinConfirmInput.type = 'password';
   el.pinTitle.textContent = title;
   el.pinText.textContent = text;
   el.pinLabel.textContent = setup ? 'New admin PIN (6 to 12 digits)' : 'Admin PIN';
@@ -2492,14 +2522,23 @@ function askPin({ title, text, setup = false, error = '' }) {
   el.pinError.classList.toggle('hidden', !error);
   el.pinInput.value = '';
   el.pinConfirmInput.value = '';
+  updatePinHint();
   el.pinOverlay.classList.remove('hidden');
   el.pinOverlay.setAttribute('aria-hidden', 'false');
   requestAnimationFrame(() => el.pinInput.focus());
   return new Promise(resolve => {
     pinResolver = resolve;
     el.pinConfirm.onclick = () => {
-      const pin = el.pinInput.value.trim();
-      if (setup && pin !== el.pinConfirmInput.value.trim()) {
+      cleanPinField(el.pinInput);
+      cleanPinField(el.pinConfirmInput);
+      const pin = el.pinInput.value;
+      if (setup && (pin.length < 6 || pin.length > 12)) {
+        el.pinError.textContent = pin.length ? `The PIN needs 6 to 12 digits; you typed ${pin.length}.` : 'No digits were typed. On a number pad, switch Num Lock on.';
+        el.pinError.classList.remove('hidden');
+        el.pinInput.focus();
+        return;
+      }
+      if (setup && pin !== el.pinConfirmInput.value) {
         el.pinError.textContent = 'The two PINs do not match.';
         el.pinError.classList.remove('hidden');
         el.pinConfirmInput.focus();
@@ -2645,7 +2684,17 @@ function serverInUseText(registration) {
   return `Server in use: ${registration.portalUrl}${role}`;
 }
 
+// Heading: the registered client's name, so one installer serves every company.
+function renderBrand() {
+  const node = document.getElementById('brandName');
+  if (!node) return;
+  const client = kioskState?.deviceRegistration?.registered ? String(kioskState.deviceRegistration.clientName || '').trim() : '';
+  node.textContent = client ? `${client} Attendance` : 'Attendance Kiosk';
+  document.title = node.textContent;
+}
+
 function renderRegistration(registration) {
+  renderBrand();
   const registered = !!registration?.registered;
   updateRegistrationBanner();
   const client = registration?.clientName ? ` for ${registration.clientName}` : '';
@@ -3066,7 +3115,17 @@ function bindEvents() {
   el.stChangePin?.addEventListener('click', changeAdminPin);
   el.pinCancel.addEventListener('click', () => closePinDialog(null));
   el.pinClose.addEventListener('click', () => closePinDialog(null));
+  for (const input of [el.pinInput, el.pinConfirmInput]) {
+    input.addEventListener('input', () => { cleanPinField(input); updatePinHint(); });
+  }
+  el.pinShow.addEventListener('change', () => {
+    const type = el.pinShow.checked ? 'text' : 'password';
+    el.pinInput.type = type;
+    el.pinConfirmInput.type = type;
+  });
   el.pinOverlay.addEventListener('keydown', e => {
+    // Number pad with Num Lock off sends arrows/Home/End instead of digits.
+    if (/^Numpad\d$/.test(e.code) && e.getModifierState && !e.getModifierState('NumLock')) updatePinHint(true);
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePinDialog(null); }
     if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); el.pinConfirm.click(); }
   });
@@ -3219,6 +3278,7 @@ function bindEvents() {
     // Refresh state after auto-sync
     api.getState().then(s => {
       kioskState = s;
+      renderBrand();
       applyModeSecurity();
       refreshTodayFeed();
       renderDirectory(el.dirSearch.value);
@@ -3263,6 +3323,7 @@ async function boot() {
 
   try {
     kioskState = await api.getState();
+    renderBrand();
     updateRegistrationBanner();
 
     // Terminal info

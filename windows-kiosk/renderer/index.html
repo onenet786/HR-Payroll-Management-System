@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; font-src 'self' data:; connect-src 'self' https: wss: https://mcs.binishaqsoft.com wss://mcs.binishaqsoft.com http://localhost:* http://127.0.0.1:* ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'" />
 
-  <title>AlJannatMall Attendance Kiosk</title>
+  <title>Attendance Kiosk</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -18,7 +18,7 @@
       <div class="brand">
         <div class="brand-logo">AJ</div>
         <div class="brand-text">
-          <div class="brand-name">AlJannatMall Attendance Kiosk</div>
+          <div class="brand-name" id="brandName">Attendance Kiosk</div>
           <div class="brand-sub"><span id="terminalLine">Attendance Terminal · Initializing…</span> <span class="app-version" id="appVersion"></span></div>
         </div>
       </div>
@@ -353,6 +353,10 @@
         <p class="message-text" id="pinText"></p>
         <label class="form-field full" style="margin-top:12px"><span class="form-label" id="pinLabel">PIN</span><input id="pinInput" class="form-input" type="password" inputmode="numeric" autocomplete="off" maxlength="12" /></label>
         <label class="form-field full hidden" id="pinConfirmField" style="margin-top:10px"><span class="form-label">Repeat the PIN</span><input id="pinConfirmInput" class="form-input" type="password" inputmode="numeric" autocomplete="off" maxlength="12" /></label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px">
+          <span id="pinHint" style="font-size:12.5px;color:#9fb3cf" aria-live="polite"></span>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#9fb3cf;cursor:pointer;white-space:nowrap"><input type="checkbox" id="pinShow" /> Show PIN</label>
+        </div>
         <p class="message-detail hidden" id="pinError" role="alert"></p>
       </div>
       <footer class="message-footer">

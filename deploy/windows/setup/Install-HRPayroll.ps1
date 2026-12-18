@@ -112,6 +112,30 @@ Write-Host ''
 Write-Host "HR & Payroll - Windows Server setup  (version $version)" -ForegroundColor Green
 if ($Portable) { Write-Host '(portable test mode: no services, firewall rule or scheduled task)' -ForegroundColor Yellow }
 
+# -- Already installed? -------------------------------------------------------
+# An existing installation is updated (safety backup first, automatic switch back if the new version fails), never
+# installed over.
+. (Join-Path $here 'hrpayroll-common.ps1')
+if (-not $Portable) {
+  $existing = $null
+  try { $existing = Get-HRInstall $(if ($installDirGiven) { $InstallDir } else { '' }) } catch { $existing = $null }
+  if ($existing) {
+    $existingDir = Split-Path -Parent $existing.configDir
+    Write-Host ''
+    Write-Host "    HR & Payroll $($existing.release) is already installed in $existingDir." -ForegroundColor Yellow
+    if ($existing.release -eq $version) {
+      Write-Host '    This version is already installed: nothing to do.'
+      Write-Host "    Check it with: powershell -ExecutionPolicy Bypass -File `"$existingDir\tools\hrpayroll-status.ps1`""
+      Stop-Transcript | Out-Null; exit 0
+    }
+    if ($unattended) { Fail "HR & Payroll is already installed in $existingDir. To update it, run Update.cmd from this package." }
+    if ((Ask "Update it to $version now? It takes a safety backup first and switches back by itself if the new version fails. (Y/N)" 'Y') -notmatch '^[Yy]') { Write-Host 'Cancelled. Nothing was changed.'; Stop-Transcript | Out-Null; exit 1 }
+    Stop-Transcript | Out-Null
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $here 'Update-HRPayroll.ps1') -InstallDir $existingDir
+    exit $LASTEXITCODE
+  }
+}
+
 # -- Drives and folders -------------------------------------------------------
 # Local fixed disks only (DriveType 3): network drives and USB sticks are not suitable for a database.
 function Get-FixedDrives { @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Sort-Object DeviceID) }
@@ -188,24 +212,157 @@ $vendorPassword = RandomPassword 15
 $useHttps = [bool]($httpsPfx -or ($httpsCert -and $httpsKey))
 
 # -- Checks -------------------------------------------------------------------
+# Every check prints [ OK ], or says what is wrong and offers a safe fix. Unattended (-ConfigFile) the safe fixes
+# are applied by themselves. Nothing that could hold real data is ever deleted.
 Step 'Checking this server'
+function Ok($text) { Write-Host "    [ OK ] $text" -ForegroundColor Green }
+function Warn($text) { Write-Host "    [ !! ] $text" -ForegroundColor Yellow }
+function Confirm-Fix([string]$question, [bool]$default = $true) {
+  if ($unattended) { return $default }
+  return ((Ask "           $question (Y/N)" $(if ($default) { 'Y' } else { 'N' })) -match '^[Yy]')
+}
+function Stop-Setup([string]$text) { Write-Host ''; Write-Host "    $text" -ForegroundColor Yellow; Write-Host 'Setup stopped.'; Stop-Transcript | Out-Null; exit 1 }
+function Test-InInstallDir([string]$path) { return [bool]($path -and $path.IndexOf("$InstallDir\", [StringComparison]::OrdinalIgnoreCase) -ge 0) }
+function Get-PortOwner([int]$port) {
+  try {
+    $conn = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Stop | Select-Object -First 1
+    $proc = Get-Process -Id $conn.OwningProcess -ErrorAction Stop
+    return "$($proc.ProcessName) (process $($proc.Id))"
+  } catch { return 'another program' }
+}
+
+# Windows, rights, package
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $Portable -and -not $isAdmin) { Fail 'Run setup as Administrator (right-click Setup.cmd -> Run as administrator).' }
-$os = (Get-CimInstance Win32_OperatingSystem).Caption
-Info "Windows: $os"
+$osInfo = Get-CimInstance Win32_OperatingSystem
+if (-not [Environment]::Is64BitOperatingSystem) { Fail 'HR & Payroll needs 64-bit Windows.' }
+if ([int]$osInfo.BuildNumber -lt 17763) { Fail "Windows $($osInfo.Caption) is too old: Windows Server 2019 / Windows 10 (1809) or newer is needed." }
+if ($PSVersionTable.PSVersion.Major -lt 5) { Fail 'Windows PowerShell 5.1 is needed.' }
+Ok "Windows: $($osInfo.Caption) (64-bit)$(if ($isAdmin) { ', running as administrator' })"
 foreach ($required in @('app\server.cjs', 'runtime\node\node.exe', 'runtime\pgsql\bin\postgres.exe', 'runtime\winsw\WinSW-x64.exe')) {
-  if (-not (Test-Path (Join-Path $payload $required))) { Fail "The package is incomplete: payload\$required is missing." }
+  if (-not (Test-Path (Join-Path $payload $required))) { Fail "The package is incomplete: payload\$required is missing. Extract the whole zip again." }
 }
-if (Test-Path (Join-Path $InstallDir 'config\install.json')) { Fail "HR & Payroll is already installed in $InstallDir. Use Update-HRPayroll.ps1 to update it." }
-if (Test-Path (Join-Path $DataDir 'pgdata\PG_VERSION')) { Fail "$DataDir\pgdata already holds a database. Choose another DataDir or remove it first." }
-if (-not (PortFree $DbPort)) { $DbPort = FirstFreePort ($DbPort + 1); Info "Database port in use; using $DbPort." }
-$listenPort = if ($useHttps) { $httpsPort } else { $AppPort }
-if (-not (PortFree $listenPort)) { Fail "Port $listenPort is already in use on this server. Set AppPort/HttpsPort to a free port." }
-if ($useHttps -and -not (PortFree $AppPort)) { Fail "Port $AppPort (HTTP -> HTTPS redirect) is in use. Set AppPort to a free port." }
+Ok "Package $version complete"
+if (Test-Path (Join-Path $InstallDir 'config\install.json')) { Fail "HR & Payroll is already installed in $InstallDir. To update it, run Update.cmd from this package." }
+$rebootPending = (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') -or (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired')
+if ($rebootPending) {
+  Warn 'Windows is waiting for a restart (updates). Restarting first is safer.'
+  if (-not (Confirm-Fix 'Continue without restarting?' $true)) { Stop-Setup 'Restart the server, then run Setup.cmd again.' }
+} else { Ok 'No Windows restart pending' }
+
+# Drives: the database needs file permissions (NTFS or ReFS): on exFAT/FAT32 anyone could read the database and
+# backups, and the database service cannot be given its own rights.
+foreach ($folder in @($InstallDir, $DataDir)) {
+  try { $fs = ([IO.DriveInfo]::new((Split-Path -Qualifier $folder))).DriveFormat } catch { $fs = '' }
+  if ($fs -and $fs -notin @('NTFS', 'ReFS')) { Fail "Drive $(Split-Path -Qualifier $folder) uses $fs. HR & Payroll needs an NTFS drive: choose a folder on another drive (e.g. C:), or format this drive as NTFS." }
+}
 $drive = (Split-Path -Qualifier $DataDir).TrimEnd(':')
 $freeGb = [math]::Round((Get-PSDrive $drive).Free / 1GB, 1)
-Info "Free space on ${drive}: $freeGb GB"
-if ($freeGb -lt 5) { Fail "At least 5 GB free on $drive is needed for the database, documents and backups." }
+if ($freeGb -lt 5) { Fail "At least 5 GB free on ${drive}: is needed for the database, documents and backups (free: $freeGb GB)." }
+Ok "Drives: NTFS, $freeGb GB free on ${drive}:"
+
+# Another installation, or what an unfinished setup left behind. A setup that stopped half-way leaves a marker next
+# to its new, still empty database; only such a database is removed. Anything that belongs to another folder stops
+# setup instead of being touched.
+$setupMarker = Join-Path $DataDir 'setup-incomplete.txt'
+$leftovers = New-Object Collections.Generic.List[string]
+$svcLeft = @(); $taskLeft = $null; $fwLeft = @(); $pgDataLeft = $false
+if (-not $Portable) {
+  foreach ($svcName in @('HRPayrollApp', 'HRPayrollDB')) {
+    $svc = Get-CimInstance Win32_Service -Filter "Name='$svcName'" -ErrorAction SilentlyContinue
+    if (-not $svc) { continue }
+    if (-not (Test-InInstallDir $svc.PathName)) { Fail "Another HR & Payroll installation is registered on this server (service $svcName -> $($svc.PathName)). To update it, run Update.cmd; to replace it, run its tools\Uninstall-HRPayroll.ps1 first." }
+    $svcLeft += $svcName; $leftovers.Add("service `"$($svc.DisplayName)`" ($($svc.State))")
+  }
+  $taskLeft = Get-ScheduledTask -TaskName 'HR Payroll Nightly Backup' -ErrorAction SilentlyContinue
+  if ($taskLeft) {
+    if (-not (Test-InInstallDir (($taskLeft.Actions | ForEach-Object { $_.Arguments }) -join ' '))) { Fail 'Another HR & Payroll installation has a backup task on this server ("HR Payroll Nightly Backup"). Uninstall it first.' }
+    $leftovers.Add('scheduled task "HR Payroll Nightly Backup"')
+  }
+  $fwLeft = @(Get-NetFirewallRule -Group 'HR Payroll' -ErrorAction SilentlyContinue)
+  if ($fwLeft) { $leftovers.Add("firewall rule(s): $(($fwLeft | ForEach-Object { $_.DisplayName }) -join ', ')") }
+}
+$procLeft = @(Get-Process node, postgres -ErrorAction SilentlyContinue | Where-Object { Test-InInstallDir $_.Path })
+if ($procLeft) { $leftovers.Add("$($procLeft.Count) running program(s) from $InstallDir ($((($procLeft | ForEach-Object { $_.ProcessName }) | Select-Object -Unique) -join ', '))") }
+$pgDataDir = Join-Path $DataDir 'pgdata'
+if (Test-Path (Join-Path $pgDataDir 'PG_VERSION')) {
+  if (-not (Test-Path $setupMarker)) { Fail "$pgDataDir already holds a database that this setup did not create. It is never deleted automatically: choose another data folder, or move that folder away first if it is not needed." }
+  $pgDataLeft = $true; $leftovers.Add("the unfinished, empty database in $pgDataDir")
+} elseif (Test-Path $pgDataDir) {
+  $pgDataLeft = $true; $leftovers.Add("an incomplete database folder $pgDataDir (no database in it)")
+}
+if ($leftovers.Count) {
+  Warn 'An earlier setup attempt stopped half-way and left:'
+  foreach ($item in $leftovers) { Write-Host "           - $item" }
+  if (-not (Confirm-Fix 'Stop and remove these, then continue?' $true)) { Stop-Setup 'Nothing was removed. Remove them, then run Setup.cmd again.' }
+  foreach ($svcName in $svcLeft) { Stop-Service $svcName -Force -ErrorAction SilentlyContinue; & sc.exe delete $svcName | Out-Null }
+  foreach ($svcName in $svcLeft) {
+    for ($try = 0; $try -lt 15 -and (Get-Service $svcName -ErrorAction SilentlyContinue); $try++) { Start-Sleep -Seconds 1 }
+    if (Get-Service $svcName -ErrorAction SilentlyContinue) { Fail "Windows has not finished removing the old service $svcName. Close the Services window and Task Manager, or restart the server, then run Setup.cmd again." }
+  }
+  Get-Process node, postgres -ErrorAction SilentlyContinue | Where-Object { Test-InInstallDir $_.Path } | Stop-Process -Force -ErrorAction SilentlyContinue
+  if ($taskLeft) { Unregister-ScheduledTask -TaskName 'HR Payroll Nightly Backup' -Confirm:$false -ErrorAction SilentlyContinue }
+  if ($fwLeft) { $fwLeft | Remove-NetFirewallRule -ErrorAction SilentlyContinue }
+  if ($pgDataLeft) {
+    for ($try = 0; $try -lt 10 -and (Test-Path $pgDataDir); $try++) { Remove-Item $pgDataDir -Recurse -Force -ErrorAction SilentlyContinue; if (Test-Path $pgDataDir) { Start-Sleep -Seconds 1 } }
+    if (Test-Path $pgDataDir) { Fail "Could not remove $pgDataDir. Restart the server and run Setup.cmd again." }
+  }
+  Remove-Item $setupMarker -Force -ErrorAction SilentlyContinue
+  Ok 'Removed what the earlier attempt left'
+} else { Ok 'No other or unfinished installation found' }
+
+# Microsoft Visual C++ runtime: the database engine cannot start without it. Clean servers may lack it; the package
+# carries Microsoft's installer (its signature is checked before it runs).
+$system32 = if ([Environment]::Is64BitProcess) { "$env:SystemRoot\System32" } else { "$env:SystemRoot\Sysnative" }
+function Get-MissingVcDlls { @('vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') | Where-Object { -not (Test-Path (Join-Path $system32 $_)) } }
+$vcMissing = @(Get-MissingVcDlls)
+if ($vcMissing) {
+  Warn "Microsoft Visual C++ runtime is missing ($($vcMissing -join ', ')); the database engine needs it."
+  $vcRedist = Join-Path $payload 'runtime\vcredist\vc_redist.x64.exe'
+  if (-not (Test-Path $vcRedist)) { Fail 'Install "Microsoft Visual C++ Redistributable 2015-2022 (x64)" from https://aka.ms/vs/17/release/vc_redist.x64.exe, then run Setup.cmd again.' }
+  $signature = Get-AuthenticodeSignature -LiteralPath $vcRedist
+  if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { Fail 'The Visual C++ runtime in this package is not validly signed by Microsoft. Download the package again.' }
+  if (-not (Confirm-Fix 'Install it now from this package (Microsoft installer)?' $true)) { Stop-Setup 'Install it, then run Setup.cmd again.' }
+  $vc = Start-Process -FilePath $vcRedist -ArgumentList '/install', '/quiet', '/norestart' -Wait -PassThru
+  if ($vc.ExitCode -notin @(0, 1638, 3010)) { Fail "The Visual C++ runtime did not install (exit code $($vc.ExitCode))." }
+  if (@(Get-MissingVcDlls)) { Fail 'The Visual C++ runtime is still missing after installing it. Restart the server and run Setup.cmd again.' }
+  Ok "Microsoft Visual C++ runtime installed$(if ($vc.ExitCode -eq 3010) { ' (Windows wants a restart some time later; setup can go on)' })"
+} else { Ok 'Microsoft Visual C++ runtime present' }
+
+# Windows services setup relies on
+if (-not $Portable) {
+  $scheduler = Get-Service Schedule -ErrorAction SilentlyContinue
+  if (-not $scheduler -or $scheduler.Status -ne 'Running') { Fail 'The Windows "Task Scheduler" service is not running; the nightly backup needs it. Start it, then run Setup.cmd again.' }
+  $firewall = Get-Service MpsSvc -ErrorAction SilentlyContinue
+  if ($firewall -and $firewall.Status -eq 'Running') { Ok 'Task Scheduler and Windows Firewall running' }
+  else { Warn 'Windows Firewall is off: other PCs can reach the application, but so can everything else on the network.' }
+}
+
+# Ports
+if (-not (PortFree $DbPort)) { $DbPort = FirstFreePort ($DbPort + 1); Ok "Database port $DbPort (the usual one is taken)" } else { Ok "Database port $DbPort free" }
+if ($useHttps) {
+  foreach ($port in @($httpsPort, $AppPort)) { if (-not (PortFree $port)) { Fail "Port $port is used by $(Get-PortOwner $port). Free it, or set HttpsPort/AppPort to a free port." } }
+  Ok "Ports $httpsPort (HTTPS) and $AppPort free"
+} elseif (-not (PortFree $AppPort)) {
+  $freePort = FirstFreePort ($AppPort + 1)
+  Warn "Port $AppPort is used by $(Get-PortOwner $AppPort)."
+  if ($unattended -or -not (Confirm-Fix "Use port $freePort for HR & Payroll instead?" $true)) { Fail "Port $AppPort is in use. Free it, or set AppPort to a free port." }
+  $AppPort = $freePort
+  Ok "Application port $AppPort"
+} else { Ok "Application port $AppPort free" }
+
+# Antivirus: a database folder that is scanned on every write is slow, and a scan can lock a database file.
+if (-not $Portable -and (Get-Command Add-MpPreference -ErrorAction SilentlyContinue)) {
+  $defender = $null
+  try { $defender = Get-MpComputerStatus -ErrorAction Stop } catch { }
+  if ($defender -and $defender.AntivirusEnabled) {
+    $exclude = if ($unattended) { if ($cfg.ContainsKey('DefenderExclusion')) { [bool]$cfg['DefenderExclusion'] } else { $true } } else { Confirm-Fix "Microsoft Defender is on. Exclude the database folder ($pgDataDir) from scanning? Recommended for databases." $true }
+    if ($exclude) {
+      try { Add-MpPreference -ExclusionPath $pgDataDir -ErrorAction Stop; Ok "Defender: $pgDataDir excluded from scanning" }
+      catch { Warn "Defender exclusion not set ($($_.Exception.Message)). Add it by hand if the database is slow." }
+    } else { Ok 'Defender: database folder is scanned (no exclusion)' }
+  }
+}
 
 # -- Files --------------------------------------------------------------------
 Step "Copying files to $InstallDir"
@@ -232,6 +389,25 @@ Set-Content -Path $pwFile -Value $superPassword -NoNewline -Encoding ASCII
 try {
   Run (Join-Path $pgBin 'initdb.exe') @('-D', $pgData, '-U', 'postgres', '-A', 'scram-sha-256', "--pwfile=$pwFile", '-E', 'UTF8', '--locale=C') -Quiet
 } finally { Remove-Item $pwFile -Force -ErrorAction SilentlyContinue }
+Set-Content -Path $setupMarker -Encoding ASCII -Value 'HR & Payroll setup has not finished. Running setup again removes the unfinished database in pgdata.'
+$dbStartedAt = Get-Date
+# Why the database did not start: the service writes its startup errors to the Windows Application event log,
+# later ones go to its log folder.
+function Show-DbStartError {
+  $events = @()
+  try { $events += @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'PostgreSQL'; StartTime = $dbStartedAt } -MaxEvents 8 -ErrorAction Stop) } catch { }
+  try { $events += @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Service Control Manager'; StartTime = $dbStartedAt } -MaxEvents 20 -ErrorAction Stop | Where-Object { $_.Message -match 'HR Payroll Database' } | Select-Object -First 3) } catch { }
+  foreach ($e in $events) {
+    $text = if ($e.Message) { $e.Message } else { ($e.Properties | ForEach-Object { $_.Value }) -join ' ' }
+    Write-Host "    [$($e.TimeCreated.ToString('HH:mm:ss')) $($e.ProviderName)] $($text.Trim())" -ForegroundColor Yellow
+  }
+  foreach ($pgLogFile in (Get-ChildItem "$DataDir\logs\postgresql" -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1)) {
+    Write-Host "    --- last lines of $($pgLogFile.Name) ---" -ForegroundColor Yellow
+    Get-Content $pgLogFile.FullName -Tail 15 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "    $_" }
+  }
+  if (-not $events) { Write-Host '    (No message from the database in the event log.)' -ForegroundColor Yellow }
+  Write-Host '    Fix the cause and run Setup.cmd again; the unfinished attempt is removed automatically.' -ForegroundColor Yellow
+}
 $pgLog = ("$DataDir\logs\postgresql").Replace('\', '/')
 # Memory sized to this server (less when SQL Server runs here too); see Get-HRMemoryPlan.
 . (Join-Path $here 'hrpayroll-common.ps1')
@@ -248,7 +424,6 @@ effective_cache_size = $($memoryPlan.effective_cache_size)
 work_mem = $($memoryPlan.work_mem)
 maintenance_work_mem = $($memoryPlan.maintenance_work_mem)
 random_page_cost = 1.1
-effective_io_concurrency = 100
 wal_buffers = 16MB
 password_encryption = scram-sha-256
 timezone = 'Asia/Karachi'
@@ -274,16 +449,34 @@ if ($Portable) {
   $pgStart = [Diagnostics.Process]::Start($psiPg); $pgStart.WaitForExit()
   if ($pgStart.ExitCode -ne 0) { Fail "The database did not start. See $DataDir\logs\postgresql\startup.log." }
 } else {
-  foreach ($path in @($pgData, "$DataDir\logs\postgresql")) { & icacls $path /grant '*S-1-5-20:(OI)(CI)M' /T /Q | Out-Null }  # NETWORK SERVICE
+  # The database service runs as NETWORK SERVICE: it must be able to read the program folder (the engine) BEFORE it
+  # starts. A system drive allows that by default; other drives (e.g. a data volume) often do not.
+  & icacls $InstallDir /grant '*S-1-5-20:(OI)(CI)RX' /T /Q | Out-Null
+  if ($LASTEXITCODE -ne 0) { Fail "Could not give the database service read access to $InstallDir (icacls exit $LASTEXITCODE)." }
+  foreach ($path in @($pgData, "$DataDir\logs\postgresql")) {
+    & icacls $path /grant '*S-1-5-20:(OI)(CI)M' /T /Q | Out-Null  # NETWORK SERVICE
+    if ($LASTEXITCODE -ne 0) { Fail "Could not give the database service access to $path (icacls exit $LASTEXITCODE)." }
+  }
+  # A database service left by an earlier, unfinished setup into this same folder is removed; one that belongs to
+  # another installation is never touched.
+  $oldSvc = Get-CimInstance Win32_Service -Filter "Name='HRPayrollDB'" -ErrorAction SilentlyContinue
+  if ($oldSvc) {
+    if ($oldSvc.PathName -notlike "*$InstallDir\*") { Fail "Another HR & Payroll database service is installed ($($oldSvc.PathName)). Uninstall that installation first." }
+    Info 'Removing the database service left by an earlier setup attempt.'
+    Stop-Service HRPayrollDB -Force -ErrorAction SilentlyContinue
+    & sc.exe delete HRPayrollDB | Out-Null
+    for ($try = 0; $try -lt 15 -and (Get-Service HRPayrollDB -ErrorAction SilentlyContinue); $try++) { Start-Sleep -Seconds 1 }
+    if (Get-Service HRPayrollDB -ErrorAction SilentlyContinue) { Fail 'Windows has not finished removing the old "HR Payroll Database" service. Close the Services window (and Task Manager), or restart the PC, then run Setup.cmd again.' }
+  }
   Run (Join-Path $pgBin 'pg_ctl.exe') @('register', '-N', 'HRPayrollDB', '-U', 'NT AUTHORITY\NetworkService', '-D', $pgData, '-S', 'auto', '-w') -Quiet
   & sc.exe config HRPayrollDB DisplayName= "HR Payroll Database" | Out-Null
   & sc.exe description HRPayrollDB "Embedded PostgreSQL database of HR & Payroll (localhost only)." | Out-Null
   & sc.exe failure HRPayrollDB reset= 86400 actions= restart/10000/restart/10000/restart/60000 | Out-Null
-  Start-Service HRPayrollDB
+  try { Start-Service HRPayrollDB } catch { Write-Host ''; Show-DbStartError; Fail 'The database service (HR Payroll Database) could not start. The reason is shown above.' }
 }
 $ready = $false
 for ($i = 0; $i -lt 30 -and -not $ready; $i++) { & (Join-Path $pgBin 'pg_isready.exe') -h localhost -p $DbPort -q; if ($LASTEXITCODE -eq 0) { $ready = $true } else { Start-Sleep -Seconds 1 } }
-if (-not $ready) { Fail "The database did not start. See $DataDir\logs\postgresql." }
+if (-not $ready) { Write-Host ''; if (-not $Portable) { Show-DbStartError }; Fail "The database did not start. See $DataDir\logs\postgresql." }
 $psql = Join-Path $pgBin 'psql.exe'
 $su = @{ PGPASSWORD = $superPassword }
 Run $psql @('-h', 'localhost', '-p', "$DbPort", '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q', '-c', "CREATE ROLE hr_app LOGIN PASSWORD '$appDbPassword';") $null $su -Quiet
@@ -353,8 +546,8 @@ if ($Portable) {
   $proc = Start-Process -FilePath $nodeExe -ArgumentList 'start.cjs' -WorkingDirectory $configDir -WindowStyle Hidden -PassThru -RedirectStandardOutput "$DataDir\logs\app\app.out.log" -RedirectStandardError "$DataDir\logs\app\app.err.log"
   Set-Content -Path (Join-Path $configDir 'portable.pid') -Value $proc.Id
 } else {
-  # The service account may read the program and settings and write only to the data folders.
-  & icacls $InstallDir /grant '*S-1-5-20:(OI)(CI)RX' /T /Q | Out-Null
+  # The service account may read the program and settings (granted before the database started) and write only to
+  # the data folders.
   foreach ($path in @("$DataDir\documents", "$DataDir\imports", "$DataDir\backups", "$DataDir\logs")) { & icacls $path /grant '*S-1-5-20:(OI)(CI)M' /T /Q | Out-Null }
   # Settings folder: Administrators, SYSTEM and NETWORK SERVICE only. Set on the folder (no /T: folder inheritance
   # flags do not apply to files, and /inheritance:r with /T would leave the files with no permissions at all),
@@ -390,8 +583,10 @@ if ($Portable) {
 
   Step 'Firewall and nightly backup'
   $ports = @($AppPort); if ($useHttps) { $ports += $httpsPort }
-  New-NetFirewallRule -DisplayName 'HR Payroll Application' -Group 'HR Payroll' -Direction Inbound -Protocol TCP -LocalPort $ports -Action Allow -Profile Domain, Private | Out-Null
-  Info "Firewall: TCP $($ports -join ', ') allowed on Domain and Private networks."
+  try {
+    New-NetFirewallRule -DisplayName 'HR Payroll Application' -Group 'HR Payroll' -Direction Inbound -Protocol TCP -LocalPort $ports -Action Allow -Profile Domain, Private -ErrorAction Stop | Out-Null
+    Info "Firewall: TCP $($ports -join ', ') allowed on Domain and Private networks."
+  } catch { Info "Firewall rule not added ($($_.Exception.Message)). Allow TCP $($ports -join ', ') by hand if other PCs cannot connect." }
   $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$toolsDir\hrpayroll-backup.ps1`""
   $trigger = New-ScheduledTaskTrigger -Daily -At $backupTime
   $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
@@ -412,6 +607,7 @@ $install = [ordered]@{
   services = @{ database = 'HRPayrollDB'; app = 'HRPayrollApp' }; portable = [bool]$Portable; company = $CompanyName; edition = $Edition
 }
 ($install | ConvertTo-Json -Depth 4) | Set-Content -Path (Join-Path $configDir 'install.json') -Encoding UTF8
+Remove-Item $setupMarker -Force -ErrorAction SilentlyContinue
 
 # -- Check --------------------------------------------------------------------
 Step 'Checking that HR & Payroll answers'

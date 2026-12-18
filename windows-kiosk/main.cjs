@@ -43,6 +43,8 @@ try {
 // The data folder (%APPDATA%\<name>: store, device key, queued punches, evidence) keeps its original name so a
 // renamed kiosk (productName) upgrades in place without losing data or pairing. Must run before any getPath('userData').
 const LEGACY_PRODUCT_NAME = 'Bin Ishaq Attendance Kiosk';
+// Every name the kiosk had before (installer.nsh lists the same ones): their auto-start entries are removed.
+const FORMER_PRODUCT_NAMES = Object.freeze([LEGACY_PRODUCT_NAME, 'AlJannatMall Attendance Kiosk']);
 if (app.isPackaged) app.setPath('userData', path.join(app.getPath('appData'), LEGACY_PRODUCT_NAME));
 
 dotenv.config({ quiet: true });
@@ -190,7 +192,7 @@ function createSplashWindow() {
       sandbox: true,
     },
   });
-  splashWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml('AlJannatMall Attendance Kiosk', 'Starting terminal, devices, and sync...'))}`);
+  splashWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml('Attendance Kiosk', 'Starting terminal, devices, and sync...'))}`);
   splashWindow.once('ready-to-show', () => {
     if (splashWindow && !splashWindow.isDestroyed()) splashWindow.show();
   });
@@ -463,7 +465,7 @@ function createWindow() {
     kiosk: !!store.terminal.autoFullscreen,
     fullscreen: !!store.terminal.autoFullscreen,
     autoHideMenuBar: true,
-    title: 'AlJannatMall Attendance Kiosk',
+    title: 'Attendance Kiosk',
     icon: getAppIconPath(),
     backgroundColor: '#020c17',
     show: false,
@@ -1299,7 +1301,10 @@ function requireAdmin(action) {
   addEvent('security', `${action} refused: admin PIN not entered`);
   return false;
 }
-const pinText = value => (typeof value === 'string' ? value.slice(0, 64) : '');
+// Urdu/Arabic-Indic and full-width digits count as 0-9 (the screen converts them too).
+const pinText = value => (typeof value === 'string' ? value.slice(0, 64) : '')
+  .replace(/[\u0660-\u0669\u06F0-\u06F9\uFF10-\uFF19]/g, ch => { const c = ch.charCodeAt(0); return String(c - (c >= 0xFF10 ? 0xFF10 : c >= 0x06F0 ? 0x06F0 : 0x0660)); })
+  .replace(/\s+/g, '');
 
 ipcMain.handle('kiosk:admin-status', async () => adminGuard.status());
 ipcMain.handle('kiosk:admin-set-pin', async (_event, pin) => {
@@ -2236,9 +2241,12 @@ if (!gotLock) {
         path: process.execPath,
         args: app.isPackaged ? [] : [path.join(__dirname, 'main.cjs')],
       });
-      // Drop the auto-start entry written under the old product name (it points at the removed program).
-      if (app.isPackaged && app.getName() !== LEGACY_PRODUCT_NAME) {
-        try { app.setLoginItemSettings({ openAtLogin: false, name: `electron.app.${LEGACY_PRODUCT_NAME}` }); } catch { /* not present */ }
+      // Drop the auto-start entries written under earlier product names (they point at the removed program).
+      if (app.isPackaged) {
+        for (const oldName of FORMER_PRODUCT_NAMES) {
+          if (oldName === app.getName()) continue;
+          try { app.setLoginItemSettings({ openAtLogin: false, name: `electron.app.${oldName}` }); } catch { /* not present */ }
+        }
       }
     }
 

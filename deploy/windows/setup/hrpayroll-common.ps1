@@ -99,6 +99,8 @@ function Set-HRFolderPermissions([string]$installRoot, [string]$dataDir) {
 
 # Memory for the embedded database, sized to this server. SQL Server (CyberAP) often runs on the same machine,
 # so the share is smaller when an MSSQL service exists. Returns the settings as name -> value.
+# No effective_io_concurrency: Windows has no posix_fadvise, PostgreSQL accepts only 0 there and REFUSES TO START
+# with any other value in postgresql.conf.
 function Get-HRMemoryPlan {
   $ramMb = [math]::Floor((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1MB)
   $sqlServer = @(Get-Service -Name 'MSSQL*' -ErrorAction SilentlyContinue).Count -gt 0
@@ -109,7 +111,7 @@ function Get-HRMemoryPlan {
   $work = $(if ($ramMb -ge 16000) { 32 } else { 16 })
   return [ordered]@{
     shared_buffers = "${shared}MB"; effective_cache_size = "${cache}MB"; work_mem = "${work}MB"; maintenance_work_mem = "${maint}MB"
-    random_page_cost = '1.1'; effective_io_concurrency = '100'; ramMb = $ramMb; sqlServer = $sqlServer
+    random_page_cost = '1.1'; ramMb = $ramMb; sqlServer = $sqlServer
   }
 }
 
@@ -122,7 +124,7 @@ function Set-HRDatabaseMemory($install) {
   $env:PGPASSWORD = ((Get-Content $adminFile) | Where-Object { $_ -like 'password=*' }) -replace '^password=', ''
   try {
     $psql = Join-Path $install.pgBin 'psql.exe'
-    foreach ($name in @('shared_buffers', 'effective_cache_size', 'work_mem', 'maintenance_work_mem', 'random_page_cost', 'effective_io_concurrency')) {
+    foreach ($name in @('shared_buffers', 'effective_cache_size', 'work_mem', 'maintenance_work_mem', 'random_page_cost')) {
       & $psql -h localhost -p $install.dbPort -U postgres -d postgres -q -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET $name = '$($plan[$name])'" 2>&1 | Out-Null
     }
     & $psql -h localhost -p $install.dbPort -U postgres -d postgres -q -t -A -c "SELECT pg_reload_conf()" 2>&1 | Out-Null

@@ -26,6 +26,8 @@ if ($install.portable) {
   & $pgCtl unregister -N HRPayrollDB 2>$null | Out-Null
   Unregister-ScheduledTask -TaskName 'HR Payroll Nightly Backup' -Confirm:$false -ErrorAction SilentlyContinue
   Get-NetFirewallRule -Group 'HR Payroll' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+  # Defender exclusion that setup may have added for the database folder.
+  try { Remove-MpPreference -ExclusionPath $pgData -ErrorAction Stop } catch { }
 }
 Start-Sleep -Seconds 2
 Set-Location $env:TEMP
