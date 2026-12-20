@@ -12,6 +12,7 @@ import {
 import { Employee, AttendanceLog } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { matchesSearch } from '../data/listSearch';
+import { bridgeErrorText, bridgeErrorHint } from '../utils/bridgeCaptureError';
 import './BiometricDeviceModule.css';
 import {
   FACE_MATCH_MARGIN,
@@ -139,6 +140,7 @@ export function BiometricDeviceModule({
   // ── Capture state ────────────────────────────────────────────────────────────
   const [captureState, setCaptureState] = useState<CaptureState>('idle');
   const [captureQuality, setCaptureQuality] = useState(0);
+  const [captureError, setCaptureError] = useState('');
   const [capturedTemplate, setCapturedTemplate] = useState<string | null>(null);
   const simTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -218,8 +220,11 @@ export function BiometricDeviceModule({
 
     // Errors
     if (msg.status === 'Error' || msg.error) {
+      // The bridge's reason holds no template or personal data: show it, so the cause can be fixed on this PC.
+      const reason = bridgeErrorText(msg);
+      setCaptureError(reason);
       setCaptureState('error');
-      log('✗ Device error [REDACTED]');
+      log(`✗ ${reason}`);
     }
   }, [captureState, captureQuality, log]);
 
@@ -488,6 +493,7 @@ export function BiometricDeviceModule({
     if (captureState === 'scanning') return;
     setCaptureState('scanning');
     setCaptureQuality(0);
+    setCaptureError('');
     setCapturedTemplate(null);
     log('→ Place finger flat on sensor...');
 
@@ -502,6 +508,7 @@ export function BiometricDeviceModule({
       hidReportTimeoutRef.current = setTimeout(() => {
         if (hidCaptureActiveRef.current) {
           hidCaptureActiveRef.current = false;
+          setCaptureError('No HID capture report received from the reader.');
           setCaptureState('error');
           log('✗ No HID capture report received. Verify the device is connected, the browser has permission, and the reader is not claimed by another driver.');
         }
@@ -523,6 +530,7 @@ export function BiometricDeviceModule({
       }
     } else {
       if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+        setCaptureError('Not connected to the fingerprint bridge. Press Connect first.');
         setCaptureState('error');
         log('✗ Not connected. Press Connect first.');
         return;
@@ -1209,6 +1217,12 @@ export function BiometricDeviceModule({
                     {captureState === 'captured' && `Captured ✓ (${captureQuality}%)`}
                     {captureState === 'error' && 'Capture failed'}
                   </p>
+                  {captureState === 'error' && captureError && (
+                    <div className="mx-4 max-w-xl text-center">
+                      <p className="text-xs font-semibold text-rose-700 break-words">{captureError}</p>
+                      <p className="mt-1 text-xs text-slate-600">{bridgeErrorHint(captureError)}</p>
+                    </div>
+                  )}
                   {captureState === 'scanning' && (
                     <div className="flex gap-1">
                       {[0, 1, 2].map(i => (
