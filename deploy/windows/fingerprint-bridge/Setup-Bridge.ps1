@@ -160,7 +160,17 @@ function Restart-Bridge {
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) { Fail 'Right-click Setup-Bridge.cmd and choose "Run as administrator".' }
 
+# Kit number (VERSION.txt, raised by deploy\windows\build-bridge-kit.ps1 on every build), so a PC's bridge can be
+# matched to the zip it came from.
+function Read-KitVersion([string]$dir) {
+  $f = Join-Path $dir 'VERSION.txt'
+  if (Test-Path $f) { $v = (Get-Content $f -TotalCount 1).Trim(); if ($v) { return $v } }
+  return 'unknown (before numbered kits)'
+}
+$KitVersion = Read-KitVersion $PSScriptRoot
+
 if ($Test) {
+  Write-Host "Installed bridge kit: $(Read-KitVersion $InstallDir)" -ForegroundColor White
   $file = Join-Path $InstallDir 'bin\allowed-origins.txt'
   if (-not (Test-Path $file)) { Fail "The bridge is not installed in $InstallDir. Run Setup-Bridge.cmd first." }
   $origins = @(Get-Content $file | ForEach-Object { ($_ -split '#')[0].Trim() } | Where-Object { $_ })
@@ -199,7 +209,7 @@ if (-not [Environment]::Is64BitOperatingSystem) { Fail 'This bridge needs 64-bit
 
 # -- Portal address -------------------------------------------------------------
 Write-Host ''
-Write-Host 'HR & Payroll - Fingerprint Bridge setup' -ForegroundColor White
+Write-Host "HR & Payroll - Fingerprint Bridge setup, kit $KitVersion" -ForegroundColor White
 Write-Host 'Type the address staff use to open the HR portal in the browser on THIS PC, exactly as in the'
 Write-Host 'address bar, e.g. https://170.101.101.55:8443 or https://hr.company.com. Several: separate with commas.'
 $existing = @()
@@ -259,7 +269,7 @@ New-Item -ItemType Directory -Force $bin | Out-Null
 $sameFolder = (Resolve-Path $PSScriptRoot).Path.TrimEnd('\') -ieq (Resolve-Path $InstallDir).Path.TrimEnd('\')
 if (-not $sameFolder) {
   Get-ChildItem $pkgBin -File | Where-Object { $_.Name -ne 'bridge.log' } | Copy-Item -Destination $bin -Force
-  foreach ($f in 'Setup-Bridge.ps1', 'Setup-Bridge.cmd', 'Test-Bridge.cmd', 'Uninstall-Bridge.cmd', 'README.txt') { $p = Join-Path $PSScriptRoot $f; if (Test-Path $p) { Copy-Item $p $InstallDir -Force } }
+  foreach ($f in 'Setup-Bridge.ps1', 'Setup-Bridge.cmd', 'Test-Bridge.cmd', 'Uninstall-Bridge.cmd', 'README.txt', 'VERSION.txt') { $p = Join-Path $PSScriptRoot $f; if (Test-Path $p) { Copy-Item $p $InstallDir -Force } }
 }
 Save-AllowedOrigins $origins
 # Every Windows user of this PC runs the bridge and it writes bridge.log next to itself.
@@ -284,7 +294,7 @@ $good = Show-Test $origins
 Write-Host ''
 if ($good) {
   Write-Host '=====================================================================' -ForegroundColor Green
-  Write-Host ' Fingerprint bridge is installed and accepts the HR portal.' -ForegroundColor Green
+  Write-Host " Fingerprint bridge kit $KitVersion is installed and accepts the HR portal." -ForegroundColor Green
   Write-Host ' 1. Close the browser COMPLETELY (all windows) and open it again.'
   Write-Host ' 2. Open the portal -> Time & Attendance -> Biometric devices. It should say Connected.'
   Write-Host ' Test again any time: C:\HRPayroll-Bridge\Test-Bridge.cmd (as administrator)'

@@ -18,3 +18,5 @@ Installed to C:\HRPayroll-Bridge and started at every Windows login for all user
 Test later:  C:\HRPayroll-Bridge\Test-Bridge.cmd (Run as administrator)
 Add another portal address:  run Setup-Bridge.cmd again.
 Remove:  C:\HRPayroll-Bridge\Uninstall-Bridge.cmd (Run as administrator)
+Which kit is installed:  C:\HRPayroll-Bridge\VERSION.txt (also shown by Setup-Bridge.cmd and Test-Bridge.cmd).
+The zip name carries the same number: HRPayroll-Fingerprint-Bridge-<number>.zip
