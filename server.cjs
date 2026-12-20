@@ -202,7 +202,19 @@ app.use(helmet({
 
 app.use((req, res, next) => {
   const origin = req.get('origin');
-  const allowed = isOriginAllowed(origin);
+  // A page asking its own server is same-origin, not cross-site: Vite marks the JS/CSS tags crossorigin, so the
+  // browser sends Origin even for them. Without this, opening the app by IP or an unlisted address got 403 JSON
+  // for every asset. Only the browser sets Origin, so a forged Host cannot make a victim's request pass.
+  let sameOrigin = false;
+  if (origin && origin !== 'null') {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      const requestHosts = [req.get('host'), ...String(req.get('x-forwarded-host') || '').split(',')]
+        .map(h => String(h || '').trim().toLowerCase()).filter(Boolean);
+      sameOrigin = requestHosts.includes(originHost);
+    } catch { /* malformed Origin: fall through to the list check */ }
+  }
+  const allowed = sameOrigin || isOriginAllowed(origin);
 
   if (origin && allowed) {
     res.setHeader('Access-Control-Allow-Origin', origin === 'null' ? '*' : origin);
