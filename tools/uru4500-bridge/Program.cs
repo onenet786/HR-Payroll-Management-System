@@ -546,10 +546,18 @@ namespace Uru4500Bridge
                 Log("FMD result=" + (fmd == null ? "null" : fmd.ResultCode.ToString()));
                 if (fmd == null || fmd.Data == null || fmd.ResultCode != Constants.ResultCode.DP_SUCCESS)
                 {
+                    // Some PCs (driver/runtime combinations) return DP_NOT_IMPLEMENTED for the image record (FID) even
+                    // though the image itself is fine. Retry from the raw pixels; the result is the same ANSI template.
+                    var raw = CreateFmdFromRawView(capture.Data, resolution);
+                    if (raw != null) fmd = raw;
+                    else LogLoadedModules("dpfj", "dpfpdd");
+                }
+                if (fmd == null || fmd.Data == null || fmd.ResultCode != Constants.ResultCode.DP_SUCCESS)
+                {
                     var reason = fmd == null ? "No FMD result" : fmd.ResultCode.ToString();
                     // Name the reader and resolution: DP_NOT_IMPLEMENTED usually means a reader model or image
                     // resolution this U.are.U runtime (dpfj.dll) cannot turn into a template.
-                    throw new Exception("Template extraction failed: " + reason + " (reader " + FriendlyReaderName(reader.Description.Name) + ", " + resolution + " dpi)");
+                    throw new Exception("Template extraction failed: " + reason + " (reader " + FriendlyReaderName(reader.Description.Name) + ", " + resolution + " dpi, dpfj " + ModulePath("dpfj") + ")");
                 }
 
                 var sn = reader.Description.SerialNumber ?? "URU4500";
@@ -874,7 +882,7 @@ namespace Uru4500Bridge
 
         private static void CheckSecuGenCode(int code, string operation)
         {
-            if (code != 0) throw new Exception(operation + " failed with SecuGen code " + code);
+            if (code != 0) throw new Exception(operation + " failed with SecuGen code " + code + SecuGenCodeText(code));
         }
 
         private static byte[] DecodeSecuGenTemplate(string template)
@@ -891,7 +899,7 @@ namespace Uru4500Bridge
             if (method == null) throw new MissingMethodException(target.GetType().FullName, methodName);
             var result = method.Invoke(target, args);
             var code = Convert.ToInt32(result ?? 0);
-            if (code != 0) throw new Exception(methodName + " failed with SecuGen code " + code);
+            if (code != 0) throw new Exception(methodName + " failed with SecuGen code " + code + SecuGenCodeText(code));
             return result;
         }
 
@@ -968,6 +976,70 @@ namespace Uru4500Bridge
 
         // The template library (dpfj.dll) extracts from 500 dpi images; a reader that lists another resolution first
         // (newer U.are.U models/firmware) otherwise fails with DP_NOT_IMPLEMENTED. Prefer 500, else the closest one.
+        private static DataResult<Fmd> CreateFmdFromRawView(Fid fid, int resolution)
+        {
+            try
+            {
+                if (fid == null || fid.Views == null || fid.Views.Count == 0) { Log("Raw FMD fallback: no image view"); return null; }
+                var view = fid.Views[0];
+                var dpi = fid.ImageResolution > 0 ? fid.ImageResolution : resolution;
+                Log("FID format=" + fid.Format + " compression=" + fid.Compression + " bpp=" + fid.Bpp + " view=" + view.Width + "x" + view.Height +
+                    " depth=" + view.Depth + " dpi=" + dpi + " raw=" + (view.RawImage == null ? 0 : view.RawImage.Length));
+                if (view.RawImage == null || view.RawImage.Length == 0) return null;
+                var fmd = FeatureExtraction.CreateFmdFromRaw(view.RawImage, view.FingerPosition, fid.CbeffId, view.Width, view.Height, dpi, Constants.Formats.Fmd.ANSI);
+                Log("Raw FMD fallback result=" + (fmd == null ? "null" : fmd.ResultCode.ToString()));
+                return fmd != null && fmd.Data != null && fmd.ResultCode == Constants.ResultCode.DP_SUCCESS ? fmd : null;
+            }
+            catch (Exception ex)
+            {
+                Log("Raw FMD fallback failed: " + ex.Message);
+                return null;
+            }
+        }
+
+        // SecuGen FDx SDK error codes that installers meet most often.
+        private static string SecuGenCodeText(long code)
+        {
+            switch (code)
+            {
+                case 5: return " (SecuGen library could not be loaded)";
+                case 6: return " (no SecuGen reader or SecuGen driver on this PC)";
+                case 7: return " (SecuGen matching library sgfpamx.dll missing)";
+                case 55: return " (SecuGen reader not found: plug it in or check its driver)";
+                case 54: return " (no finger within the time limit)";
+                default: return "";
+            }
+        }
+
+        // Which copy of a native library this process really uses (a DigitalPersona program can put another
+        // dpfj.dll/dpfpdd.dll in the Windows folder); written to bridge.log when template extraction fails.
+        private static string ModulePath(string prefix)
+        {
+            try
+            {
+                foreach (System.Diagnostics.ProcessModule m in System.Diagnostics.Process.GetCurrentProcess().Modules)
+                    if (m.ModuleName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return m.FileName;
+            }
+            catch { }
+            return "not loaded";
+        }
+
+        private static void LogLoadedModules(params string[] prefixes)
+        {
+            try
+            {
+                foreach (System.Diagnostics.ProcessModule m in System.Diagnostics.Process.GetCurrentProcess().Modules)
+                {
+                    foreach (var prefix in prefixes)
+                    {
+                        if (m.ModuleName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                            Log("Loaded " + m.FileName + " version=" + (m.FileVersionInfo.FileVersion ?? "?"));
+                    }
+                }
+            }
+            catch (Exception ex) { Log("Module list unavailable: " + ex.Message); }
+        }
+
         private static int PickResolution(Reader reader)
         {
             var list = reader.Capabilities.Resolutions;
