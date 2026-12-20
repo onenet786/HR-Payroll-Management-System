@@ -247,12 +247,17 @@ function kioskAcceptsUrl(url) {
 
 /** Server addresses put into kiosk and phone setup codes: the configured ones first, preferring addresses a kiosk
  * accepts; on a plain-http LAN server that means its IP addresses from ALLOWED_ORIGINS. */
-async function deviceUrls(db, fallbackAppUrl, extraOrigins = process.env.ALLOWED_ORIGINS) {
+async function deviceUrls(db, fallbackAppUrl, { extraOrigins = process.env.ALLOWED_ORIGINS, preferred = '' } = {}) {
   const domains = await loadDomains(db);
-  const candidates = [...new Set([domains.platformUrl, originOf(fallbackAppUrl), domains.publicUrl,
-    ...String(extraOrigins || '').split(',').map(item => originOf(item.trim()))].filter(Boolean))];
   // localhost / 127.x only reach a kiosk on the server itself, so they come last.
   const local = url => /^https?:\/\/(localhost|127\.)/.test(url);
+  // preferred = the address the administrator is using right now (the browser's Origin). It goes first: it is known
+  // to reach the server, while APP_URL is often the server's own computer name (e.g. https://csp-rdp:8443), which a
+  // kiosk at another site cannot resolve.
+  const here = originOf(preferred);
+  const candidates = [...new Set([here && !local(here) ? here : '', domains.platformUrl, originOf(fallbackAppUrl), domains.publicUrl,
+    ...String(extraOrigins || '').split(',').map(item => originOf(item.trim()))].filter(Boolean))];
+  if (!candidates.length && here) candidates.push(here);
   const accepted = candidates.filter(kioskAcceptsUrl).sort((a, b) => Number(local(a)) - Number(local(b)));
   return (accepted.length ? accepted : candidates).slice(0, 2);
 }

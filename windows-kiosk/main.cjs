@@ -23,7 +23,7 @@ const {
   localDateString, findAttendanceLogForPunch,
 } = require('./attendance-rules.cjs');
 const { FACE_IDENTIFY_THRESHOLD, FACE_VERIFY_THRESHOLD, FACE_STRONG_DISTANCE, normalizeFaceDescriptor, identifyFace } = require('./face-match.cjs');
-const { parseSetupCode, normalizeServerAddress, orderedPortalUrls, tryPortalUrls } = require('./setup-code.cjs');
+const { parseSetupCode, normalizeServerAddress, orderedPortalUrls, tryPortalUrls, describeConnectionFailure } = require('./setup-code.cjs');
 const { evaluatePassiveLiveness } = require('./passive-liveness.cjs');
 const { createAdminGuard } = require('./admin-pin.cjs');
 const { newBridgeSecret, clientHandshake, verifyBridgeProof, parseHttpResponseHead } = require('./bridge-auth.cjs');
@@ -1638,8 +1638,7 @@ ipcMain.handle('kiosk:register-device', async (_event, payload) => {
     addEvent('config', `Kiosk registration failed: ${error.statusCode ? `HTTP ${error.statusCode} ` : ''}${error.message || ''}`);
     if (error.statusCode === 429) return { ok: false, error: 'Too many sign-in attempts. Wait one minute, then try again.' };
     if (!error.statusCode) {
-      const tried = (error.triedUrls || urls).join(' or ');
-      return { ok: false, error: `Cannot reach the server at ${tried} (${error.code || error.message}). Check the server address and the network connection.` };
+      return { ok: false, error: describeConnectionFailure(error, urls) };
     }
     return { ok: false, error: error.message || 'Registration failed.' };
   }

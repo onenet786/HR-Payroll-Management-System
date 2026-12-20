@@ -11,7 +11,7 @@
        (Name Constraints); it signs the server certificate once and its private key is then deleted, so it can
        never sign a certificate for any other site;
     2. a server certificate for this server's name, full name, IP addresses and localhost (5 years);
-    3. trusts the CA on this server, switches the application to HTTPS on port 443, opens TCP 443 in the firewall;
+    3. trusts the CA on this server, switches the application to HTTPS on port 443 (or -HttpsPort), opens it in the firewall;
        port 80 and the application port (8080) redirect to https;
     4. exports HRPayroll-CA.cer and Install-HRPayroll-CA.cmd to <install>\https-ca. Run that .cmd once, as
        Administrator, on every PC and kiosk that opens the system; otherwise browsers show "not private" and the
@@ -26,10 +26,12 @@
 .EXAMPLE
   .\Enable-Https.ps1                                  # turn on HTTPS
   .\Enable-Https.ps1 -ExtraNames hr.aljannat.local     # also cover an extra name (DNS alias)
+  .\Enable-Https.ps1 -ExtraNames 170.101.101.55,hr.company.com   # also a public IP forwarded by the router
+  .\Enable-Https.ps1 -HttpsPort 8443                  # port 443 is used by another program (IIS, RDP web access)
   .\Enable-Https.ps1 -Check                           # show the current state only
   .\Enable-Https.ps1 -Remove                          # back to http://<server>:8080 (the CA stays trusted)
 #>
-param([string[]]$ExtraNames = @(), [switch]$Check, [switch]$Remove, [string]$InstallDir = '')
+param([string[]]$ExtraNames = @(), [int]$HttpsPort = 443, [switch]$Check, [switch]$Remove, [string]$InstallDir = '')
 . (Join-Path $PSScriptRoot 'hrpayroll-common.ps1')
 
 function Say([string]$text, [string]$color = 'Gray') { Write-Host $text -ForegroundColor $color }
@@ -90,9 +92,18 @@ function Get-Port80Proxy {
 
 $hostName = ([Net.Dns]::GetHostName()).ToLower()
 $fqdn = try { ([Net.Dns]::GetHostEntry($hostName).HostName).ToLower() } catch { $hostName }
-$ips = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { $_.IPAddress } | Select-Object -Unique)
-$dnsNames = @(@($hostName, $fqdn) + @($ExtraNames | ForEach-Object { $_.Trim().ToLower() }) + @('localhost') | Where-Object { $_ } | Select-Object -Unique)
-$httpsUrls = @(@($dnsNames | Where-Object { $_ -ne 'localhost' }) + $ips | ForEach-Object { "https://$_" } | Select-Object -Unique)
+# -ExtraNames takes DNS names and IPv4 addresses (e.g. a public IP the router forwards to this server, which is not
+# on any network card here). An IP must go into the certificate as an IP entry: browsers ignore an IP given as DNS.
+$extra = @($ExtraNames | ForEach-Object { $_ -split '[,;\s]+' } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
+$extraIps = @($extra | Where-Object { $_ -match '^\d{1,3}(\.\d{1,3}){3}$' })
+$extraDns = @($extra | Where-Object { $_ -notmatch '^\d{1,3}(\.\d{1,3}){3}$' })
+$ips = @(@(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { $_.IPAddress }) + $extraIps | Select-Object -Unique)
+$dnsNames = @(@($hostName, $fqdn) + $extraDns + @('localhost') | Where-Object { $_ } | Select-Object -Unique)
+if ($HttpsPort -lt 1 -or $HttpsPort -gt 65535 -or $HttpsPort -eq $appPort) { throw "-HttpsPort must be a free port other than the application port $appPort." }
+$httpsSuffix = if ($HttpsPort -eq 443) { '' } else { ":$HttpsPort" }
+# The first -ExtraNames entry (the public name or IP that staff and kiosks elsewhere use) becomes the main address
+# (APP_URL, kiosk setup codes); without -ExtraNames it is this computer's name, which only works inside its own network.
+$httpsUrls = @(@($extra) + @($dnsNames | Where-Object { $_ -ne 'localhost' }) + $ips | ForEach-Object { "https://$_$httpsSuffix" } | Select-Object -Unique)
 
 $lines = New-Object System.Collections.ArrayList
 foreach ($l in (Read-EnvLines)) { [void]$lines.Add($l) }
@@ -106,7 +117,7 @@ Say ("Server certificate:  " + $(if ($serverCert) { "$($serverCert.Subject), val
 Say ("Addresses:           " + ($install.urls -join '  '))
 
 if ($Check) {
-  foreach ($o in @(Get-PortOwners 443)) { Say ("Port 443 listener:   {0} PID {1} {2} {3}" -f $o.Address, $o.PID, $o.Process, $o.Services) }
+  foreach ($o in @(Get-PortOwners $HttpsPort)) { Say ("Port $HttpsPort listener:   {0} PID {1} {2} {3}" -f $o.Address, $o.PID, $o.Process, $o.Services) }
   return
 }
 
@@ -134,33 +145,36 @@ if ($Remove) {
   return
 }
 
-# -- Port 443 must be free (or already ours) ------------------------------------------
+# -- The HTTPS port must be free (or already ours) ------------------------------------
 $appPid = (Get-CimInstance Win32_Service -Filter "Name='HRPayrollApp'" -ErrorAction SilentlyContinue).ProcessId
 $appChildren = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$appPid" -ErrorAction SilentlyContinue | ForEach-Object { $_.ProcessId })
-$others = @(Get-PortOwners 443 | Where-Object { $_.PID -ne $appPid -and $appChildren -notcontains $_.PID })
+$others = @(Get-PortOwners $HttpsPort | Where-Object { $_.PID -ne $appPid -and $appChildren -notcontains $_.PID })
 if ($others.Count) {
   Say ''
-  Say 'Port 443 is already used by another program, so nothing was changed:' 'Red'
+  Say "Port $HttpsPort is already used by another program, so nothing was changed:" 'Red'
   foreach ($o in $others) { Say ("  {0} PID {1} {2} {3}" -f $o.Address, $o.PID, $o.Process, $o.Services) 'Red' }
   if ($others | Where-Object { $_.PID -eq 4 }) {
-    Say 'PID 4 (System) is the Windows web service. Find who registered port 443 with:' 'Yellow'
+    Say "PID 4 (System) is the Windows web service. Find who registered port $HttpsPort with:" 'Yellow'
     Say '  netsh http show servicestate view=requestq' 'Yellow'
     Say 'Usually IIS (W3SVC) or SQL Server Reporting Services. Move it to another port, then run this tool again.' 'Yellow'
   }
+  Say 'If that program must keep the port (e.g. remote-desktop web access), use another HTTPS port, for example:' 'Yellow'
+  Say "  powershell -ExecutionPolicy Bypass -File .\Enable-Https.ps1 -HttpsPort 8443 $(if ($ExtraNames) { '-ExtraNames ' + ($ExtraNames -join ',') })" 'Yellow'
   exit 1
 }
 
 # -- 1. Local CA (new on every run, limited to this server's names, private key deleted after use) ----------------
 # A CA trusted on every PC could otherwise sign a certificate for ANY site (a bank, Microsoft...). So the CA:
-#   - carries a critical Name Constraints extension: it is only valid for this server's names and IP addresses;
+#   - carries a critical Name Constraints extension: it is only valid for this server's DNS names. IP addresses are
+#     deliberately NOT listed there: the kiosk (Electron/BoringSSL) cannot check IP name constraints and rejects the
+#     whole chain ("UNSPECIFIED: unsupported name constraint type"). The IPs stay in the server certificate itself;
 #   - signs exactly one server certificate, after which its private key is deleted, so nothing more can be signed.
 # Consequence: each run makes a new CA, and the PCs and kiosks must install the new HRPayroll-CA.cer again.
 $company = if ($install.company) { ($install.company -replace '[^\w .&-]', '').Trim() } else { '' }
 $caName = if ($company) { "$company HR Payroll Local CA" } else { 'HR Payroll Local CA' }
 $oldCas = @(Get-ChildItem Cert:\LocalMachine\My | Where-Object { $_.FriendlyName -eq $caFriendly })
 $oldRoots = @(Get-ChildItem Cert:\LocalMachine\Root | Where-Object { $_.Subject -like 'CN=*HR Payroll Local CA' })
-$constraintIps = @(@($ips) + '127.0.0.1' | Select-Object -Unique)
-$nameConstraints = 'SubTree=Include&' + ((@($dnsNames | ForEach-Object { "DNS=$_" }) + @($constraintIps | ForEach-Object { "IPAddress=$_,255.255.255.255" })) -join '&')
+$nameConstraints = 'SubTree=Include&' + (@($dnsNames | ForEach-Object { "DNS=$_" }) -join '&')
 Say 'Creating the local certificate authority (only valid for this server''s names)...'
 $ca = New-SelfSignedCertificate -Type Custom -Subject "CN=$caName" -FriendlyName $caFriendly `
   -KeyAlgorithm RSA -KeyLength 3072 -HashAlgorithm SHA256 -KeyExportPolicy NonExportable `
@@ -203,18 +217,18 @@ Copy-Item $envFile $envBackup -Force; Copy-Item $installJson $jsonBackup -Force
 $existingOrigins = @((Get-EnvValue $lines 'ALLOWED_ORIGINS') -split '[,;\s]+' | Where-Object { $_ -and $_ -notlike 'https://*' })
 Set-EnvValue $lines 'HTTPS_PFX_PATH' $pfxFile
 Set-EnvValue $lines 'HTTPS_PFX_PASSPHRASE' $passphrase
-Set-EnvValue $lines 'HTTPS_PORT' '443'
+Set-EnvValue $lines 'HTTPS_PORT' "$HttpsPort"
 foreach ($k in 'APP_URL', 'PORTAL_URL', 'ALLOWED_ORIGIN') { Set-EnvValue $lines $k $httpsUrls[0] }
 Set-EnvValue $lines 'ALLOWED_ORIGINS' (@($httpsUrls + $existingOrigins | Select-Object -Unique) -join ',')
 Save-EnvLines $lines
 $info = Get-Content $installJson -Raw | ConvertFrom-Json
-$info | Add-Member -NotePropertyName httpsPort -NotePropertyValue 443 -Force
+$info | Add-Member -NotePropertyName httpsPort -NotePropertyValue $HttpsPort -Force
 $info.urls = $httpsUrls
 WriteUtf8 $installJson ($info | ConvertTo-Json -Depth 4)
 
-if (-not (Get-NetFirewallRule -DisplayName $firewallRule -ErrorAction SilentlyContinue)) {
-  New-NetFirewallRule -DisplayName $firewallRule -Group 'HR Payroll' -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow -Profile Domain, Private | Out-Null
-}
+# Made again on every run so it always opens the port chosen now.
+Get-NetFirewallRule -DisplayName $firewallRule -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+New-NetFirewallRule -DisplayName $firewallRule -Group 'HR Payroll' -Direction Inbound -Protocol TCP -LocalPort $HttpsPort -Action Allow -Profile Domain, Private | Out-Null
 
 if (-not (Restart-AndCheck)) {
   Say 'The application did not answer over HTTPS; restoring the previous settings...' 'Red'
@@ -262,11 +276,11 @@ $cmd = @(
 )
 WriteUtf8 (Join-Path $exportDir 'Install-HRPayroll-CA.cmd') (($cmd -join "`r`n") + "`r`n")
 
-$healthCode = & curl.exe -s --ssl-no-revoke -o NUL -m 10 -w '%{http_code}' "https://localhost/api/health" 2>$null
+$healthCode = & curl.exe -s --ssl-no-revoke -o NUL -m 10 -w '%{http_code}' "https://localhost$httpsSuffix/api/health" 2>$null
 Say ''
 Say 'HTTPS is on.' 'Green'
 foreach ($u in $httpsUrls) { Say "  $u" 'Green' }
-Say "Health over https://localhost: $healthCode"
+Say "Health over https://localhost$($httpsSuffix): $healthCode"
 # The firewall rules cover Domain and Private networks only; a network marked Public blocks other PCs.
 $publicNets = @(Get-NetConnectionProfile -ErrorAction SilentlyContinue | Where-Object { $_.NetworkCategory -eq 'Public' })
 if ($publicNets.Count) {

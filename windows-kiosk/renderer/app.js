@@ -2789,6 +2789,7 @@ async function registerKiosk() {
     if (!result.ok) {
       el.stRegStatus.textContent = result.error || 'Registration failed.';
       el.stRegStatus.style.color = 'var(--red)';
+      el.stRegStatus.style.whiteSpace = 'pre-line'; // one line per server address tried
       return;
     }
     if (kioskState) kioskState.deviceRegistration = result;

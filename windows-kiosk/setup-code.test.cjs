@@ -106,3 +106,19 @@ test('only a network-level failure moves on to the next address', async () => {
   await assert.rejects(tryPortalUrls(['https://a', 'https://b'], down), error => error.code === 'ECONNREFUSED' && error.triedUrls.join() === 'https://a,https://b');
   assert.deepEqual(calls, ['https://a', 'https://b']);
 });
+
+test('connection errors are explained in plain words, per address tried', async () => {
+  const { explainConnectionError, describeConnectionFailure } = require('./setup-code.cjs');
+  assert.match(explainConnectionError({ url: 'https://1.2.3.4:8443', code: 'UNSPECIFIED', message: 'unsupported name constraint type' }), /older version of the HTTPS tool/);
+  assert.match(explainConnectionError({ url: 'https://1.2.3.4:8443', code: 'SELF_SIGNED_CERT_IN_CHAIN' }), /Install-HRPayroll-CA\.cmd/);
+  assert.match(explainConnectionError({ url: 'https://1.2.3.4:8080', code: 'EPROTO', message: 'wrong version number' }), /plain http, not https/);
+  assert.match(explainConnectionError({ url: 'https://hr.example.com', code: 'ERR_TLS_CERT_ALTNAME_INVALID' }), /-ExtraNames hr\.example\.com/);
+  assert.match(explainConnectionError({ url: 'https://csp-rdp:8443', code: 'ENOTFOUND' }), /csp-rdp is not known/);
+  assert.match(explainConnectionError({ url: 'https://a', code: 'ETIMEDOUT' }), /firewall/);
+  const down = url => Promise.reject(Object.assign(new Error(url.includes('csp') ? 'getaddrinfo ENOTFOUND' : 'timeout'), { code: url.includes('csp') ? 'ENOTFOUND' : 'ETIMEDOUT' }));
+  const error = await tryPortalUrls(['https://csp-rdp:8443', 'https://192.168.55.124:8443'], down).catch(e => e);
+  const text = describeConnectionFailure(error);
+  assert.equal(text.split('\n').length, 2);
+  assert.match(text, /csp-rdp:8443: the name csp-rdp is not known/);
+  assert.match(text, /192\.168\.55\.124:8443: no answer/);
+});

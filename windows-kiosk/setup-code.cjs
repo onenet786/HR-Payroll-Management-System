@@ -125,18 +125,64 @@ function isNetworkFailure(error) {
 // when no address answered, with the last network error (error.triedUrls lists every address tried).
 async function tryPortalUrls(urls, attempt) {
   let lastError = null;
+  const attempts = [];
   for (const url of urls) {
     try {
       return { url, result: await attempt(url) };
     } catch (error) {
       if (error && typeof error === 'object') error.portalUrl = url;
       if (!isNetworkFailure(error)) throw error;
+      attempts.push({ url, code: error?.code || '', message: error?.message || String(error) });
       lastError = error;
     }
   }
   const error = lastError || new Error('No server address is configured');
-  if (typeof error === 'object') error.triedUrls = [...urls];
+  if (typeof error === 'object') {
+    error.triedUrls = [...urls];
+    error.attempts = attempts;
+  }
   throw error;
+}
+
+// Plain-language reason and fix for a connection that failed before the server answered (no HTTP status).
+// Shown on the kiosk, so it must say what to do, not only an error code.
+const CERT_NOT_TRUSTED = new Set(['UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'SELF_SIGNED_CERT_IN_CHAIN', 'DEPTH_ZERO_SELF_SIGNED_CERT',
+  'UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'UNABLE_TO_GET_ISSUER_CERT', 'CERT_UNTRUSTED', 'CERT_SIGNATURE_FAILURE']);
+function explainConnectionError({ url = '', code = '', message = '' } = {}) {
+  let host = url;
+  try { host = new URL(url).host; } catch { /* keep as typed */ }
+  const text = `${code} ${message}`;
+  if (/name constraint/i.test(text)) {
+    return `the server's HTTPS certificate was made by an older version of the HTTPS tool, which this kiosk cannot accept. On the server run the latest tools\\Enable-Https.ps1 again, then install the new HRPayroll-CA on this PC (Install-HRPayroll-CA.cmd).`;
+  }
+  if (CERT_NOT_TRUSTED.has(code)) {
+    return `this PC does not trust the server's HTTPS certificate. Copy the server's https-ca folder to this PC, right-click Install-HRPayroll-CA.cmd -> Run as administrator, then restart the kiosk.`;
+  }
+  if (code === 'ERR_TLS_CERT_ALTNAME_INVALID') {
+    return `the server's HTTPS certificate does not include ${host.replace(/:\d+$/, '')}. On the server run tools\\Enable-Https.ps1 -ExtraNames ${host.replace(/:\d+$/, '')} (Windows), or add this name to the site's SSL certificate (aaPanel), then install the new CA on this PC if asked.`;
+  }
+  if (code === 'CERT_HAS_EXPIRED' || code === 'CERT_NOT_YET_VALID') {
+    return `the server's HTTPS certificate is ${code === 'CERT_HAS_EXPIRED' ? 'expired' : 'not valid yet'}. Check this PC's date and time; if they are right, renew the certificate on the server.`;
+  }
+  if (code === 'EPROTO' || /wrong.version.number|WRONG_VERSION_NUMBER|packet length too long|http request/i.test(text)) {
+    return `${host} answers in plain http, not https. Use the server's HTTPS address (for a self-hosted Windows server usually :8443 or :443, not the :8080 app port).`;
+  }
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN' || code === 'EAI_NONAME') {
+    return `the name ${host.replace(/:\d+$/, '')} is not known on this network (it may be the server's own computer name). Use the address that opens the HR portal in a browser on this PC, for example its public IP or domain.`;
+  }
+  if (code === 'ECONNREFUSED') return `nothing answers on ${host}. Check the port, and that the HR Payroll service is running on the server.`;
+  if (code === 'ETIMEDOUT' || code === 'ECONNRESET' || code === 'EHOSTUNREACH' || code === 'ENETUNREACH') {
+    return `no answer from ${host}. Check this PC's network, and that the port is open in the server's firewall and forwarded by the router or hosting provider.`;
+  }
+  return `${code || message || 'unknown network error'}. Check the server address and the network connection.`;
+}
+
+// One message for a registration/sync that reached no address: each address tried, with its reason.
+function describeConnectionFailure(error, urls = []) {
+  const attempts = error?.attempts?.length ? error.attempts
+    : (error?.triedUrls || urls).map(url => ({ url, code: error?.code || '', message: error?.message || '' }));
+  if (!attempts.length) return `Cannot reach the server: ${explainConnectionError({ code: error?.code, message: error?.message })}`;
+  return attempts.map(a => `Cannot reach the server at ${a.url}: ${explainConnectionError(a)}`).join('\n');
 }
 
 module.exports = {
@@ -149,4 +195,6 @@ module.exports = {
   orderedPortalUrls,
   isNetworkFailure,
   tryPortalUrls,
+  explainConnectionError,
+  describeConnectionFailure,
 };

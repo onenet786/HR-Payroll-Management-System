@@ -667,6 +667,14 @@ function tlsOptions() {
 }
 
 const initialTls = tlsOptions();
+// The portal refreshes every 5 s; Node's default 5 s keep-alive closed each connection just as the browser reused
+// it, so every refresh opened a burst of new TCP (and TLS) connections that firewalls / NAT in front of a server
+// can drop (ERR_CONNECTION_TIMED_OUT). Keep idle connections well past the refresh interval.
+const keepConnectionsOpen = server => {
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000; // must exceed keepAliveTimeout
+  return server;
+};
 const listening = () => {
   // Older builds stored User Management passwords in plain text; hash any that remain.
   if (process.env.DATABASE_URL) {
@@ -685,7 +693,7 @@ if (initialTls) {
   const http = require('node:http');
   const fs = require('node:fs');
   const httpsPort = Number(process.env.HTTPS_PORT || 443);
-  const secure = https.createServer(initialTls, app);
+  const secure = keepConnectionsOpen(https.createServer(initialTls, app));
   secure.listen(httpsPort, host, () => { console.info(`Production server listening on https://${host}:${httpsPort}.`); listening(); });
   // Certificates renewed on disk (win-acme every ~60 days) are reloaded without dropping connections.
   let reloadTimer = null;
@@ -705,5 +713,5 @@ if (initialTls) {
     }).listen(port, host, () => console.info(`Redirecting http://${host}:${port} to HTTPS.`));
   }
 } else {
-  app.listen(port, host, () => { console.info(`Production server listening on http://${host}:${port}.`); listening(); });
+  keepConnectionsOpen(app.listen(port, host, () => { console.info(`Production server listening on http://${host}:${port}.`); listening(); }));
 }
