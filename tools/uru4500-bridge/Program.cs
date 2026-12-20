@@ -529,7 +529,7 @@ namespace Uru4500Bridge
                 }
 
                 EnsureReady(reader);
-                var resolution = reader.Capabilities.Resolutions[0];
+                var resolution = PickResolution(reader);
                 var capture = CaptureAsync(reader, resolution, 30000);
                 Log("Capture result=" + (capture == null ? "null" : capture.ResultCode + " quality=" + capture.Quality));
 
@@ -547,7 +547,9 @@ namespace Uru4500Bridge
                 if (fmd == null || fmd.Data == null || fmd.ResultCode != Constants.ResultCode.DP_SUCCESS)
                 {
                     var reason = fmd == null ? "No FMD result" : fmd.ResultCode.ToString();
-                    throw new Exception("Template extraction failed: " + reason);
+                    // Name the reader and resolution: DP_NOT_IMPLEMENTED usually means a reader model or image
+                    // resolution this U.are.U runtime (dpfj.dll) cannot turn into a template.
+                    throw new Exception("Template extraction failed: " + reason + " (reader " + FriendlyReaderName(reader.Description.Name) + ", " + resolution + " dpi)");
                 }
 
                 var sn = reader.Description.SerialNumber ?? "URU4500";
@@ -962,6 +964,20 @@ namespace Uru4500Bridge
             if (!match.Success) return fallback;
             int value;
             return int.TryParse(match.Groups["value"].Value, out value) ? value : fallback;
+        }
+
+        // The template library (dpfj.dll) extracts from 500 dpi images; a reader that lists another resolution first
+        // (newer U.are.U models/firmware) otherwise fails with DP_NOT_IMPLEMENTED. Prefer 500, else the closest one.
+        private static int PickResolution(Reader reader)
+        {
+            var list = reader.Capabilities.Resolutions;
+            var best = list[0];
+            foreach (var r in list)
+            {
+                if (Math.Abs(r - 500) < Math.Abs(best - 500)) best = r;
+            }
+            Log("Reader " + FriendlyReaderName(reader.Description.Name) + " resolutions=" + string.Join(",", list) + " using=" + best);
+            return best;
         }
 
         private static void EnsureReady(Reader reader)

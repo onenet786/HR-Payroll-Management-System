@@ -20,3 +20,10 @@ test('common bridge errors get a plain next step', () => {
 test('a reader that cannot be opened is told apart from a poor image', () => {
   assert.match(bridgeErrorHint('Fingerprint capture failed: U.are.U reader: Reader open failed: DP_DEVICE_FAILURE'), /could not be opened/);
 });
+
+test('with both readers failing, the hint follows the U.are.U reader that was found', () => {
+  const both = "Fingerprint capture failed: U.are.U reader: Template extraction failed: DP_NOT_IMPLEMENTED | SecuGen reader: Unable to load DLL 'sgfplib.dll': The specified module could not be found.";
+  assert.match(bridgeErrorHint(both), /cannot make a template/);
+  const noUru = "Fingerprint capture failed: U.are.U reader: No U.are.U reader detected | SecuGen reader: Unable to load DLL 'sgfplib.dll'";
+  assert.match(bridgeErrorHint(noUru), /SecuGen driver is missing/);
+});

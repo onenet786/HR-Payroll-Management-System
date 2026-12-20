@@ -9,7 +9,14 @@ export function bridgeErrorText(msg: { error?: unknown; message?: unknown }): st
 
 /** A short, plain-language next step for a bridge capture error. */
 export function bridgeErrorHint(error: string): string {
-  const e = error.toUpperCase();
+  // "U.are.U reader: … | SecuGen reader: …" — the bridge tried both. A SecuGen failure there usually only means this
+  // PC has no SecuGen reader; the U.are.U part says what went wrong with the reader that is plugged in, unless no
+  // U.are.U reader was found at all.
+  const both = /U\.ARE\.U READER:(.*)\|\s*SECUGEN READER:/i.exec(error);
+  const e = (both && !/NO .*READER|NOT DETECTED/i.test(both[1]) ? both[1] : error).toUpperCase();
+  if (e.includes('NOT_IMPLEMENTED')) {
+    return 'The U.are.U reader was read, but this PC\'s fingerprint bridge cannot make a template from it. Install the latest fingerprint bridge (Setup-Bridge.cmd), unplug and replug the reader, and scan again; if it still fails, send C:\\HRPayroll-Bridge\\bin\\bridge.log to support.';
+  }
   if (e.includes('BUSY') || e.includes('EXCLUSIVE') || e.includes('IN USE')) {
     return 'The reader is in use by another program. Close the attendance kiosk, DigitalPersona or SecuGen software, and other browser tabs with this page on this PC, then scan again.';
   }

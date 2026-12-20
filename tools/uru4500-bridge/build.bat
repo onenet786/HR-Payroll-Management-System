@@ -35,6 +35,14 @@ if not exist "%OUT%\sgfplib.dll" if exist "%ProgramFiles%\SecuGen" for /r "%Prog
 if not exist "%OUT%\SecuGen.FDxSDKPro.Windows.dll" if exist "%ProgramFiles(x86)%\SecuGen" for /r "%ProgramFiles(x86)%\SecuGen" %%F in (SecuGen.FDxSDKPro.Windows.dll) do if not exist "%OUT%\SecuGen.FDxSDKPro.Windows.dll" copy /Y "%%F" "%OUT%\" >nul
 if not exist "%OUT%\sgfplib.dll" if exist "%ProgramFiles(x86)%\SecuGen" for /r "%ProgramFiles(x86)%\SecuGen" %%F in (sgfplib.dll) do if not exist "%OUT%\sgfplib.dll" copy /Y "%%F" "%OUT%\" >nul
 
+rem sgfplib.dll needs sgwsqlib.dll to load and sgfpamx.dll (matching) / sgfdusdax64.dll (HUPx) at run time;
+rem without them a PC that has only the SecuGen USB driver fails with "Unable to load DLL 'sgfplib.dll'".
+for %%D in (sgwsqlib.dll sgfpamx.dll sgfdusdax64.dll) do (
+  if not exist "%OUT%\%%D" if exist "%SECUGEN_SDK%\%%D" copy /Y "%SECUGEN_SDK%\%%D" "%OUT%\" >nul
+  if not exist "%OUT%\%%D" if exist "%SECUGEN_SDK%\x64\%%D" copy /Y "%SECUGEN_SDK%\x64\%%D" "%OUT%\" >nul
+  if not exist "%OUT%\%%D" if exist "%ProgramFiles%\SecuGen" for /r "%ProgramFiles%\SecuGen" %%F in (%%D) do if not exist "%OUT%\%%D" if exist "%%F" copy /Y "%%F" "%OUT%\" >nul
+  if not exist "%OUT%\%%D" echo Warning: %%D not found; SecuGen readers will only work on PCs with the SecuGen runtime installed.
+)
 if not exist "%OUT%\sgfplib.dll" echo Warning: sgfplib.dll not found. Install the SecuGen driver/runtime or set SECUGEN_FDX_SDK before building.
 if not exist "%OUT%\SecuGen.FDxSDKPro.Windows.dll" if exist "%OUT%\sgfplib.dll" echo SecuGen native runtime found. Managed FDx wrapper not found; native sgfplib fallback will be used.
 

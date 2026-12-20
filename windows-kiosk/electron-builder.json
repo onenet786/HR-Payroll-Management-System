@@ -32,7 +32,10 @@
         "dpfpdd.dll",
         "dpfpdd_4k.dll",
         "SecuGen.FDxSDKPro.Windows.dll",
-        "sgfplib.dll"
+        "sgfplib.dll",
+        "sgwsqlib.dll",
+        "sgfpamx.dll",
+        "sgfdusdax64.dll"
       ]
     }
   ],
