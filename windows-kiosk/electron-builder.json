@@ -31,6 +31,8 @@
         "dpfj.dll",
         "dpfpdd.dll",
         "dpfpdd_4k.dll",
+        "dpfr6.dll",
+        "dpfr7.dll",
         "SecuGen.FDxSDKPro.Windows.dll",
         "sgfplib.dll",
         "sgwsqlib.dll",

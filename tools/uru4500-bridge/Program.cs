@@ -479,6 +479,13 @@ namespace Uru4500Bridge
                 Log("DigitalPersona capture failed: " + ex.Message);
             }
 
+            // A U.are.U reader is plugged in but failed: report only that. Trying SecuGen as well would bury the real
+            // reason under a SecuGen error on every PC that has no SecuGen reader.
+            if (digitalPersonaError != null && uruReaderFound)
+            {
+                throw new Exception("U.are.U reader: " + digitalPersonaError.Message);
+            }
+
             var secuGenAvailable = FindSecuGenAssemblyPath().Length > 0 || FindSecuGenNativePath().Length > 0;
             if (secuGenAvailable)
             {
@@ -502,9 +509,13 @@ namespace Uru4500Bridge
             throw new Exception("No fingerprint reader was detected. Plug in the U.are.U 4500 (HID DigitalPersona) or SecuGen Hamster Pro reader and check that its driver is installed.");
         }
 
+        // Set by CaptureDigitalPersonaTemplate: a U.are.U reader was found on this capture attempt.
+        [ThreadStatic] private static bool uruReaderFound;
+
         private static CapturedFmd CaptureDigitalPersonaTemplate()
         {
             Reader reader = null;
+            uruReaderFound = false;
             try
             {
                 var readers = ReaderCollection.GetReaders();
@@ -515,6 +526,7 @@ namespace Uru4500Bridge
                 }
 
                 reader = readers[0];
+                uruReaderFound = true;
                 Log("Using fingerprint reader; serial=[REDACTED]");
                 var open = reader.Open(Constants.CapturePriority.DP_PRIORITY_EXCLUSIVE);
                 Log("Reader.Open exclusive result=" + open);

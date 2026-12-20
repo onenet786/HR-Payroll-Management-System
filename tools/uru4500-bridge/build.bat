@@ -26,6 +26,10 @@ copy /Y "%SDK%\Lib\.NET\DPUruNet.dll" "%OUT%\" >nul
 copy /Y "%SDK%\Lib\x64\dpfj.dll" "%OUT%\" >nul
 copy /Y "%SDK%\Lib\x64\dpfpdd.dll" "%OUT%\" >nul
 copy /Y "%SDK%\Lib\x64\dpfpdd_4k.dll" "%OUT%\" >nul
+rem dpfj.dll loads the feature-extraction/matching engine dpfr7.dll (or dpfr6.dll) by name. The U.are.U SDK/RTE
+rem installs them in System32; without them a PC captures but every template fails with DP_NOT_IMPLEMENTED.
+for %%D in (dpfr7.dll dpfr6.dll) do if exist "%WINDIR%\System32\%%D" copy /Y "%WINDIR%\System32\%%D" "%OUT%\" >nul
+if not exist "%OUT%\dpfr7.dll" echo Warning: dpfr7.dll not found; install the U.are.U SDK/RTE (x64) before building.
 
 if exist "%SECUGEN_SDK%\SecuGen.FDxSDKPro.Windows.dll" copy /Y "%SECUGEN_SDK%\SecuGen.FDxSDKPro.Windows.dll" "%OUT%\" >nul
 if exist "%SECUGEN_SDK%\sgfplib.dll" copy /Y "%SECUGEN_SDK%\sgfplib.dll" "%OUT%\" >nul

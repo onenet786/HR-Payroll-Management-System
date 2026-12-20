@@ -192,7 +192,7 @@ if ($Test) {
 }
 
 $pkgBin = Join-Path $PSScriptRoot 'bin'
-foreach ($f in 'URU4500Bridge.exe', 'DPUruNet.dll', 'dpfj.dll', 'dpfpdd.dll') {
+foreach ($f in 'URU4500Bridge.exe', 'DPUruNet.dll', 'dpfj.dll', 'dpfpdd.dll', 'dpfr7.dll', 'dpfr6.dll') {
   if (-not (Test-Path (Join-Path $pkgBin $f))) { Fail "bin\$f is missing. Extract the WHOLE zip and run Setup-Bridge.cmd from the extracted folder." }
 }
 if (-not [Environment]::Is64BitOperatingSystem) { Fail 'This bridge needs 64-bit Windows.' }
