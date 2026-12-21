@@ -2,6 +2,7 @@ import type { Branch, Employee, Payslip, StatutoryConfig, WageType } from '../ty
 import type { EditionFeatures } from './edition';
 import { resolveWageBasis } from './masterData';
 import { employeeProvince, provincialPolicy } from './provincialCompliance';
+import { paymentMethodOf } from './companyRules';
 
 export type PayrollPreflightSeverity = 'Critical' | 'Warning';
 
@@ -35,7 +36,12 @@ export function payrollPreflight(employees: Employee[], draftPayslips: Payslip[]
     if (!/^\d{5}-\d{7}-\d$/.test(employee.cnic || '')) add('Critical', 'INVALID_CNIC', 'CNIC is missing or invalid.');
     const cnicMatches = duplicateCNICs.get(normalizeIdentity(employee.cnic)) || [];
     if (cnicMatches.length > 1) add('Critical', 'DUPLICATE_CNIC', `CNIC is also assigned to ${cnicMatches.filter(item => item.id !== employee.id).map(item => item.fullName).join(', ')}. Resolve the duplicate before payroll.`);
-    if (!employee.bankName?.trim() || !employee.bankAccountNumber?.trim()) {
+    const companyOptions = statutoryConfig?.companyOptions || {};
+    if (companyOptions.bankDetailsOptional) {
+      // Company Options: bank details are needed only for employees paid by bank; cash and cheque are not issues.
+      const method = paymentMethodOf(employee, companyOptions, bankPayroll);
+      if (method === 'Bank' && (!employee.bankName?.trim() || !employee.bankAccountNumber?.trim())) add('Critical', 'MISSING_BANK', 'Paid by bank, but the bank name or account number is missing. Enter them or change the payment method to Cash or Cheque.');
+    } else if (!employee.bankName?.trim() || !employee.bankAccountNumber?.trim()) {
       if (bankPayroll) add('Critical', 'MISSING_BANK', 'Bank name or account number is missing.');
       else add('Warning', 'MISSING_BANK', 'No bank account recorded; this salary will be paid in cash.');
     }

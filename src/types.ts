@@ -191,6 +191,9 @@ export interface Employee {
   bankBranchName: string;
   bankAccountNumber: string;
   iban: string; // International Bank Account Number PKXX
+  /** How the salary is paid. Only used when the company option `bankDetailsOptional` is on; missing = Bank when bank
+   *  details are present, otherwise Cash (see `paymentMethodOf`). */
+  paymentMethod?: SalaryPaymentMethod;
   
   // Statutory IDs
   eobiNumber?: string;
@@ -518,7 +521,24 @@ export interface CompanyOptions {
   extendedPayComponents?: boolean;
   /** Position and Branch columns on the attendance and leave registers. */
   registerShowsPosition?: boolean;
+  /** Employee code is typed by hand as a number (the Folio No.) instead of the automatic PREFIX-DEPT-00001 code. */
+  numericEmployeeCode?: boolean;
+  /** With `numericEmployeeCode`: exact number of digits (e.g. 4 = 0012); empty = any length. */
+  numericEmployeeCodeDigits?: number;
+  /** Medical allowance as a percentage of basic salary (e.g. 12); empty = the standard 10% of gross split. */
+  medicalPercentOfBasic?: number;
+  /** With `medicalPercentOfBasic`: house rent and conveyance stay as in the standard split (gross changes);
+   *  otherwise gross stays the same and house rent and conveyance share what is left 3:1. */
+  medicalKeepOtherAllowances?: boolean;
+  /** Bank details are not mandatory: each employee has a payment method (Bank / Cash / Cheque, Cash by default). */
+  bankDetailsOptional?: boolean;
+  /** Bonus / reward / commission imported from Excel is not taxable (unset = taxable, the standard). */
+  payImportNotTaxable?: boolean;
+  /** Several import rows for the same employee, type and month: added together (default) or the file is refused. */
+  payImportRejectDuplicates?: boolean;
 }
+
+export type SalaryPaymentMethod = 'Bank' | 'Cash' | 'Cheque';
 
 /** One step of an escalating late-fine table: the fine charged for each late day up to `uptoLateDays` in the month. */
 export interface LateFineBand { uptoLateDays: number; finePerDay: number }
@@ -648,7 +668,7 @@ export interface TaxDepositRecord {
 }
 
 export type PayrollAdjustmentType = 'Bonus' | 'Commission' | 'Arrears' | 'Reimbursement' | 'Deduction' | 'Tax Adjustment'
-  | 'Funeral Allowance' | 'Fuel Allowance' | 'Tip' | 'Grading Reward' | 'Surprise Reward'
+  | 'Funeral Allowance' | 'Fuel Allowance' | 'Tip' | 'Reward' | 'Grading Reward' | 'Surprise Reward'
   | 'Penalty / Warning' | 'Short Cash' | 'Shopping' | 'Uniform' | 'Advance (STA)' | 'Loan (LTA)' | 'EOBI';
 
 export interface PayslipAdjustmentLine { type: PayrollAdjustmentType; amount: number; kind: 'earning' | 'deduction' }
@@ -696,6 +716,8 @@ export interface Payslip {
   bankName?: string;
   bankAccountNumber?: string;
   iban?: string;
+  /** Copied from the employee when payroll runs; Cash and Cheque payslips are left out of the bank advice. */
+  paymentMethod?: SalaryPaymentMethod;
   
   // Attendances & Days
   totalDaysInMonth: number;

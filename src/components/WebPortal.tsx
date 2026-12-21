@@ -28,7 +28,7 @@ import {
   Employee, AttendanceLog, AttendancePeriod, LeaveRequest, StatutoryConfig, TaxSlab, PayrollRun, Payslip,
   StatutoryChangeRequest, LifecycleRequest, OnboardingChecklistItem, ParallelRunRecord,
   Role, UserAccount, NewUserAccount, Branch, Department, Designation, Holiday, LoanAdvance, SalaryRevision,
-  PerformanceReview, CompanyAsset, JobPosting, JobApplication, GratuitySettlement, AppNotification, Company, CompanySetupPayload, Zone, UcTown, WageType, MobileDutyAuthorization, MobileDutyType, PayrollAdjustment, PayrollAdjustmentType
+  PerformanceReview, CompanyAsset, JobPosting, JobApplication, GratuitySettlement, AppNotification, Company, CompanySetupPayload, Zone, UcTown, WageType, MobileDutyAuthorization, MobileDutyType, PayrollAdjustment, PayrollAdjustmentType, SalaryPaymentMethod
 } from '../types';
 import { computePayslipDetails, DEFAULT_TAX_SLABS, calculateFbrSalarySplit, calculateGrossFromTakeHome } from '../data/defaults';
 import { deriveEmployeeCompanyId, getEmployeeEditDepartmentOptions, getEmployeeEditOptions, resolveEmployeeCompanyId, resolveRecordId, resolveUcTownName, resolveWageBasis, resolveWageTypeName, resolveZoneName, synchronizeDepartmentSelection, validateEmployeeMasterSelection } from '../data/masterData';
@@ -62,11 +62,13 @@ import { ComplianceAlertsPanel } from './ComplianceAlertsPanel';
 import { EmployeeLifecycleModule } from './EmployeeLifecycleModule';
 import { PaymentExceptionsModal } from './PaymentExceptionsModal';
 import { AttendancePolicyEditor } from './AttendancePolicyEditor';
-import { PAYROLL_COMPONENTS, STANDARD_ADJUSTMENT_TYPES, isNonTaxableType, parseAdjustmentCsv } from '../data/payrollComponents';
+import { PAYROLL_COMPONENTS, STANDARD_ADJUSTMENT_TYPES, isNonTaxableType } from '../data/payrollComponents';
+import { PAY_IMPORT_TEMPLATE, parsePayImport, readPayImportFile, type PayImportResult } from '../data/payImport';
 import { PayrollReportsPanel } from './PayrollReportsPanel';
 import { StatutoryGovernancePanel } from './StatutoryGovernancePanel';
 import { leaveBalances } from '../data/leavePolicy';
 import { companyInitialsPrefix, employeeCodePrefixError } from '../data/masterCodes';
+import { employeeCodeRuleError, paymentMethodOf, SALARY_PAYMENT_METHODS, splitDescription, isBankPayslip } from '../data/companyRules';
 import { goLiveReadiness } from '../data/goLiveReadiness';
 import { GoLiveReadinessPanel } from './GoLiveReadinessPanel';
 import { ParallelRunPanel } from './ParallelRunPanel';
@@ -948,6 +950,7 @@ export function WebPortal({
     bankName: '',
     bankAccountNumber: '',
     iban: '',
+    paymentMethod: 'Cash' as SalaryPaymentMethod,
     eobiNumber: '',
     socialSecurityNumber: '',
     eobiExemptionReason: '', socialSecurityExemptionReason: '',
@@ -1006,6 +1009,7 @@ export function WebPortal({
     bankName: '',
     bankAccountNumber: '',
     iban: '',
+    paymentMethod: 'Cash' as SalaryPaymentMethod,
     eobiNumber: '',
     socialSecurityNumber: '',
     eobiExemptionReason: '', socialSecurityExemptionReason: '',
@@ -1037,6 +1041,11 @@ export function WebPortal({
   const bankTemplates = exportTemplatesFor(statConfig, 'Bank Advice');
   const selectedBankTemplate = bankTemplates.find(item => item.id === bankAdviceProfile) || bankTemplates[0];
   const batchReferenceFor = (run: PayrollRun) => `${run.periodYear}${String(run.periodMonth).padStart(2, '0')}${run.id.replace(/[^A-Za-z0-9]/g, '').slice(-6).toUpperCase()}`;
+  /** Payslips of a run that go on the bank advice: all of them, unless Company Options lets salaries be paid in
+   *  cash or by cheque, in which case only those paid by bank. Mirrored by the server's advice check. */
+  const bankAdviceRows = (runId: string) => payrollPayslips.filter(p => p.payrollRunId === runId && isBankPayslip(p));
+  const runNeedsBankAdvice = (runId: string) => features.bankPayroll && bankAdviceRows(runId).length > 0;
+
   const downloadText = (content: string, filename: string) => {
     const url = URL.createObjectURL(new Blob([content], { type: filename.endsWith('.csv') ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8' }));
     const link = document.createElement('a'); link.href = url; link.download = filename; link.click(); URL.revokeObjectURL(url);
@@ -1059,6 +1068,8 @@ export function WebPortal({
   const [adjustmentType, setAdjustmentType] = useState<PayrollAdjustmentType>('Bonus');
   const [adjustmentAmount, setAdjustmentAmount] = useState('');
   const [adjustmentTaxable, setAdjustmentTaxable] = useState(true);
+  const [payImportPreview, setPayImportPreview] = useState<(PayImportResult & { fileName: string }) | null>(null);
+  const [payImportBusy, setPayImportBusy] = useState(false);
   const [adjustmentReason, setAdjustmentReason] = useState('');
   const [mfaEnrollment, setMfaEnrollment] = useState<{ enrollmentId: string; secret: string; issuer: string; account: string; otpauthUri: string } | null>(null);
   const [mfaSetupChoice, setMfaSetupChoice] = useState<'choose' | 'totp' | 'email' | null>(null);
@@ -1371,7 +1382,7 @@ export function WebPortal({
   };
 
   React.useEffect(() => {
-    if (autoGenNewCode) {
+    if (autoGenNewCode && !companyOptions.numericEmployeeCode) {
       setNewEmpForm(prev => ({
         ...prev,
         employeeCode: getAutoEmployeeCode(prev.branchId, prev.departmentId)
@@ -1380,7 +1391,7 @@ export function WebPortal({
   }, [autoGenNewCode, newEmpForm.branchId, newEmpForm.departmentId, localDepartments, localBranches, companies, companyDisplayName, employees]);
 
   React.useEffect(() => {
-    if (autoGenEditCode) {
+    if (autoGenEditCode && !companyOptions.numericEmployeeCode) {
       setEditEmpForm(prev => ({
         ...prev,
         employeeCode: getAutoEmployeeCode(prev.branchId, prev.departmentId)
@@ -1740,6 +1751,18 @@ export function WebPortal({
     }
     return remainder === 1;
   };
+  /** Bank details are required when the salary is paid by bank: always in the full edition, unless Company Options
+   *  makes them optional, in which case only for employees whose payment method is Bank. */
+  const bankRequired = (form: { paymentMethod?: SalaryPaymentMethod }) => companyOptions.bankDetailsOptional ? form.paymentMethod === 'Bank' : features.bankPayroll;
+  const ibanRequired = (form: { paymentMethod?: SalaryPaymentMethod }) => !companyOptions.bankDetailsOptional || form.paymentMethod === 'Bank';
+  /** Bank details an employee must have before saving, under the edition and the company's payment rule. */
+  const bankDetailsError = (form: { bankName?: string; bankAccountNumber?: string; paymentMethod?: SalaryPaymentMethod }) => {
+    if (!bankRequired(form)) return undefined;
+    if (!String(form.bankName || '').trim()) return 'Select the Disbursal Bank. Salaries cannot be paid without it.';
+    if (companyOptions.bankDetailsOptional && !String(form.bankAccountNumber || '').trim()) return 'Enter the bank account number, or choose Cash or Cheque as the payment method.';
+    return undefined;
+  };
+
   const ibanError = (iban: string) => {
     if (!iban) return '';
     if (!/^PK\d{2}[A-Z0-9]{20}$/.test(iban)) return 'IBAN must be a 24-character Pakistan IBAN (PK + 22 letters/digits).';
@@ -1789,11 +1812,10 @@ export function WebPortal({
       return;
     }
 
-    // Without bank payroll (lite edition) a blank bank means the salary is paid in cash.
-    if (features.bankPayroll && !String(newEmpForm.bankName || '').trim()) {
-      alert('Select the Disbursal Bank. Salaries cannot be paid without it.');
-      return;
-    }
+    // Without bank payroll (lite edition) a blank bank means the salary is paid in cash; with "bank account not
+    // mandatory" (Company Options) only employees paid by bank need bank details.
+    const newBankError = bankDetailsError(newEmpForm);
+    if (newBankError) { alert(newBankError); return; }
     if (!(Number(newEmpForm.basicSalary) > 0)) {
       alert('Enter a basic wage greater than zero.');
       return;
@@ -1804,8 +1826,8 @@ export function WebPortal({
 
     const generatedCode = getAutoEmployeeCode(newEmpForm.branchId, newEmpForm.departmentId);
     const newCodeCompany = companies.find(c => c.id === localBranches.find(b => b.id === newEmpForm.branchId)?.companyId) || primaryCompany;
-    const newCode = (newEmpForm.employeeCode.trim() || generatedCode).toUpperCase();
-    const newCodeError = employeeCodePrefixError(newCode, newCodeCompany?.name || newCodeCompany?.legalName || companyDisplayName);
+    const newCode = companyOptions.numericEmployeeCode ? newEmpForm.employeeCode.trim() : (newEmpForm.employeeCode.trim() || generatedCode).toUpperCase();
+    const newCodeError = employeeCodeRuleError(newCode, newCodeCompany?.name || newCodeCompany?.legalName || companyDisplayName, companyOptions);
     if (newCodeError) { alert(newCodeError); return; }
     if (employees.some(e => (e.employeeCode || '').toUpperCase() === newCode)) { alert(`Employee code ${newCode} is already in use.`); return; }
 
@@ -1846,6 +1868,7 @@ export function WebPortal({
       providentFundRate: Number(newEmpForm.providentFundRate),
       gratuityOptIn: newEmpForm.gratuityOptIn,
       bankName: newEmpForm.bankName,
+      ...(companyOptions.bankDetailsOptional ? { paymentMethod: newEmpForm.paymentMethod } : {}),
       bankBranchName: 'Main Corporate Branch',
       bankAccountNumber: newEmpForm.bankAccountNumber,
       iban: newIban,
@@ -1919,10 +1942,8 @@ export function WebPortal({
       return;
     }
 
-    if (features.bankPayroll && !String(editEmpForm.bankName || '').trim()) {
-      alert('Select the Disbursal Bank. Salaries cannot be paid without it.');
-      return;
-    }
+    const editBankError = bankDetailsError(editEmpForm);
+    if (editBankError) { alert(editBankError); return; }
     if (!dualControl && !(Number(editEmpForm.basicSalary) > 0)) {
       alert('Enter a basic wage greater than zero.');
       return;
@@ -1944,7 +1965,7 @@ export function WebPortal({
     const editedCode = (editEmpForm.employeeCode.trim() || editingEmployee.employeeCode).toUpperCase();
     if (editedCode !== (editingEmployee.employeeCode || '').toUpperCase()) {
       const editCompany = companies.find(c => c.id === localBranches.find(b => b.id === editEmpForm.branchId)?.companyId) || primaryCompany;
-      const editCodeError = employeeCodePrefixError(editedCode, editCompany?.name || editCompany?.legalName || companyDisplayName);
+      const editCodeError = employeeCodeRuleError(editedCode, editCompany?.name || editCompany?.legalName || companyDisplayName, companyOptions);
       if (editCodeError) { alert(editCodeError); return; }
       if (employees.some(e => e.id !== editingEmployee.id && (e.employeeCode || '').toUpperCase() === editedCode)) { alert(`Employee code ${editedCode} is already in use.`); return; }
     }
@@ -1987,6 +2008,7 @@ export function WebPortal({
       providentFundRate: Number(editEmpForm.providentFundRate),
       gratuityOptIn: editEmpForm.gratuityOptIn,
       bankName: editEmpForm.bankName,
+      ...(companyOptions.bankDetailsOptional ? { paymentMethod: editEmpForm.paymentMethod } : {}),
       bankAccountNumber: editEmpForm.bankAccountNumber,
       iban: editIban,
       eobiNumber: editEmpForm.eobiNumber,
@@ -2103,6 +2125,7 @@ export function WebPortal({
       bankName: emp.bankName,
       bankAccountNumber: emp.bankAccountNumber,
       iban: emp.iban,
+      paymentMethod: paymentMethodOf(emp, companyOptions, features.bankPayroll),
       eobiNumber: emp.eobiNumber || '',
       socialSecurityNumber: emp.socialSecurityNumber || '',
       eobiExemptionReason: emp.eobiExemptionReason || '',
@@ -3831,33 +3854,70 @@ export function WebPortal({
                       <input required aria-required="true" aria-label="Adjustment reason" value={adjustmentReason} onChange={e => setAdjustmentReason(e.target.value)} placeholder="Reason / reference *" className="border border-slate-300 rounded-lg px-3 py-2 text-xs md:col-span-2" />
                       <button type="submit" className="bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs px-3 py-2 rounded-lg">Submit for approval</button>
                       {!isNonTaxableType(adjustmentType) && <label className="md:col-span-6 flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" checked={adjustmentTaxable} onChange={e => setAdjustmentTaxable(e.target.checked)} /> Include in taxable salary</label>}
-                      {companyOptions.extendedPayComponents && <div className="md:col-span-6 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 border-t border-slate-100 pt-2">
-                        <span>Late fines, absent deductions and early-coming rewards are calculated by payroll from the attendance policy. Commission and tips can be imported from the sales system as a CSV (employee code, type, amount, reason):</span>
+                      {companyOptions.extendedPayComponents && <p className="md:col-span-6 text-[11px] text-slate-500 border-t border-slate-100 pt-2">Late fines, absent deductions and early-coming rewards are calculated by payroll from the attendance policy.</p>}
+                      <div className="md:col-span-6 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+                        <span>Bonus, reward, commission and tips can be imported from Excel (.xlsx) or CSV: Employee Code, Type, Amount, Month (optional, default {String(payrollMonth).padStart(2, '0')}/{payrollYear}), Remarks. {companyOptions.payImportNotTaxable ? 'Imported amounts are not taxable.' : 'Imported amounts are taxable.'}</span>
                         <label className="cursor-pointer rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 font-bold text-indigo-700 hover:bg-indigo-100">
-                          Import Commission / Tip CSV
-                          <input type="file" accept=".csv,text/csv" className="hidden" onChange={async event => {
+                          Import from Excel / CSV
+                          <input type="file" aria-label="Import bonus, reward and commission file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={async event => {
                             const file = event.target.files?.[0];
                             event.target.value = '';
                             if (!file) return;
-                            const { rows, errors } = parseAdjustmentCsv(await file.text());
-                            const missing = rows.filter(row => !employees.some(employee => employee.employeeCode.toUpperCase() === row.employeeCode));
-                            if (errors.length || missing.length) {
-                              showToast([...errors, ...missing.map(row => `Line ${row.line}: employee code ${row.employeeCode} not found.`)].slice(0, 3).join(' '));
-                              if (!rows.length || missing.length) return;
+                            try {
+                              const result = parsePayImport(await readPayImportFile(file), employees, { month: payrollMonth, year: payrollYear }, companyOptions);
+                              setPayImportPreview({ fileName: file.name, ...result });
+                            } catch (error) {
+                              alert(error instanceof Error ? error.message : 'The file could not be read.');
                             }
-                            for (const row of rows) {
-                              const employee = employees.find(item => item.employeeCode.toUpperCase() === row.employeeCode)!;
-                              await onCreatePayrollAdjustment({
-                                id: `adjustment-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-                                employeeId: employee.id, periodMonth: payrollMonth, periodYear: payrollYear, type: row.type, amount: row.amount, taxable: true,
-                                reason: `${row.reason} (imported ${file.name})`, status: 'Pending', createdAt: new Date().toISOString(), createdById: currentUserAccount.id, createdBy: currentUserAccount.username,
-                              });
-                            }
-                            showToast(`${rows.length} imported adjustment(s) submitted for approval.`);
                           }} />
                         </label>
-                      </div>}
+                        <button type="button" onClick={() => downloadText(PAY_IMPORT_TEMPLATE, 'bonus-reward-commission-template.csv')} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-600 hover:bg-slate-50">Download template</button>
+                      </div>
                     </form>
+                    {payImportPreview && (
+                      <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-bold text-slate-800">Import preview: {payImportPreview.fileName} · {payImportPreview.rows.length} row(s) · PKR {payImportPreview.rows.reduce((sum, row) => sum + row.amount, 0).toLocaleString()}</span>
+                          <div className="flex gap-2">
+                            <button type="button" disabled={payImportBusy || payImportPreview.errors.length > 0 || !payImportPreview.rows.length} onClick={async () => {
+                              const preview = payImportPreview;
+                              setPayImportBusy(true);
+                              let created = 0;
+                              try {
+                                for (const row of preview.rows) {
+                                  await onCreatePayrollAdjustment({
+                                    id: `adjustment-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                                    employeeId: row.employeeId, periodMonth: row.periodMonth, periodYear: row.periodYear, type: row.type, amount: row.amount,
+                                    taxable: !companyOptions.payImportNotTaxable,
+                                    reason: `${row.remarks || `${row.type} import`} (imported ${preview.fileName})`.slice(0, 500),
+                                    status: 'Pending', createdAt: new Date().toISOString(), createdById: currentUserAccount.id, createdBy: currentUserAccount.username,
+                                  });
+                                  created += 1;
+                                }
+                                setPayImportPreview(null);
+                                showToast(`${created} imported adjustment(s) submitted for approval.`);
+                              } catch (error) {
+                                alert(`Import stopped after ${created} of ${preview.rows.length} row(s): ${error instanceof Error ? error.message : 'save failed'}. Remove the imported rows from the file before importing it again.`);
+                                setPayImportPreview(null);
+                              } finally {
+                                setPayImportBusy(false);
+                              }
+                            }} className="rounded-lg bg-indigo-700 px-3 py-1.5 font-bold text-white hover:bg-indigo-800 disabled:bg-slate-300">Submit {payImportPreview.rows.length} for approval</button>
+                            <button type="button" onClick={() => setPayImportPreview(null)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-bold text-slate-600">Cancel</button>
+                          </div>
+                        </div>
+                        {payImportPreview.errors.length > 0 && <div className="rounded border border-rose-200 bg-rose-50 p-2 text-rose-800"><p className="font-bold">Fix these lines in the file and import it again (nothing was saved):</p><ul className="list-disc pl-5">{payImportPreview.errors.slice(0, 20).map(item => <li key={item}>{item}</li>)}</ul>{payImportPreview.errors.length > 20 && <p>… and {payImportPreview.errors.length - 20} more.</p>}</div>}
+                        {!payImportPreview.errors.length && payImportPreview.duplicates.length > 0 && <p className="rounded border border-amber-200 bg-amber-50 p-2 text-amber-900">{payImportPreview.duplicates.length} repeated row(s) were added together: {payImportPreview.duplicates.slice(0, 3).join(' ')}</p>}
+                        <div className="max-h-64 overflow-auto rounded border border-slate-200 bg-white">
+                          <table className="min-w-full text-[11px]">
+                            <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] sticky top-0"><tr><th className="p-2 text-left">Line</th><th className="p-2 text-left">Employee</th><th className="p-2 text-left">Type</th><th className="p-2 text-left">Month</th><th className="p-2 text-right">Amount</th><th className="p-2 text-left">Remarks</th></tr></thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {payImportPreview.rows.map(row => <tr key={`${row.employeeId}-${row.type}-${row.periodYear}-${row.periodMonth}`}><td className="p-2 text-slate-400">{row.lines.join(', ')}</td><td className="p-2">{row.employeeCode} — {row.employeeName}</td><td className="p-2">{row.type}</td><td className="p-2">{String(row.periodMonth).padStart(2, '0')}/{row.periodYear}</td><td className="p-2 text-right font-mono">{row.amount.toLocaleString()}</td><td className="p-2 text-slate-600">{row.remarks}</td></tr>)}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
                     <div className="overflow-x-auto">
                       <table className="min-w-full text-xs">
                         <thead className="bg-slate-50 text-slate-500 uppercase text-[10px]"><tr><th className="p-2 text-left">Employee</th><th className="p-2 text-left">Type</th><th className="p-2 text-right">Amount</th><th className="p-2 text-left">Reason</th><th className="p-2 text-left">Maker</th><th className="p-2 text-left">Status / action</th></tr></thead>
@@ -3919,7 +3979,7 @@ export function WebPortal({
                                   <Download className="w-3 h-3 mr-0.5" /> Bank Advice File
                                 </button>
                                 {run.status === 'Draft' && <button disabled={payrollActionBusy || (dualControl && run.createdById === currentUserAccount.id)} title={dualControl && run.createdById === currentUserAccount.id ? 'Prepared by you; another payroll officer must approve.' : 'Approve payroll'} onClick={() => runPayrollAction(() => onUpdatePayrollStatus(run.id, 'Approved'), 'The payroll was not approved')}className="text-blue-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline">Approve</button>}
-                                {run.status === 'Approved' && <button disabled={payrollActionBusy || (dualControl && run.approvedById === currentUserAccount.id) || (features.bankPayroll && !run.bankAdviceChecksum)} title={dualControl && run.approvedById === currentUserAccount.id ? 'Approved by you; another authorized user must disburse.' : features.bankPayroll && !run.bankAdviceChecksum ? 'Generate and download bank advice first.' : 'Mark payroll disbursed'} onClick={() => { const reference = window.prompt(features.bankPayroll || run.bankAdviceChecksum ? 'Enter the bank transaction/reference number shown by your bank:' : 'Enter the payment reference (bank transaction number or cash voucher number):')?.trim(); if (reference) void runPayrollAction(() => onUpdatePayrollStatus(run.id, 'Disbursed', reference), 'The payroll was not marked as disbursed'); }} className="text-emerald-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline">Mark Disbursed</button>}
+                                {run.status === 'Approved' && <button disabled={payrollActionBusy || (dualControl && run.approvedById === currentUserAccount.id) || (runNeedsBankAdvice(run.id) && !run.bankAdviceChecksum)} title={dualControl && run.approvedById === currentUserAccount.id ? 'Approved by you; another authorized user must disburse.' : runNeedsBankAdvice(run.id) && !run.bankAdviceChecksum ? 'Generate and download bank advice first.' : 'Mark payroll disbursed'} onClick={() => { const reference = window.prompt(features.bankPayroll || run.bankAdviceChecksum ? 'Enter the bank transaction/reference number shown by your bank:' : 'Enter the payment reference (bank transaction number or cash voucher number):')?.trim(); if (reference) void runPayrollAction(() => onUpdatePayrollStatus(run.id, 'Disbursed', reference), 'The payroll was not marked as disbursed'); }} className="text-emerald-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline">Mark Disbursed</button>}
                                 {(run.status === 'Draft' || run.status === 'Approved') && <button type="button" onClick={() => { const reason = window.prompt('Reason for cancelling this payroll run (min 10 characters). Payslips are kept for audit:')?.trim(); if (reason) onCancelPayrollRun(run.id, reason); }} className="text-rose-700 hover:underline">Cancel Run</button>}
                               </div>
                               {run.status !== 'Draft' && run.status !== 'Cancelled' && <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-200 pt-2 text-[10px] font-semibold">
@@ -4989,19 +5049,20 @@ export function WebPortal({
                     </div>
                     <div>
                       <label className="block font-bold mb-1 text-slate-700 font-sans text-xs min-h-[1.25rem] flex items-center justify-between">
-                        <span>Employee Code:</span>
+                        <span>{companyOptions.numericEmployeeCode ? <>Employee Code (Folio No.):<RequiredMark /></> : 'Employee Code:'}</span>
                       </label>
                       <div className="flex space-x-1.5 items-center h-9">
                         <input
                           type="text"
                           aria-label="Employee Code"
-                          placeholder={`e.g. ${deriveCompanyPrefix(primaryCompany, companyDisplayName)}-PRD-00001`}
-                          disabled={autoGenNewCode}
+                          placeholder={companyOptions.numericEmployeeCode ? `e.g. ${'1'.padStart(companyOptions.numericEmployeeCodeDigits || 4, '0')}` : `e.g. ${deriveCompanyPrefix(primaryCompany, companyDisplayName)}-PRD-00001`}
+                          inputMode={companyOptions.numericEmployeeCode ? 'numeric' : undefined}
+                          disabled={!companyOptions.numericEmployeeCode && autoGenNewCode}
                           value={newEmpForm.employeeCode}
                           onChange={(e) => setNewEmpForm({ ...newEmpForm, employeeCode: e.target.value })}
                           className="flex-1 h-9 px-3 border border-slate-300 rounded-lg font-mono text-xs text-slate-900 bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500 transition-all placeholder:text-slate-400"
                         />
-                        <label className="h-9 px-2.5 flex items-center space-x-1 whitespace-nowrap bg-slate-100 border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer select-none transition-colors">
+                        {!companyOptions.numericEmployeeCode && <label className="h-9 px-2.5 flex items-center space-x-1 whitespace-nowrap bg-slate-100 border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer select-none transition-colors">
                           <input
                             type="checkbox"
                             aria-label="Auto-generate Employee Code"
@@ -5010,7 +5071,7 @@ export function WebPortal({
                             className="rounded text-emerald-600 focus:ring-emerald-500"
                           />
                           <span className="text-xs font-bold text-slate-700">Auto</span>
-                        </label>
+                        </label>}
                       </div>
                     </div>
                     <div>
@@ -5410,7 +5471,7 @@ export function WebPortal({
                             onChange={(e) => {
                               const checked = e.target.checked;
                               setNewEmpTakeHome(checked);
-                              const split = calculateFbrSalarySplit(newEmpForm.basicSalary, checked, taxSlabs, (statConfig?.minimumWage || 37000));
+                              const split = calculateFbrSalarySplit(newEmpForm.basicSalary, checked, taxSlabs, (statConfig?.minimumWage || 37000), companyOptions);
                               setNewEmpForm(prev => ({
                                 ...prev,
                                 houseRentAllowance: split.houseRentAllowance,
@@ -5432,7 +5493,7 @@ export function WebPortal({
                         onChange={(e) => {
                           const val = Number(e.target.value);
                           if (newEmpTakeHome) {
-                            const split = calculateFbrSalarySplit(val, true, taxSlabs, (statConfig?.minimumWage || 37000));
+                            const split = calculateFbrSalarySplit(val, true, taxSlabs, (statConfig?.minimumWage || 37000), companyOptions);
                             setNewEmpForm({
                               ...newEmpForm,
                               basicSalary: val,
@@ -5448,9 +5509,22 @@ export function WebPortal({
                         className="w-full h-9 px-3 py-1.5 border border-slate-300 rounded-lg font-mono text-xs text-slate-900 bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all focus:outline-none placeholder:text-slate-400"
                       />
                     </div>
+                    {companyOptions.bankDetailsOptional && <div>
+                      <label className="block font-bold mb-1 text-slate-700 font-sans text-xs min-h-[1.25rem] flex items-center justify-between">
+                        <span>Salary Payment Method:<RequiredMark /></span>
+                      </label>
+                      <select
+                        aria-label="Salary Payment Method"
+                        value={newEmpForm.paymentMethod}
+                        onChange={(e) => setNewEmpForm({ ...newEmpForm, paymentMethod: e.target.value as SalaryPaymentMethod })}
+                        className="w-full h-9 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all focus:outline-none"
+                      >
+                        {SALARY_PAYMENT_METHODS.map(method => <option key={method} value={method}>{method}</option>)}
+                      </select>
+                    </div>}
                     <div>
                       <label className="block font-bold mb-1 text-slate-700 font-sans text-xs min-h-[1.25rem] flex items-center justify-between">
-                        <span>Disbursal Bank:{features.bankPayroll ? <RequiredMark /> : <span className="ml-1 font-normal text-slate-400">(blank = cash salary)</span>}</span>
+                        <span>Disbursal Bank:{bankRequired(newEmpForm) ? <RequiredMark /> : <span className="ml-1 font-normal text-slate-400">{companyOptions.bankDetailsOptional ? '(not needed for cash / cheque)' : '(blank = cash salary)'}</span>}</span>
                       </label>
                       <div className="flex space-x-1.5 items-center h-9">
                         <select
@@ -5485,10 +5559,10 @@ export function WebPortal({
                     </div>
                     <div>
                       <label className="block font-bold mb-1 text-slate-700 font-sans text-xs min-h-[1.25rem] flex items-center justify-between">
-                        <span>Account Number:{features.bankPayroll && <RequiredMark />}</span>
+                        <span>Account Number:{bankRequired(newEmpForm) && <RequiredMark />}</span>
                       </label>
                       <input
-                        type="text" required={features.bankPayroll}
+                        type="text" required={bankRequired(newEmpForm)}
                         aria-label="Bank Account Number"
                         placeholder="e.g. 12345678901234"
                         value={newEmpForm.bankAccountNumber}
@@ -5505,13 +5579,13 @@ export function WebPortal({
                         <div className="flex items-center gap-2">
                           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                           <span className="text-xs font-bold text-slate-800">
-                            {newEmpTakeHome ? '🎯 FBR Take-Home Net Pay Mode (Auto-Calculated)' : '📋 Standard FBR Package Segregation (50/30/10/10)'}
+                            {newEmpTakeHome ? '🎯 FBR Take-Home Net Pay Mode (Auto-Calculated)' : `📋 FBR Package Segregation (${splitDescription(companyOptions).title})`}
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => {
-                            const split = calculateFbrSalarySplit(newEmpForm.basicSalary, newEmpTakeHome, taxSlabs, (statConfig?.minimumWage || 37000));
+                            const split = calculateFbrSalarySplit(newEmpForm.basicSalary, newEmpTakeHome, taxSlabs, (statConfig?.minimumWage || 37000), companyOptions);
                             setNewEmpForm(prev => ({
                               ...prev,
                               houseRentAllowance: split.houseRentAllowance,
@@ -5527,7 +5601,7 @@ export function WebPortal({
                       </div>
 
                       {(() => {
-                        const split = calculateFbrSalarySplit(newEmpForm.basicSalary, newEmpTakeHome, taxSlabs, (statConfig?.minimumWage || 37000));
+                        const split = calculateFbrSalarySplit(newEmpForm.basicSalary, newEmpTakeHome, taxSlabs, (statConfig?.minimumWage || 37000), companyOptions);
                         return (
                           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-xs">
                             <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-2xs">
@@ -5539,15 +5613,15 @@ export function WebPortal({
                               <span className="font-bold font-mono text-slate-900">{split.basicWage.toLocaleString()} PKR</span>
                             </div>
                             <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-2xs">
-                              <span className="block text-[10px] text-slate-500 font-medium">House Rent (30%)</span>
+                              <span className="block text-[10px] text-slate-500 font-medium">{splitDescription(companyOptions).houseRent}</span>
                               <span className="font-bold font-mono text-emerald-700">{split.houseRentAllowance.toLocaleString()} PKR</span>
                             </div>
                             <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-2xs">
-                              <span className="block text-[10px] text-slate-500 font-medium">Conveyance (10%)</span>
+                              <span className="block text-[10px] text-slate-500 font-medium">{splitDescription(companyOptions).conveyance}</span>
                               <span className="font-bold font-mono text-slate-700">{split.conveyanceAllowance.toLocaleString()} PKR</span>
                             </div>
                             <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-2xs">
-                              <span className="block text-[10px] text-slate-500 font-medium">Medical (10% exempt)</span>
+                              <span className="block text-[10px] text-slate-500 font-medium">{splitDescription(companyOptions).medical}</span>
                               <span className="font-bold font-mono text-teal-700">{split.medicalAllowance.toLocaleString()} PKR</span>
                             </div>
                             <div className="bg-white p-2 rounded-lg border border-rose-100 shadow-2xs">
@@ -5567,10 +5641,10 @@ export function WebPortal({
                   <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4 items-start">
                     <div className="sm:col-span-2">
                       <label className="block font-bold mb-1 text-slate-700 font-sans text-xs min-h-[1.25rem] flex items-center justify-between">
-                        <span>PKR IBAN Number:<RequiredMark /></span>
+                        <span>PKR IBAN Number:{ibanRequired(newEmpForm) && <RequiredMark />}</span>
                       </label>
                       <input
-                        type="text" required
+                        type="text" required={ibanRequired(newEmpForm)}
                         aria-label="PKR IBAN Number"
                         placeholder="e.g. PK42HABB0012345678901234"
                         value={newEmpForm.iban}
@@ -5788,19 +5862,20 @@ export function WebPortal({
                     </div>
                     <div>
                       <label className="block font-bold mb-1 text-slate-700 font-sans text-xs min-h-[1.25rem] flex items-center justify-between">
-                        <span>Employee Code:</span>
+                        <span>{companyOptions.numericEmployeeCode ? <>Employee Code (Folio No.):<RequiredMark /></> : 'Employee Code:'}</span>
                       </label>
                       <div className="flex space-x-1.5 items-center h-9">
                         <input
                           type="text"
                           aria-label="Employee Code"
-                          placeholder={`e.g. ${deriveCompanyPrefix(editingCompany, companyDisplayName)}-PRD-00001`}
-                          disabled={autoGenEditCode}
+                          placeholder={companyOptions.numericEmployeeCode ? `e.g. ${'1'.padStart(companyOptions.numericEmployeeCodeDigits || 4, '0')}` : `e.g. ${deriveCompanyPrefix(editingCompany, companyDisplayName)}-PRD-00001`}
+                          inputMode={companyOptions.numericEmployeeCode ? 'numeric' : undefined}
+                          disabled={!companyOptions.numericEmployeeCode && autoGenEditCode}
                           value={editEmpForm.employeeCode}
                           onChange={(e) => setEditEmpForm({ ...editEmpForm, employeeCode: e.target.value })}
                           className="flex-1 h-9 px-3 border border-slate-300 rounded-lg font-mono text-xs text-slate-900 bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500 transition-all placeholder:text-slate-400"
                         />
-                        <label className="h-9 px-2.5 flex items-center space-x-1 whitespace-nowrap bg-slate-100 border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer select-none transition-colors">
+                        {!companyOptions.numericEmployeeCode && <label className="h-9 px-2.5 flex items-center space-x-1 whitespace-nowrap bg-slate-100 border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer select-none transition-colors">
                           <input
                             type="checkbox"
                             aria-label="Auto-generate Employee Code"
@@ -5809,7 +5884,7 @@ export function WebPortal({
                             className="rounded text-indigo-600 focus:ring-indigo-500"
                           />
                           <span className="text-xs font-bold text-slate-700">Auto</span>
-                        </label>
+                        </label>}
                       </div>
                     </div>
                     <div>
@@ -6257,7 +6332,7 @@ export function WebPortal({
                             onChange={(e) => {
                               const checked = e.target.checked;
                               setEditEmpTakeHome(checked);
-                              const split = calculateFbrSalarySplit(editEmpForm.basicSalary, checked, taxSlabs, (statConfig?.minimumWage || 37000));
+                              const split = calculateFbrSalarySplit(editEmpForm.basicSalary, checked, taxSlabs, (statConfig?.minimumWage || 37000), companyOptions);
                               setEditEmpForm(prev => ({
                                 ...prev,
                                 houseRentAllowance: split.houseRentAllowance,
@@ -6282,7 +6357,7 @@ export function WebPortal({
                           if (dualControl) return;
                           const val = Number(e.target.value);
                           if (editEmpTakeHome) {
-                            const split = calculateFbrSalarySplit(val, true, taxSlabs, (statConfig?.minimumWage || 37000));
+                            const split = calculateFbrSalarySplit(val, true, taxSlabs, (statConfig?.minimumWage || 37000), companyOptions);
                             setEditEmpForm({
                               ...editEmpForm,
                               basicSalary: val,
@@ -6300,9 +6375,22 @@ export function WebPortal({
                       {/* Maker-checker: the server refuses a salary change on an employee record; Salary Revisions set it. */}
                       {dualControl && <p className="mt-1 text-[10px] text-slate-500">Change salary through Salary Revisions (needs a second approver).</p>}
                     </div>
+                    {companyOptions.bankDetailsOptional && <div>
+                      <label className="block font-bold mb-1 text-slate-700 font-sans text-xs min-h-[1.25rem] flex items-center justify-between">
+                        <span>Salary Payment Method:<RequiredMark /></span>
+                      </label>
+                      <select
+                        aria-label="Salary Payment Method"
+                        value={editEmpForm.paymentMethod}
+                        onChange={(e) => setEditEmpForm({ ...editEmpForm, paymentMethod: e.target.value as SalaryPaymentMethod })}
+                        className="w-full h-9 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all focus:outline-none"
+                      >
+                        {SALARY_PAYMENT_METHODS.map(method => <option key={method} value={method}>{method}</option>)}
+                      </select>
+                    </div>}
                     <div>
                       <label className="block font-bold mb-1 text-slate-700 font-sans text-xs min-h-[1.25rem] flex items-center justify-between">
-                        <span>Disbursal Bank:{features.bankPayroll ? <RequiredMark /> : <span className="ml-1 font-normal text-slate-400">(blank = cash salary)</span>}</span>
+                        <span>Disbursal Bank:{bankRequired(editEmpForm) ? <RequiredMark /> : <span className="ml-1 font-normal text-slate-400">{companyOptions.bankDetailsOptional ? '(not needed for cash / cheque)' : '(blank = cash salary)'}</span>}</span>
                       </label>
                       <div className="flex space-x-1.5 items-center h-9">
                         <select
@@ -6337,10 +6425,10 @@ export function WebPortal({
                     </div>
                     <div>
                       <label className="block font-bold mb-1 text-slate-700 font-sans text-xs min-h-[1.25rem] flex items-center justify-between">
-                        <span>Account Number:{features.bankPayroll && <RequiredMark />}</span>
+                        <span>Account Number:{bankRequired(editEmpForm) && <RequiredMark />}</span>
                       </label>
                       <input
-                        type="text" required={features.bankPayroll}
+                        type="text" required={bankRequired(editEmpForm)}
                         aria-label="Bank Account Number"
                         placeholder="e.g. 12345678901234"
                         value={editEmpForm.bankAccountNumber}
@@ -6357,13 +6445,13 @@ export function WebPortal({
                         <div className="flex items-center gap-2">
                           <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse"></span>
                           <span className="text-xs font-bold text-slate-800">
-                            {editEmpTakeHome ? '🎯 FBR Take-Home Net Pay Mode (Auto-Calculated)' : '📋 Standard FBR Package Segregation (50/30/10/10)'}
+                            {editEmpTakeHome ? '🎯 FBR Take-Home Net Pay Mode (Auto-Calculated)' : `📋 FBR Package Segregation (${splitDescription(companyOptions).title})`}
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => {
-                            const split = calculateFbrSalarySplit(editEmpForm.basicSalary, editEmpTakeHome, taxSlabs, (statConfig?.minimumWage || 37000));
+                            const split = calculateFbrSalarySplit(editEmpForm.basicSalary, editEmpTakeHome, taxSlabs, (statConfig?.minimumWage || 37000), companyOptions);
                             setEditEmpForm(prev => ({
                               ...prev,
                               houseRentAllowance: split.houseRentAllowance,
@@ -6379,7 +6467,7 @@ export function WebPortal({
                       </div>
 
                       {(() => {
-                        const split = calculateFbrSalarySplit(editEmpForm.basicSalary, editEmpTakeHome, taxSlabs, (statConfig?.minimumWage || 37000));
+                        const split = calculateFbrSalarySplit(editEmpForm.basicSalary, editEmpTakeHome, taxSlabs, (statConfig?.minimumWage || 37000), companyOptions);
                         return (
                           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-xs">
                             <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-2xs">
@@ -6391,15 +6479,15 @@ export function WebPortal({
                               <span className="font-bold font-mono text-slate-900">{split.basicWage.toLocaleString()} PKR</span>
                             </div>
                             <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-2xs">
-                              <span className="block text-[10px] text-slate-500 font-medium">House Rent (30%)</span>
+                              <span className="block text-[10px] text-slate-500 font-medium">{splitDescription(companyOptions).houseRent}</span>
                               <span className="font-bold font-mono text-indigo-700">{split.houseRentAllowance.toLocaleString()} PKR</span>
                             </div>
                             <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-2xs">
-                              <span className="block text-[10px] text-slate-500 font-medium">Conveyance (10%)</span>
+                              <span className="block text-[10px] text-slate-500 font-medium">{splitDescription(companyOptions).conveyance}</span>
                               <span className="font-bold font-mono text-slate-700">{split.conveyanceAllowance.toLocaleString()} PKR</span>
                             </div>
                             <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-2xs">
-                              <span className="block text-[10px] text-slate-500 font-medium">Medical (10% exempt)</span>
+                              <span className="block text-[10px] text-slate-500 font-medium">{splitDescription(companyOptions).medical}</span>
                               <span className="font-bold font-mono text-teal-700">{split.medicalAllowance.toLocaleString()} PKR</span>
                             </div>
                             <div className="bg-white p-2 rounded-lg border border-rose-100 shadow-2xs">
@@ -6419,10 +6507,10 @@ export function WebPortal({
                   <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4 items-start">
                     <div className="sm:col-span-2">
                       <label className="block font-bold mb-1 text-slate-700 font-sans text-xs min-h-[1.25rem] flex items-center justify-between">
-                        <span>PKR IBAN Number:<RequiredMark /></span>
+                        <span>PKR IBAN Number:{ibanRequired(editEmpForm) && <RequiredMark />}</span>
                       </label>
                       <input
-                        type="text" required
+                        type="text" required={ibanRequired(editEmpForm)}
                         aria-label="PKR IBAN Number"
                         placeholder="e.g. PK42HABB0012345678901234"
                         value={editEmpForm.iban}
@@ -6817,15 +6905,15 @@ export function WebPortal({
                             <span className="text-slate-900 font-bold">{showPayslipModal.basicEarnings.toLocaleString()} PKR</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-slate-500">{isCustom ? 'House Rent:' : 'House Rent (30%):'}</span>
+                            <span className="text-slate-500">{isCustom ? 'House Rent:' : `${splitDescription(companyOptions).houseRent}:`}</span>
                             <span className="text-slate-900">{showPayslipModal.houseRentAllowance.toLocaleString()} PKR</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-slate-500">{isCustom ? 'Medical:' : 'Medical (10%):'}</span>
+                            <span className="text-slate-500">{isCustom ? 'Medical:' : `${splitDescription(companyOptions).medical}:`}</span>
                             <span className="text-slate-900">{showPayslipModal.medicalAllowance.toLocaleString()} PKR</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-slate-500">{isCustom ? 'Conveyance:' : 'Conveyance (10%):'}</span>
+                            <span className="text-slate-500">{isCustom ? 'Conveyance:' : `${splitDescription(companyOptions).conveyance}:`}</span>
                             <span className="text-slate-900">{showPayslipModal.conveyanceAllowance.toLocaleString()} PKR</span>
                           </div>
                           {showPayslipModal.otherAllowances > 0 && (
@@ -7011,8 +7099,8 @@ export function WebPortal({
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-amber-700">Not bank-authorized until uploaded and approved in the bank portal</p>
-                    <p>Total Staff: {payrollPayslips.filter(p => p.payrollRunId === showBankFileModal.id).length}</p>
-                    <p>Disbursal Amount: <strong>PKR {showBankFileModal.totalNetPay.toLocaleString()}</strong></p>
+                    <p>Total Staff: {bankAdviceRows(showBankFileModal.id).length}</p>
+                    <p>Disbursal Amount: <strong>PKR {bankAdviceRows(showBankFileModal.id).reduce((sum, row) => sum + row.netSalary, 0).toLocaleString()}</strong></p>
                   </div>
                 </div>
 
@@ -7039,7 +7127,7 @@ export function WebPortal({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 text-slate-705">
-                      {payrollPayslips.filter(p => p.payrollRunId === showBankFileModal.id).map(sheet => {
+                      {bankAdviceRows(showBankFileModal.id).map(sheet => {
                         return (
                           <tr key={sheet.id} className="hover:bg-slate-50">
                             <td className="px-3 py-2 font-sans font-medium">{sheet.employeeName}</td>
@@ -7053,6 +7141,22 @@ export function WebPortal({
                   </table>
                 </div>
 
+                {(() => {
+                  const otherRows = payrollPayslips.filter(p => p.payrollRunId === showBankFileModal.id && !isBankPayslip(p));
+                  if (!otherRows.length) return null;
+                  return (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-[11px] text-sky-900">
+                      <span>{otherRows.length} employee(s) are paid by cash or cheque (PKR {otherRows.reduce((sum, row) => sum + row.netSalary, 0).toLocaleString()}) and are not in the bank file.</span>
+                      <button type="button" onClick={() => {
+                        const quote = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+                        const lines = [['Employee Code', 'Employee', 'Payment Method', 'Net Salary (PKR)', 'Received By (signature)'].map(quote).join(',')]
+                          .concat(otherRows.map(row => [row.employeeCode, row.employeeName, row.paymentMethod, row.netSalary, ''].map(quote).join(',')));
+                        downloadText(lines.join('\r\n'), `cash-cheque-list-${showBankFileModal.periodYear}-${String(showBankFileModal.periodMonth).padStart(2, '0')}.csv`);
+                      }} className="rounded border border-sky-300 bg-white px-2 py-1 font-bold text-sky-800 hover:bg-sky-100">Download cash / cheque list</button>
+                    </div>
+                  );
+                })()}
+
                 <div className="bg-emerald-50 rounded-lg p-3 text-[11px] text-emerald-900 border border-emerald-100 italic leading-relaxed select-none">
                   Bank advice is generated from the approved payroll snapshot. Confirm the import layout with your bank before uploading; bank schemas can differ by institution and corporate arrangement.
                 </div>
@@ -7061,7 +7165,8 @@ export function WebPortal({
               <div className="px-6 py-4 bg-slate-50 border-t flex justify-end space-x-2">
                 <button 
                   onClick={async () => {
-                    const rows = payrollPayslips.filter(p => p.payrollRunId === showBankFileModal.id);
+                    const rows = bankAdviceRows(showBankFileModal.id);
+                    if (!rows.length) { alert('No salary in this run is paid by bank. Use the cash / cheque list instead.'); return; }
                     if (!selectedBankTemplate) { alert('Configure a bank file template in Statutory Config first.'); return; }
                     const invalidRows = rows.filter(p => !/^PK\d{2}[A-Z0-9]{20}$/i.test((p.iban || '').replace(/\s/g, '')) || !Number.isFinite(p.netSalary) || p.netSalary <= 0);
                     if (invalidRows.length) { alert(`Export blocked: ${invalidRows.length} beneficiary row(s) have an invalid Pakistan IBAN or non-positive amount.`); return; }

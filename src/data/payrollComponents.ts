@@ -17,6 +17,7 @@ export interface PayrollComponent {
 
 export const PAYROLL_COMPONENTS: PayrollComponent[] = [
   { type: 'Bonus', kind: 'earning', source: 'Manual', taxable: true },
+  { type: 'Reward', kind: 'earning', source: 'Import', taxable: true },
   { type: 'Commission', kind: 'earning', source: 'Import', taxable: true },
   { type: 'Tip', kind: 'earning', source: 'Import', taxable: true },
   { type: 'Arrears', kind: 'earning', source: 'Manual', taxable: true },
@@ -40,7 +41,8 @@ export const ADJUSTMENT_TYPES = PAYROLL_COMPONENTS.map(component => component.ty
 export const componentOf = (type: string): PayrollComponent | undefined => PAYROLL_COMPONENTS.find(component => component.type === type);
 export const isDeductionType = (type: string) => componentOf(type)?.kind === 'deduction';
 export const isNonTaxableType = (type: string) => componentOf(type)?.taxable === false;
-export const IMPORTABLE_TYPES: PayrollAdjustmentType[] = ['Commission', 'Tip'];
+/** Types the Excel / CSV pay import accepts (src/data/payImport.ts). */
+export const IMPORTABLE_TYPES: PayrollAdjustmentType[] = ['Bonus', 'Reward', 'Commission', 'Tip'];
 /** Earnings that already have their own payslip line; everything else is itemised under "other adjustments". */
 export const DEDICATED_LINE_TYPES: PayrollAdjustmentType[] = ['Bonus', 'Commission', 'Arrears', 'Reimbursement', 'Deduction', 'Tax Adjustment'];
 /** The six types every installation had before the catalogue; shown unless the extended components option is on. */
@@ -67,7 +69,7 @@ export interface ImportedAdjustmentRow { employeeCode: string; type: PayrollAdju
  * Parses a CSV exported from the sales system: columns employee code, type, amount, reason (header optional,
  * comma or semicolon separated). Unknown types and bad amounts are reported with their line number.
  */
-export function parseAdjustmentCsv(text: string, allowedTypes: PayrollAdjustmentType[] = IMPORTABLE_TYPES): { rows: ImportedAdjustmentRow[]; errors: string[] } {
+export function parseAdjustmentCsv(text: string, allowedTypes: PayrollAdjustmentType[] = ['Commission', 'Tip']): { rows: ImportedAdjustmentRow[]; errors: string[] } {
   const rows: ImportedAdjustmentRow[] = [];
   const errors: string[] = [];
   const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);

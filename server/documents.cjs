@@ -7,13 +7,14 @@ const { loadEdition } = require('./edition.cjs');
 const { loadDataLimits, windowStart } = require('./data-limits.cjs');
 const { assertStaffLimit } = require('./installation.cjs');
 const { withPhotoLinks, keepStoredPhoto } = require('./employee-photos.cjs');
+const { loadCompanyOptions, numericEmployeeCodeAllowed, bankDetailsRequired, isBankPayslip } = require('./company-rules.cjs');
 
 const router = express.Router();
 const safeName = value => typeof value === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(value);
 const safeId = value => typeof value === 'string' && value.length > 0 && value.length <= 240 && !/[\/\0]/.test(value);
 const employeeIdOf = data => typeof data?.employeeId === 'string' ? data.employeeId : null;
 // Mirrors src/data/payrollComponents.ts: every component HR may add to a payslip, and the ones that can never be taxable.
-const adjustmentTypes = new Set(['Bonus', 'Commission', 'Arrears', 'Reimbursement', 'Deduction', 'Tax Adjustment',
+const adjustmentTypes = new Set(['Bonus', 'Reward', 'Commission', 'Arrears', 'Reimbursement', 'Deduction', 'Tax Adjustment',
   'Funeral Allowance', 'Fuel Allowance', 'Tip', 'Grading Reward', 'Surprise Reward',
   'Penalty / Warning', 'Short Cash', 'Shopping', 'Uniform', 'Advance (STA)', 'Loan (LTA)', 'EOBI']);
 const nonTaxableAdjustmentTypes = new Set(['Reimbursement', 'Deduction', 'Tax Adjustment', 'Funeral Allowance',
@@ -259,11 +260,14 @@ async function authorizeWrite(client, name, table, id, identity, existing, next)
         const cnic = String(employee?.cnic || '').replace(/\D/g, '');
         if (cnic) cnicOwnerMap.set(cnic, [...(cnicOwnerMap.get(cnic) || []), row.id]);
       }
+      const companyOptions = await loadCompanyOptions(client);
       for (const row of employeeResult.rows) {
         const employee = row.data;
         const iban = String(employee.iban || '').replace(/\s/g, '');
-        if (!/^\d{5}-\d{7}-\d$/.test(employee.cnic || '') || (bankPayroll && !String(employee.bankName || '').trim())
-          || (bankPayroll && !String(employee.bankAccountNumber || '').trim()) || (iban && !/^PK\d{2}[A-Z0-9]{20}$/i.test(iban))
+        // Bank details: always in the full edition, or only for employees paid by bank (Company Options).
+        const needsBank = bankDetailsRequired(employee, companyOptions, bankPayroll);
+        if (!/^\d{5}-\d{7}-\d$/.test(employee.cnic || '') || (needsBank && !String(employee.bankName || '').trim())
+          || (needsBank && !String(employee.bankAccountNumber || '').trim()) || (iban && !/^PK\d{2}[A-Z0-9]{20}$/i.test(iban))
           || (cnicOwnerMap.get(String(employee.cnic || '').replace(/\D/g, '')) || []).length > 1
           || ((cnicOwnerMap.get(String(employee.cnic || '').replace(/\D/g, '')) || []).length === 0 && previous.runType !== 'Final Settlement')) return false;
       }
@@ -276,7 +280,9 @@ async function authorizeWrite(client, name, table, id, identity, existing, next)
         || Math.abs(totals.net - previous.totalNetPay) > 0.01) return false;
     } else if (previous.status === 'Approved') {
       const payslipResult = await client.query(`SELECT data FROM payroll_payslips WHERE payroll_run_id=$1 OR data->>'payrollRunId'=$1`, [id]);
-      const sheets = payslipResult.rows.map(row => row.data);
+      // The bank advice covers the payslips paid by bank: all of them unless Company Options lets salaries be paid
+      // in cash or by cheque (src/data/companyRules.ts isBankPayslip).
+      const sheets = payslipResult.rows.map(row => row.data).filter(isBankPayslip);
       const currentHash = bankAdviceHash(sheets);
       const currentTotal = sheets.reduce((sum, sheet) => sum + Number(sheet.netSalary || 0), 0);
       if (next.status === 'Approved') {
@@ -286,7 +292,8 @@ async function authorizeWrite(client, name, table, id, identity, existing, next)
           || Math.abs(next.bankAdviceTotal - currentTotal) > 0.01 || next.disbursementReference) return false;
       } else if (next.status === 'Disbursed') {
         // Cash payroll (bank payroll switched off): no bank advice is needed, but one that was generated must still match.
-        const adviceRequired = bankPayroll || Boolean(previous.bankAdviceChecksum);
+        // A run whose salaries are all paid in cash or by cheque has nothing for the bank.
+        const adviceRequired = (bankPayroll && sheets.length > 0) || Boolean(previous.bankAdviceChecksum);
         const adviceValid = adviceRequired
           ? Boolean(previous.bankAdviceChecksum) && previous.bankAdviceChecksum === currentHash && next.bankAdviceChecksum === previous.bankAdviceChecksum
           : !next.bankAdviceChecksum;
@@ -337,7 +344,10 @@ async function authorizeWrite(client, name, table, id, identity, existing, next)
     // New or changed employee codes must carry the company prefix; existing codes are left untouched.
     const codeChanged = !existing || String(existing.data?.employeeCode || '').toUpperCase() !== next.employeeCode.trim().toUpperCase();
     if (codeChanged) {
-      const company = (await client.query(`SELECT data FROM companies WHERE id=$1`, [next.companyId])).rows[0]?.data;
+      // Company Options: the code is the Folio No. (digits only) instead of the PREFIX-DEPT-00001 code.
+      const numericAllowed = numericEmployeeCodeAllowed(next.employeeCode, await loadCompanyOptions(client));
+      if (numericAllowed === false) return false;
+      const company = numericAllowed === null ? (await client.query(`SELECT data FROM companies WHERE id=$1`, [next.companyId])).rows[0]?.data : null;
       if (company && !next.employeeCode.trim().toUpperCase().startsWith(`${companyInitialsPrefix(company.name || company.legalName)}-`)) return false;
       const duplicate = await client.query(`SELECT 1 FROM employees WHERE id<>$1 AND UPPER(COALESCE(employee_code, data->>'employeeCode'))=$2 LIMIT 1`, [id, next.employeeCode.trim().toUpperCase()]);
       if (duplicate.rowCount) return false;

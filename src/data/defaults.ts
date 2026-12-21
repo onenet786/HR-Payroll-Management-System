@@ -8,8 +8,9 @@ import {
   AttendanceLog, LeaveRequest, StatutoryConfig, TaxSlab, Payslip,
   Role, UserAccount, Holiday, LoanAdvance, SalaryRevision,
   PerformanceReview, CompanyAsset, JobPosting, JobApplication,
-  GratuitySettlement, AppNotification, PayrollAdjustment, AttendanceRegisterRow
+  GratuitySettlement, AppNotification, PayrollAdjustment, AttendanceRegisterRow, CompanyOptions
 } from '../types';
+import { paymentMethodOf, splitPackage } from './companyRules';
 import { countScheduledWorkingDays, holidayDatesForYear } from './attendanceRules';
 import { localDateStr } from './localDate';
 import { loanInstallmentsForPeriod, type PayslipLoanDeduction } from './loanRecovery';
@@ -557,7 +558,10 @@ export function calculateFbrSalarySplit(
   amount: number,
   isTakeHome: boolean,
   slabs: TaxSlab[] = DEFAULT_TAX_SLABS,
-  minimumWage = 37000
+  minimumWage = 37000,
+  /** Company options: medical as % of basic (Company Options). A take-home target keeps its gross, so there
+   *  house rent and conveyance always share what is left. */
+  options: CompanyOptions = {}
 ) {
   if (!amount || amount <= 0) {
     return {
@@ -588,10 +592,17 @@ export function calculateFbrSalarySplit(
     monthlyTax = Math.round(calculateAnnualTax(gross * 12, slabs) / 12);
   }
 
-  const basicWage = Math.round(gross * 0.50);
-  const houseRentAllowance = Math.round(gross * 0.30);
-  const conveyanceAllowance = Math.round(gross * 0.10);
-  const medicalAllowance = Math.round(gross * 0.10);
+  const parts = splitPackage(gross, isTakeHome ? { ...options, medicalKeepOtherAllowances: false } : options);
+  const basicWage = Math.round(parts.basic);
+  const houseRentAllowance = Math.round(parts.houseRent);
+  const conveyanceAllowance = Math.round(parts.conveyance);
+  const medicalAllowance = Math.round(parts.medical);
+  const packageTotal = basicWage + houseRentAllowance + conveyanceAllowance + medicalAllowance;
+  // Medical on top of unchanged house rent and conveyance makes the package larger than the amount entered.
+  if (!isTakeHome && Math.abs(packageTotal - gross) > 1) {
+    gross = packageTotal;
+    monthlyTax = Math.round(calculateAnnualTax(gross * 12, slabs) / 12);
+  }
   const netTakeHome = gross - monthlyTax - eobiDeduction;
 
   return {
@@ -768,11 +779,12 @@ export function computePayslipDetails(
       otherAllowances = employee.otherAllowances ?? 0;
       basicComponent = baseContractSalary;
     } else {
-      // Fallback to standard 50/30/10/10 split
-      basicComponent = baseContractSalary * 0.50;
-      houseRentAllowance = baseContractSalary * 0.30;
-      conveyanceAllowance = baseContractSalary * 0.10;
-      medicalAllowance = baseContractSalary * 0.10;
+      // Fallback to the standard 50/30/10/10 split, or the company's medical rule (Company Options).
+      const parts = splitPackage(baseContractSalary, statConfigs.companyOptions);
+      basicComponent = parts.basic;
+      houseRentAllowance = parts.houseRent;
+      conveyanceAllowance = parts.conveyance;
+      medicalAllowance = parts.medical;
     }
     
     // The per-day basis is organizational policy, so it comes from the statutory configuration.
@@ -891,6 +903,7 @@ export function computePayslipDetails(
     bankName: employee.bankName,
     bankAccountNumber: employee.bankAccountNumber,
     iban: employee.iban,
+    ...(statConfigs.companyOptions?.bankDetailsOptional ? { paymentMethod: paymentMethodOf(employee, statConfigs.companyOptions) } : {}),
     
     totalDaysInMonth,
     daysPresent: presentDays,

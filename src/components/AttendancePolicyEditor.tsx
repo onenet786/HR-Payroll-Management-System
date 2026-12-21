@@ -21,7 +21,8 @@ const OPTION_LABELS: Array<[keyof CompanyOptions, string, string]> = [
  */
 export function AttendancePolicyEditor({ policy, options, onChange }: Props) {
   const set = (patch: Partial<AttendancePolicy>) => onChange({ ...policy, ...patch }, options);
-  const setOption = (key: keyof CompanyOptions, value: boolean) => onChange(policy, { ...options, [key]: value });
+  const setOption = (key: keyof CompanyOptions, value: boolean | number | undefined) => onChange(policy, { ...options, [key]: value });
+  const optionNumber = (key: keyof CompanyOptions, value: string) => setOption(key, value === '' ? undefined : Math.max(0, Number(value)));
   const number = (key: keyof AttendancePolicy, value: string) => set({ [key]: value === '' ? undefined : Number(value) } as Partial<AttendancePolicy>);
   const bands: LateFineBand[] = policy.lateFineBands || [];
   const setBand = (index: number, patch: Partial<LateFineBand>) => set({ lateFineBands: bands.map((band, i) => i === index ? { ...band, ...patch } : band) });
@@ -44,6 +45,39 @@ export function AttendancePolicyEditor({ policy, options, onChange }: Props) {
             <span><span className="font-semibold">{title}</span><br /><span className="text-[10px] text-slate-500">{hint}</span></span>
           </label>
         ))}
+      </div>
+      <div className="rounded border border-slate-200 bg-white p-2 space-y-2">
+        <span className={labelClass}>Employee and salary rules</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-700">
+          <label className="flex items-start gap-2">
+            <input type="checkbox" className="mt-0.5" checked={!!options.numericEmployeeCode} onChange={e => setOption('numericEmployeeCode', e.target.checked)} />
+            <span><span className="font-semibold">Employee code = Folio No. (numbers, typed by hand)</span><br /><span className="text-[10px] text-slate-500">Replaces the automatic PREFIX-DEPT-00001 code. Still required and unique.</span></span>
+          </label>
+          <label className={options.numericEmployeeCode ? '' : 'opacity-50'}><span className={labelClass}>Folio No. digits (empty = any length)</span>
+            <input aria-label="Folio number digits" type="number" min="1" max="12" disabled={!options.numericEmployeeCode} value={options.numericEmployeeCodeDigits ?? ''} onChange={e => optionNumber('numericEmployeeCodeDigits', e.target.value)} placeholder="any" className={inputClass} />
+          </label>
+          <label><span className={labelClass}>Medical allowance, % of basic (empty = standard 10% of gross)</span>
+            <input aria-label="Medical percent of basic" type="number" min="0" max="100" step="0.5" value={options.medicalPercentOfBasic ?? ''} onChange={e => optionNumber('medicalPercentOfBasic', e.target.value)} placeholder="e.g. 12" className={inputClass} />
+          </label>
+          <label className={`flex items-start gap-2 ${options.medicalPercentOfBasic ? '' : 'opacity-50'}`}>
+            <input type="checkbox" className="mt-0.5" disabled={!options.medicalPercentOfBasic} checked={!!options.medicalKeepOtherAllowances} onChange={e => setOption('medicalKeepOtherAllowances', e.target.checked)} />
+            <span><span className="font-semibold">Keep house rent 30% and conveyance 10% as they are</span><br /><span className="text-[10px] text-slate-500">On: the package grows by the medical amount. Off: gross stays the same and house rent / conveyance share the rest 3:1. Applies to new salary splits; existing employees change through a salary revision.</span></span>
+          </label>
+          <label className="flex items-start gap-2">
+            <input type="checkbox" className="mt-0.5" checked={!!options.bankDetailsOptional} onChange={e => setOption('bankDetailsOptional', e.target.checked)} />
+            <span><span className="font-semibold">Bank account not mandatory</span><br /><span className="text-[10px] text-slate-500">Each employee gets a payment method: Bank, Cash or Cheque (Cash by default). Only Bank employees need bank details and appear on the bank advice.</span></span>
+          </label>
+          <div className="space-y-1">
+            <label className="flex items-start gap-2">
+              <input type="checkbox" className="mt-0.5" checked={!!options.payImportNotTaxable} onChange={e => setOption('payImportNotTaxable', e.target.checked)} />
+              <span><span className="font-semibold">Imported bonus / reward / commission is not taxable</span><br /><span className="text-[10px] text-slate-500">Off: imported amounts are taxable salary (standard).</span></span>
+            </label>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" className="mt-0.5" checked={!!options.payImportRejectDuplicates} onChange={e => setOption('payImportRejectDuplicates', e.target.checked)} />
+              <span><span className="font-semibold">Refuse an import with duplicate rows</span><br /><span className="text-[10px] text-slate-500">Off: rows for the same employee, type and month are added together.</span></span>
+            </label>
+          </div>
+        </div>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         <label><span className={labelClass}>Late from (minutes after opening)</span><input aria-label="Late grace minutes" type="number" min="0" value={policy.lateGraceMinutes ?? ''} onChange={e => number('lateGraceMinutes', e.target.value)} placeholder="shift grace" className={inputClass} /></label>
