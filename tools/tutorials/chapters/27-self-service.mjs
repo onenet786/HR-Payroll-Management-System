@@ -50,7 +50,7 @@ export default {
       },
       do: async h => {
         await h.click(page => page.getByText('Payslip', { exact: true }), { after: 1300 });
-        await h.point(page => page.locator('select').first(), { hold: 900 });
+        await h.point(page => page.getByRole('region', { name: 'Choose pay period' }), { hold: 900 });
         await h.point(page => page.getByText('Net Take-Home'), { hold: 1500 });
       },
     },
@@ -69,6 +69,7 @@ export default {
       do: async h => {
         await h.click(page => page.getByText('Leave', { exact: true }), { after: 1300 });
         await h.point(page => page.getByText(/^my leave summary$/i), { hold: 1400 });
+        await h.click(page => page.getByRole('button', { name: 'Apply for leave' }), { after: 900 });
         await h.point(page => page.getByRole('button', { name: 'Submit Leave Request' }), { hold: 1200 });
       },
     },

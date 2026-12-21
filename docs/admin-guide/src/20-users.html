@@ -1,0 +1,79 @@
+
+<div class="part"><div class="label">PART B</div><div class="title">Users and security</div>
+<div class="lead">Who can sign in, what each person may do, and how sign-in is protected.</div>
+<ul><li>Roles and permissions (B1)</li><li>Creating and changing logins (B2)</li><li>Two-step verification (B3) and MFA resets (B4)</li><li>Sessions and password rules (B5)</li></ul></div>
+
+<h2 id="roles"><span class="num">B1</span>Roles and permissions</h2>
+<p>Open <span class="ui">Setup &amp; Administration</span> → <span class="ui">Users, Roles &amp; Permissions</span>. You need the <b>Users &amp; roles</b> permission.</p>
+<figure><img src="../user-guide/shots/61c-roles.png"><figcaption><b>Roles &amp; permissions.</b> Each row is a role, each column a permission. Grey rows are fixed.</figcaption></figure>
+<p>A new system has five standard roles:</p>
+<table>
+<tr><th style="width:22%">Role</th><th>What it may do</th><th style="width:30%">Permissions</th></tr>
+<tr><td><b>Super Admin</b> (fixed)</td><td>Everything, including users, roles and settings.</td><td>All</td></tr>
+<tr><td><b>HR Manager</b></td><td>Employees, attendance, mobile duty and leave.</td><td>Dashboard, Employees, Attendance, Mobile duty, Leaves</td></tr>
+<tr><td><b>Payroll Specialist</b></td><td>Payroll runs, adjustments, loans, bank advice and payroll reports.</td><td>Dashboard, Payroll</td></tr>
+<tr><td><b>Employee</b> (fixed)</td><td>Only their own attendance, leave and payslips (mobile app and self-service page).</td><td>Dashboard</td></tr>
+<tr><td><b>Kiosk Terminal</b> (fixed)</td><td>Records attendance on a kiosk. Cannot open any other data.</td><td>Use kiosk</td></tr>
+</table>
+<ul>
+  <li>Tick or untick a box to change what every user with that role may do. People see the change at their next page load.</li>
+  <li>To make a new role (for example "Auditor" or "Branch HR"), use <span class="ui">Create Custom Role</span>: name, description and permissions.</li>
+  <li>You cannot remove <b>Users &amp; roles</b> from your own role, and <b>Use kiosk</b> cannot be given to a staff role.</li>
+  <li><b>Data import</b> (CyberAP) appears only when OneNet has allowed it for your installation (section F1).</li>
+</ul>
+<div class="box important"><span class="t">Important — separate duties for payroll</span><p>Give payroll permission to at least <b>two</b> people (three is better): one prepares the run, another approves it, and someone other than the approver marks it paid. The dashboard check "Three separate payroll users" stays red until you have them.</p></div>
+
+<h2 id="users"><span class="num">B2</span>Creating and changing logins</h2>
+<figure><img src="../user-guide/shots/90-users-list.png"><figcaption><b>User Management &amp; Access</b> — MFA recovery requests and kiosk terminals at the top; the user list, roles table and Onboard System User further down.</figcaption></figure>
+<h3>Create a login</h3>
+<ol class="steps">
+  <li>In <span class="ui">ONBOARD SYSTEM USER</span> type the <span class="ui">USERNAME</span> (for example ayesha.hr), <span class="ui">EMAIL</span> and a <span class="ui">PASSWORD</span> of at least 12 characters.</li>
+  <li>Choose the role in <span class="ui">ASSIGN INITIAL ROLE</span>.</li>
+  <li>For an employee who will use the mobile app, choose their name in <span class="ui">LINK EMPLOYEE</span>. Each employee can be linked to one login only; add the employee in the Employee Directory first.</li>
+  <li>Click <span class="ui">Create Account</span>. Give the person the password privately and ask them to change it and set up MFA at the first sign-in.</li>
+</ol>
+<h3>Change a login, switch it off or reset the password</h3>
+<figure><img src="../user-guide/shots/61e-edit-user.png"><figcaption><b>Edit User Account</b> — role, status, linked employee and password reset.</figcaption></figure>
+<ol class="steps">
+  <li>Click <span class="ui">Edit</span> next to the person.</li>
+  <li>Change the user name, role, <span class="ui">Account Status</span> or linked employee. The e-mail cannot be changed.</li>
+  <li>To reset a forgotten password, first confirm the person's identity, then type the new password in <span class="ui">Reset password</span>.</li>
+  <li>Click <span class="ui">Save User</span>. After a reset the person is signed out on every device.</li>
+</ol>
+<h3>When someone leaves</h3>
+<ul>
+  <li>Set <span class="ui">Account Status</span> to <b>Inactive</b> on their last day. They can no longer sign in (the sign-in page says <i>Account is suspended. Contact your administrator.</i>).</li>
+  <li>Do <b>not</b> use <span class="ui">Delete data</span> for normal leavers. It permanently removes the login and the employee's personal records; payslips are kept but names, CNIC and bank details become "[REDACTED]". Use it only when the law or the person requires their data to be erased.</li>
+</ul>
+
+<h2 id="mfa"><span class="num">B3</span>Two-step verification (MFA)</h2>
+<p>With MFA, signing in needs the password <b>and</b> a 6-digit code from an authenticator app (Google or Microsoft Authenticator) or from e-mail. Everyone who can see salaries or change settings must use it.</p>
+<figure><img src="../user-guide/shots/03-mfa-choose.png"><figcaption><b>My Security → Set up MFA.</b> The person chooses an authenticator app (recommended) or e-mail codes.</figcaption></figure>
+<ul>
+  <li>The <span class="ui">My Security</span> box at the top of every page shows <span class="ui">ACTION NEEDED</span> until the person has set it up. For Super Admin and payroll roles it says <b>Required for this role</b>.</li>
+  <li><b>Enforcement.</b> On the server, the setting <b>MFA_ENFORCE_PRIVILEGED=true</b> refuses sign-in to Super Admins and to anyone with the Payroll or Users &amp; roles permission until they have MFA: <i>MFA enrollment is required for this privileged account.</i> New installations start with it off so the first administrator can get in; switch it on once every privileged user has MFA (aaPanel: edit <i>.env</i> in the app folder and restart the Node project; Windows: <i>C:\HRPayroll\config\.env</i> and restart the service).</li>
+  <li>A person uses the method they set up. Someone with an authenticator app cannot switch to an e-mail code at sign-in.</li>
+  <li><span class="ui">Remember me for 5 days</span> lets a device skip the code for a while. <span class="ui">Stop trusting my devices</span> in My Security cancels that on every device.</li>
+</ul>
+
+<h2 id="mfa-reset"><span class="num">B4</span>MFA resets (lost or replaced phone)</h2>
+<p>An MFA reset needs <b>two</b> administrators: one raises it, a different one approves it.</p>
+<ol class="steps">
+  <li>Check who the person is through another channel: a video call, meeting in person, or a call to the number on their employee record.</li>
+  <li>Under <span class="ui">MFA RECOVERY REQUESTS</span>, choose the person in <span class="ui">Select user for recovery</span>, write how you checked their identity (at least 10 characters) and click <span class="ui">Request reset</span>. (The person can also raise it from My Security if they can still sign in.)</li>
+  <li>The second administrator reads the reason and clicks <span class="ui">Approve</span> or <span class="ui">Reject</span>. The person who raised the request cannot decide it.</li>
+  <li>After approval the person's MFA is switched off and they are signed out everywhere. They sign in with the password only and must set up MFA again straight away.</li>
+</ol>
+<div class="box danger"><span class="t">Warning</span><p>Never approve a reset because of an e-mail or chat message alone. A stolen password plus an approved reset gives full access to salaries and bank details.</p></div>
+
+<h2 id="sessions"><span class="num">B5</span>Sessions and password rules</h2>
+<table>
+<tr><th style="width:38%">Rule</th><th>Value</th></tr>
+<tr><td>Minimum password length</td><td>12 characters (for every user, including the first administrator)</td></tr>
+<tr><td>Session ends after no activity</td><td>30 minutes</td></tr>
+<tr><td>Longest session</td><td>12 hours, or 5 days with <span class="ui">Remember me</span></td></tr>
+<tr><td>Sign-in attempts</td><td>30 per minute from one address, then <i>Too many authentication attempts.</i> for a minute</td></tr>
+<tr><td>After a password change or reset</td><td>All other sessions of that person end; remembered devices ask for the MFA code again</td></tr>
+<tr><td>Password storage</td><td>Scrambled (hashed). Nobody, not even an administrator, can read a password.</td></tr>
+<tr><td>Kiosk accounts</td><td>Cannot be used to sign in to the web portal; administrator and HR accounts are refused on a kiosk</td></tr>
+</table>

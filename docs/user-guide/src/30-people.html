@@ -42,6 +42,7 @@
   <li><span class="ui">Basic Monthly Wage / Daily Rate (PKR)</span> — the gross monthly salary (or daily rate). The green box shows how it is split: Basic 50%, House Rent 30%, Conveyance 10%, Medical 10%, with estimated tax and take-home pay. Click <span class="ui">Auto-fill FBR Allowances</span> to fill the allowance boxes, or type your own amounts in <span class="ui">Allowance Overrides</span>.</li>
   <li>Tick <span class="ui">Take Home (FBR Auto)</span> if you know the agreed <b>take-home</b> amount instead; the system works out the gross for you.</li>
   <li><span class="ui">Disbursal Bank</span>, <span class="ui">Account Number</span> and <span class="ui">PKR IBAN Number</span> are required. Click <span class="ui">+</span> to add a bank that is not listed.</li>
+  <li>If your company has switched on <b>Bank account not mandatory</b> (section B6), choose the <span class="ui">Salary Payment Method</span> first: Bank, Cash or Cheque. Only Bank needs the bank boxes. If medical allowance is set as a % of basic, the green box shows that split instead of 50/30/10/10.</li>
 </ul>
 <div class="box important"><span class="t">Important — always check the IBAN</span><p>When you pick a bank and type the account number, the system builds a <i>suggested</i> IBAN. It may not be correct. Copy the real 24-character IBAN (it starts with PK) from the employee's bank letter or cheque book.</p><p>You may type it with spaces or in small letters (for example <i>pk36 scbl 0000 …</i>); it is saved in capitals without spaces. The system also checks the IBAN's built-in check digits, so a single mistyped character is caught: you see <span class="msg">This IBAN is not valid: its check digits do not match…</span> — compare it with the bank letter again.</p></div>
 <h4>Statutory &amp; Trust Compliance</h4>
@@ -52,6 +53,7 @@
 </ul>
 
 <h3>Employee codes</h3>
+<div class="box note"><span class="t">Folio No. codes</span><p>If your company has switched on <b>Employee code = Folio No.</b> (section B6), you type a number such as <b>1015</b> in <span class="ui">Employee Code (Folio No.)</span> yourself; the Auto box is hidden. The rest of this part describes the standard automatic codes.</p></div>
 <p>Codes look like <b>DTE-PRD-00001</b>:</p>
 <ul>
   <li><b>DTE</b> — the first three initials of your company's <i>name</i> (for example "OneNet Solutions" → <b>ONS</b>, "Demo Textiles" → <b>DTE</b>, "Bin Ishaq" → <b>BIS</b>). Words like (Pvt), Ltd, Limited and Pakistan are ignored.</li>

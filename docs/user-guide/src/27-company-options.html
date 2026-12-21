@@ -1,0 +1,87 @@
+
+<h2 id="company-options"><span class="num">B6</span>Employee and salary rules — Company Options</h2>
+<p>Some companies work differently from the standard set-up: they number staff by a <b>Folio No.</b>, pay medical allowance as a percentage of basic salary, pay some workers in cash, or receive sales commission from a spreadsheet. The box <b>Employee and salary rules</b> switches these on for your company.</p>
+<p>Open it from <span class="ui">Setup &amp; Administration</span> → <span class="ui">Company Options &amp; Attendance Policy</span>. Every option is <b>off</b> until you switch it on, so nothing changes for a company that never opens this box.</p>
+<figure><img src="shots/21e-company-options-rules.png"><figcaption><b>Employee and salary rules</b> — here Folio No. codes (4 digits), medical 12% of basic and "Bank account not mandatory" are switched on.</figcaption></figure>
+
+<h3>How a change takes effect</h3>
+<p>This page works like 1. Statutory Config (section B1): there is no Save button, and every change becomes a <b>proposal</b> that a second authorised person must approve.</p>
+<ol class="steps">
+  <li>Tick or fill the options you need. Wait a second after the last change. The page shows <span class="msg">A settings change is waiting for approval: you are editing the proposed version.</span></li>
+  <li>Open <span class="ui">1. Statutory Config</span> and make sure <span class="ui">Source of these rates</span> is filled (for example your HR policy memo number). Approval is refused without it.</li>
+  <li>Ask a colleague with the Settings permission to open <span class="ui">1. Statutory Config</span> and click <span class="ui">Approve &amp; apply</span>, with a short comment. Until then payroll uses the old rules.</li>
+</ol>
+<figure><img src="shots/21d-company-options-pending.png"><figcaption><b>Company Options &amp; Attendance Policy</b> with a proposal waiting for approval (amber line at the top right).</figcaption></figure>
+
+<h3>1. Employee code = Folio No.</h3>
+<p>Tick <span class="ui">Employee code = Folio No. (numbers, typed by hand)</span> if your company gives each worker a number such as <b>1015</b> instead of the automatic code <b>DTE-PRD-00001</b>.</p>
+<ul>
+  <li>In <span class="ui">Folio No. digits</span>, type how many digits every code must have (for example <b>4</b>), or leave it empty for any length.</li>
+  <li>On the employee form the field is now called <span class="ui">Employee Code (Folio No.)</span>. It is required, takes digits only, and the <span class="ui">Auto</span> tick box next to it is hidden: you type the number yourself.</li>
+  <li>The code must still be unique. The server checks it again when you save.</li>
+  <li>Existing employees keep the codes they already have.</li>
+</ul>
+<figure><img src="shots/30h-folio-code.png"><figcaption><b>Onboarding form</b> with the Folio No. option on — the code 1015 is typed by hand.</figcaption></figure>
+<table>
+<tr><th style="width:42%">Message when saving</th><th>What to do</th></tr>
+<tr><td><span class="msg">Enter the employee code (Folio No.).</span></td><td>The code box is empty. Type the worker's Folio No.</td></tr>
+<tr><td><span class="msg">Employee code (Folio No.) must contain digits only.</span></td><td>Remove letters, spaces and dashes (for example type 1015, not F-1015).</td></tr>
+<tr><td><span class="msg">Employee code (Folio No.) must be exactly 4 digits, e.g. 0001.</span></td><td>Add leading zeros or check the number. The digit count is set in Company Options.</td></tr>
+</table>
+
+<h3>2. Medical allowance as a percentage of basic</h3>
+<p>Normally a gross salary is split <b>Basic 50% / House Rent 30% / Conveyance 10% / Medical 10%</b>. If your policy pays medical as a share of <b>basic</b>, type that percentage in <span class="ui">Medical allowance, % of basic</span> (for example <b>12</b>). Leave it empty for the standard split.</p>
+<p>Then choose what happens to the other allowances with <span class="ui">Keep house rent 30% and conveyance 10% as they are</span>:</p>
+<table>
+<tr><th style="width:22%">Tick</th><th>Result for a gross of PKR 85,000 and medical 12% of basic</th></tr>
+<tr><td><b>Off</b> (default)</td><td>The gross stays 85,000. Basic 42,500 · Medical 5,100 (12% of 42,500) · House rent and conveyance share the rest 3 : 1 → House Rent 28,050 · Conveyance 9,350.</td></tr>
+<tr><td><b>On</b></td><td>House Rent 25,500 (30%) and Conveyance 8,500 (10%) stay as usual and Medical is 5,100, so the package grows by the medical amount.</td></tr>
+</table>
+<figure><img src="shots/30i-payment-method.png"><figcaption><b>Wage section of the employee form</b> — the green box now reads "medical 12% of basic, same gross", and the Salary Payment Method is Cash.</figcaption></figure>
+<div class="box important"><span class="t">Important</span><p>The new split is used for <b>new</b> salary splits (new employees, or when you click <span class="ui">Auto-fill FBR Allowances</span>). Existing employees keep their current allowances; change them through a salary revision (section E3). The tax-exempt part of medical allowance is still set in 1. Statutory Config.</p></div>
+
+<h3>3. Bank account not mandatory (cash and cheque salaries)</h3>
+<p>Tick <span class="ui">Bank account not mandatory</span> if some workers are paid in cash or by cheque.</p>
+<ul>
+  <li>The employee form gets a new box, <span class="ui">Salary Payment Method</span>, with <b>Bank</b>, <b>Cash</b> or <b>Cheque</b>. New employees start as <b>Cash</b>.</li>
+  <li>Only <b>Bank</b> employees need the disbursal bank and account number. For Cash and Cheque the bank boxes say <i>(not needed for cash / cheque)</i>.</li>
+  <li>Employees saved before you switched the option on count as Bank when they have bank details, otherwise as Cash. Open each one and check the payment method.</li>
+  <li>If a Bank employee has no account you see <span class="msg">Enter the bank account number, or choose Cash or Cheque as the payment method.</span></li>
+</ul>
+<h4>What changes in payroll</h4>
+<ul>
+  <li>Each payslip remembers how that salary is paid (from the employee's payment method when the run is made).</li>
+  <li>The <span class="ui">Bank Advice File</span> holds <b>bank-paid staff only</b>. Below the list a blue line says how many employees are paid by cash or cheque and their total.</li>
+  <li>Click <span class="ui">Download cash / cheque list</span> to get a CSV with Employee Code, Employee, Payment Method, Net Salary and an empty <b>Received By (signature)</b> column. Print it and have each worker sign when paid.</li>
+  <li>If <b>nobody</b> in the run is paid by bank, no bank file is needed: the approved run can be marked <b>Disbursed</b> straight away. When asked for the reference, type the cash voucher or cheque register number. If you click <span class="ui">Download bank file</span> for such a run you see <span class="msg">No salary in this run is paid by bank. Use the cash / cheque list instead.</span></li>
+</ul>
+<figure><img src="shots/52m-bank-advice-cash.png"><figcaption><b>Bank advice</b> for November: 11 bank-paid staff are in the file; the blue line shows 3 employees paid by cash or cheque (PKR 174,625) with the <b>Download cash / cheque list</b> button.</figcaption></figure>
+
+<h3>4. Importing bonus, reward, commission and tips from Excel or CSV</h3>
+<p>In <span class="ui">10. Payroll Processing</span> → <span class="ui">One-time payroll adjustments</span> you can load many items at once instead of typing them one by one. This is always available; the two Company Options only change how the import behaves.</p>
+<figure><img src="shots/52j-import-buttons.png"><figcaption>The import line under One-time payroll adjustments: <b>Import from Excel / CSV</b> and <b>Download template</b>.</figcaption></figure>
+<ol class="steps">
+  <li>Click <span class="ui">Download template</span>. You get <i>bonus-reward-commission-template.csv</i> with the columns <b>Employee Code, Type, Amount, Month, Remarks</b> and three example lines. Delete the examples.</li>
+  <li>Fill one line per item. <b>Type</b> must be Bonus, Reward, Commission or Tip. <b>Amount</b> must be more than zero. <b>Month</b> may be empty (the payroll month on screen is used) or written as 2026-03 or Mar 2026.</li>
+  <li>Save the file as <b>.xlsx</b> or <b>.csv</b>. Old <b>.xls</b> files cannot be read: in Excel use File → Save As → Excel Workbook (.xlsx).</li>
+  <li>Click <span class="ui">Import from Excel / CSV</span> and choose the file. Nothing is saved yet — you see a <b>preview</b> with the line numbers, employee, type, month, amount and remarks, and the total.</li>
+  <li>If the preview is correct, click <span class="ui">Submit N for approval</span>. Each line becomes a normal adjustment that another payroll user approves or rejects, as in section E4. Click <span class="ui">Cancel</span> to drop the file.</li>
+</ol>
+<figure><img src="shots/52k-import-preview.png"><figcaption><b>Import preview</b> — 4 rows, PKR 31,500. Lines 3 and 5 were for the same employee, type and month, so they were added together (amber line).</figcaption></figure>
+<p>If any line is wrong, the whole file is held back. Fix the lines listed in red and import the file again.</p>
+<figure><img src="shots/52l-import-errors.png"><figcaption><b>Import with errors</b> — "Fix these lines in the file and import it again (nothing was saved)". The Submit button stays grey.</figcaption></figure>
+<table>
+<tr><th style="width:45%">Message</th><th>Meaning</th></tr>
+<tr><td><span class="msg">Line 3: employee code 9999 was not found (or the employee has left).</span></td><td>Check the code against the Employee Directory. Codes of employees who have left are refused.</td></tr>
+<tr><td><span class="msg">Line 4: type "Overtime" is not allowed (use Bonus, Reward, Commission, Tip).</span></td><td>Only these four types can be imported. Overtime comes from attendance.</td></tr>
+<tr><td><span class="msg">Line 5: amount "abc" must be a number greater than zero.</span></td><td>Type the amount as a plain number (12500 or 12500.50).</td></tr>
+<tr><td><span class="msg">Line 6: month "Smarch 2026" is not understood…</span></td><td>Use 2026-03 or Mar 2026, or leave the month empty.</td></tr>
+<tr><td><span class="msg">The file has no rows to import.</span></td><td>The file has only a heading line.</td></tr>
+</table>
+<h4>The two import options in Company Options</h4>
+<table>
+<tr><th style="width:42%">Option</th><th>Off (standard)</th><th>On</th></tr>
+<tr><td><span class="ui">Imported bonus / reward / commission is not taxable</span></td><td>Imported amounts are taxable salary. The import line says <span class="msg">Imported amounts are taxable.</span></td><td>Imported amounts are not added to taxable income. The line says <span class="msg">Imported amounts are not taxable.</span></td></tr>
+<tr><td><span class="ui">Refuse an import with duplicate rows</span></td><td>Rows for the same employee, type and month are added together and listed in an amber note.</td><td>The file is refused; each repeat is listed with <span class="msg">Duplicate rows are not allowed (Company Options).</span></td></tr>
+</table>
+<div class="box tip"><span class="t">Tip</span><p>Keep the imported file with the month's payroll papers. The line numbers in the preview match the lines in your file, so an auditor can trace every amount.</p></div>

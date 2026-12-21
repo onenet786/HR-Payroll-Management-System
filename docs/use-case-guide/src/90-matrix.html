@@ -1,0 +1,60 @@
+
+<div class="part"><div class="label">PART M</div><div class="title">Actors and use cases</div><div class="lead">Who takes part in each use case. ● main actor, ○ also involved.</div></div>
+<h2 id="matrix"><span class="num">M1</span>Actor × use-case matrix</h2>
+<table class="matrix"><tr><th>Use case</th><th>Super Admin</th><th>Second admin</th><th>HR Manager</th><th>Payroll preparer</th><th>Payroll approver</th><th>Employee</th><th>Kiosk / device</th><th>OneNet (vendor)</th></tr>
+<tr><td><b>UC-AUTH-01</b> Sign in to the web portal</td><td>●</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td></td><td></td></tr>
+<tr><td><b>UC-AUTH-02</b> Set up two-step verification (MFA)</td><td>●</td><td></td><td>○</td><td>○</td><td>○</td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-AUTH-03</b> Change your own password</td><td>●</td><td></td><td>○</td><td>○</td><td>○</td><td>○</td><td></td><td></td></tr>
+<tr><td><b>UC-AUTH-04</b> Work within your role</td><td></td><td></td><td>●</td><td>○</td><td></td><td>○</td><td></td><td></td></tr>
+<tr><td><b>UC-USR-01</b> Create a staff login and give it a role</td><td>●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-USR-02</b> Reset a forgotten password</td><td>●</td><td>○</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-USR-03</b> Switch off a leaver's login</td><td>●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-USR-04</b> Make a custom role</td><td>●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-USR-05</b> Reset MFA for a lost phone</td><td>●</td><td>○</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-SET-01</b> Change statutory rates with approval</td><td>●</td><td>○</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-SET-02</b> Keep company and master data up to date</td><td>●</td><td></td><td>○</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-SET-03</b> Set up a bank file template</td><td>●</td><td></td><td></td><td>○</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-CO-01</b> Use Folio No. as the employee code</td><td>●</td><td>○</td><td>○</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-CO-02</b> Pay medical allowance as a % of basic</td><td>●</td><td>○</td><td>○</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-CO-03</b> Pay some staff in cash or by cheque</td><td>●</td><td>○</td><td>○</td><td>○</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-CO-04</b> Set the pay import rules</td><td>●</td><td>○</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-EMP-01</b> Add a new employee</td><td></td><td></td><td>●</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-EMP-02</b> Update an employee and store documents</td><td></td><td></td><td>●</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-EMP-03</b> Promote, transfer or confirm an employee</td><td>○</td><td></td><td>●</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-EMP-04</b> Handle a separation and final settlement</td><td></td><td></td><td>●</td><td>○</td><td>○</td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-ATT-01</b> Enrol fingerprints and face</td><td></td><td></td><td>●</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-ATT-02</b> Punch in and out at the kiosk</td><td></td><td></td><td></td><td></td><td></td><td>○</td><td>●</td><td></td></tr>
+<tr><td><b>UC-ATT-03</b> Register a new kiosk</td><td>●</td><td></td><td></td><td></td><td></td><td></td><td>○</td><td></td></tr>
+<tr><td><b>UC-ATT-04</b> Review and correct attendance</td><td></td><td></td><td>●</td><td></td><td></td><td>○</td><td></td><td></td></tr>
+<tr><td><b>UC-ATT-05</b> Allow mobile duty for field staff</td><td></td><td></td><td>●</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-ATT-06</b> Lock the monthly attendance register</td><td></td><td></td><td>○</td><td>●</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-LV-01</b> Apply for leave</td><td></td><td></td><td>○</td><td></td><td></td><td>●</td><td></td><td></td></tr>
+<tr><td><b>UC-LV-02</b> Approve or reject leave</td><td></td><td></td><td>●</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-PAY-01</b> Prepare a payroll run</td><td></td><td></td><td></td><td>●</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-PAY-02</b> Approve a payroll run</td><td></td><td></td><td></td><td></td><td>●</td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-PAY-03</b> Add a one-time adjustment</td><td></td><td></td><td></td><td>●</td><td>○</td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-PAY-04</b> Import bonus, reward, commission or tip from Excel</td><td></td><td></td><td></td><td>●</td><td>○</td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-PAY-05</b> Pay salaries: bank file, cash list and disbursement</td><td></td><td></td><td></td><td>●</td><td>○</td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-PAY-06</b> Loans and salary revisions</td><td></td><td></td><td>○</td><td>●</td><td>○</td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-PAY-07</b> Issue payslips</td><td></td><td></td><td></td><td>●</td><td></td><td>○</td><td></td><td></td></tr>
+<tr><td><b>UC-PAY-08</b> Produce statutory and finance files</td><td></td><td></td><td></td><td>●</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-RPT-01</b> Run and download a report</td><td>○</td><td></td><td>●</td><td>○</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-RPT-02</b> Back up the data</td><td>●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-RPT-03</b> Check the audit log</td><td>●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>UC-MOB-01</b> Mark attendance from the phone</td><td></td><td></td><td></td><td></td><td></td><td>●</td><td></td><td></td></tr>
+<tr><td><b>UC-MOB-02</b> See your payslip on the phone</td><td></td><td></td><td></td><td></td><td></td><td>●</td><td></td><td></td></tr>
+<tr><td><b>UC-VEN-01</b> Set edition, features and licence</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>●</td></tr>
+</table>
+<h2 id="actor-logins"><span class="num">M2</span>Actor logins</h2>
+<table><tr><th>Actor</th><th>Demo login</th><th>Use cases (main)</th></tr>
+<tr><td>Super Admin</td><td>admin@demo.local</td><td>UC-AUTH-01, UC-AUTH-02, UC-AUTH-03, UC-USR-01, UC-USR-02, UC-USR-03, UC-USR-04, UC-USR-05, UC-SET-01, UC-SET-02, UC-SET-03, UC-CO-01, UC-CO-02, UC-CO-03, UC-CO-04, UC-ATT-03, UC-RPT-02, UC-RPT-03</td></tr>
+<tr><td>Second admin</td><td>admin2@demo.local</td><td>—</td></tr>
+<tr><td>HR Manager</td><td>hr@demo.local</td><td>UC-AUTH-04, UC-EMP-01, UC-EMP-02, UC-EMP-03, UC-EMP-04, UC-ATT-01, UC-ATT-04, UC-ATT-05, UC-LV-02, UC-RPT-01</td></tr>
+<tr><td>Payroll preparer</td><td>payroll@demo.local</td><td>UC-ATT-06, UC-PAY-01, UC-PAY-03, UC-PAY-04, UC-PAY-05, UC-PAY-06, UC-PAY-07, UC-PAY-08</td></tr>
+<tr><td>Payroll approver</td><td>approver@demo.local</td><td>UC-PAY-02</td></tr>
+<tr><td>Employee</td><td>demo.usman (usman.tariq@example.com)</td><td>UC-LV-01, UC-MOB-01, UC-MOB-02</td></tr>
+<tr><td>Kiosk / device</td><td>Kiosk registered with a setup code</td><td>UC-ATT-02</td></tr>
+<tr><td>OneNet (vendor)</td><td>Vendor console: onenet + server password</td><td>UC-VEN-01</td></tr>
+</table>
+</body>
+</html>

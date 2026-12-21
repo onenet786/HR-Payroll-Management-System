@@ -1,0 +1,27 @@
+
+<div class="part"><div class="label">PART A</div><div class="title">The product at a glance</div>
+<div class="lead">What the system is for, who uses it, and how to open it.</div></div>
+
+<h2 id="overview"><span class="num">A1</span>What the system does</h2>
+<p>One system for a Pakistani company's people, time and pay. Attendance from kiosks and phones flows into a monthly register; leave and holidays are added; HR certifies the register; payroll calculates salary with FBR tax, EOBI and provincial social security; a second person approves; the bank file is made; employees see payslips on their phones.</p>
+<div class="flow"><span class="s">Employees &amp; rules</span><span class="a">→</span><span class="s">Attendance &amp; leave</span><span class="a">→</span><span class="s">Locked register</span><span class="a">→</span><span class="s">Payroll &amp; approval</span><span class="a">→</span><span class="s">Bank / cash payment</span><span class="a">→</span><span class="s">Payslips &amp; returns</span></div>
+<figure><img src="../user-guide/shots/10-dashboard.png"><figcaption><b>Operations Dashboard</b> — the 12 numbered steps across the top, security status and today's tasks.</figcaption></figure>
+<h3>Who uses it</h3>
+<table>
+<tr><th style="width:24%">User</th><th>Main use</th></tr>
+<tr><td>Super Admin</td><td>Users, roles, security, company rules and approvals of settings.</td></tr>
+<tr><td>HR Manager / HR officer</td><td>Employee records, lifecycle, recruitment, attendance review, leave.</td></tr>
+<tr><td>Payroll staff (preparer, approver)</td><td>Loans, revisions, adjustments, payroll runs, bank files, statutory returns.</td></tr>
+<tr><td>Employee</td><td>Mobile app: punch in / out, leave requests, payslips; web self-service page.</td></tr>
+<tr><td>Kiosk terminal</td><td>Shared device at the entrance that records punches only.</td></tr>
+<tr><td>OneNet (vendor)</td><td>Edition, licence and data-import switch through the vendor console; no access to company data.</td></tr>
+</table>
+
+<h2 id="login"><span class="num">A2</span>Opening the system and logins</h2>
+<div class="login">
+<p><b>Address:</b> the web address set at installation — your domain on a Linux / aaPanel server (for example https://hr.yourcompany.com), <b>http://&lt;server&gt;:8080</b> on a Windows server, or the sub-domain OneNet gives a hosted client.</p>
+<p><b>Default login:</b> none is built in. The first Super Admin (e-mail and a password of at least 12 characters) is created during setup: the browser setup wizard on a new system, <span class="kbd">sudo bash /root/hrpayroll-server.sh admin</span> on aaPanel, or the Windows setup wizard. Change the password and set up two-step verification at the first sign-in.</p>
+<p><b>Reset:</b> an administrator sets a new password in Users, Roles &amp; Permissions → Edit → Reset password. If no administrator can sign in: <span class="kbd">sudo bash /root/hrpayroll-server.sh admin</span> (aaPanel) or <i>C:\HRPayroll\tools\Reset-AdminPassword.ps1</i> (Windows).</p>
+<p><b>Demo database logins</b> (password <b>DemoPass-2026</b>, created by <span class="kbd">npm run seed:demo:logins</span> on a demo database only): admin@demo.local and admin2@demo.local (Super Admin), hr@demo.local (HR Manager), payroll@demo.local and approver@demo.local (Payroll Specialist), usman.tariq@example.com and rabia.anwar@example.com (Employee).</p>
+</div>
+<figure><img src="../user-guide/shots/01-signin.png"><figcaption><b>Sign-in page</b> with the company name.</figcaption></figure>

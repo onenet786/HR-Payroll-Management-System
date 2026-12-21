@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HR, Payroll &amp; Attendance System — Test-Case Guide</title>
+<link rel="stylesheet" href="../guide-tools/guide.css">
+</head>
+<body>
+
+<section class="cover alt">
+  <div>
+    <span class="badge">TEST-CASE GUIDE</span>
+    <h1 style="margin-top:14pt">HR, Payroll &amp;<br>Attendance System</h1>
+    <div class="sub">Checks to prove every module works: normal path, error cases and permission limits, with boxes to tick.</div>
+    <div class="apps">
+      <div><b>Who it is for</b>Testers and the client's acceptance team.</div>
+      <div><b>What is inside</b>A quick smoke test, test cases grouped by module, a summary of all IDs and a sign-off line.</div>
+      <div><b>How to use it</b>Print it, run each case with the stated login and data, tick Pass or Fail and write notes.</div>
+    </div>
+  </div>
+  <div class="meta">
+    Guide edition: 22-Dec-2026 · matches branch B12 (Company Options "Employee and salary rules" included)<br>
+    Uses the demo company "Demo Textiles" and the demo logins in section A2. Names, codes and amounts are examples only.
+  </div>
+</section>
+
+<section class="toc">
+  <h1>Contents</h1>
+  <ol><li class="part-row">PART A — Before you start</li><li class="sub"><a href="#how">A1 &nbsp;How to run the tests</a><span class="pg">4</span></li><li class="sub"><a href="#login">A2 &nbsp;Address, logins and passwords</a><span class="pg">5</span></li><li class="sub"><a href="#smoke">A3 &nbsp;Quick smoke test</a><span class="pg">7</span></li><li class="part-row">PART B — Sign-in and roles</li><li class="sub"><a href="#tc-auth">B1 &nbsp;Sign-in and roles — test cases</a><span class="pg">9</span></li><li class="part-row">PART C — Users and roles administration</li><li class="sub"><a href="#tc-usr">C1 &nbsp;Users and roles administration — test cases</a><span class="pg">15</span></li><li class="part-row">PART D — Company set-up and statutory rules</li><li class="sub"><a href="#tc-set">D1 &nbsp;Company set-up and statutory rules — test cases</a><span class="pg">20</span></li><li class="part-row">PART E — Company Options — employee and salary rules</li><li class="sub"><a href="#tc-co">E1 &nbsp;Company Options — employee and salary rules — test cases</a><span class="pg">24</span></li><li class="part-row">PART F — People</li><li class="sub"><a href="#tc-emp">F1 &nbsp;People — test cases</a><span class="pg">31</span></li><li class="part-row">PART G — Time and attendance</li><li class="sub"><a href="#tc-att">G1 &nbsp;Time and attendance — test cases</a><span class="pg">35</span></li><li class="part-row">PART H — Leave</li><li class="sub"><a href="#tc-lv">H1 &nbsp;Leave — test cases</a><span class="pg">40</span></li><li class="part-row">PART I — Payroll</li><li class="sub"><a href="#tc-pay">I1 &nbsp;Payroll — test cases</a><span class="pg">43</span></li><li class="part-row">PART J — Reports, backup and audit</li><li class="sub"><a href="#tc-rpt">J1 &nbsp;Reports, backup and audit — test cases</a><span class="pg">53</span></li><li class="part-row">PART K — Employee self-service (mobile app)</li><li class="sub"><a href="#tc-mob">K1 &nbsp;Employee self-service (mobile app) — test cases</a><span class="pg">57</span></li><li class="part-row">PART L — Edition and licence (OneNet)</li><li class="sub"><a href="#tc-ven">L1 &nbsp;Edition and licence (OneNet) — test cases</a><span class="pg">60</span></li><li class="part-row">PART M — Summary and sign-off</li><li class="sub"><a href="#summary">M1 &nbsp;Summary of all test cases</a><span class="pg">62</span></li><li class="sub"><a href="#signoff">M2 &nbsp;Sign-off</a><span class="pg">65</span></li></ol>
+</section>
+
+
+<div class="part"><div class="label">PART A</div><div class="title">Before you start</div>
+<div class="lead">How to run the tests, the logins to use and the quick smoke test.</div></div>
+
+<h2 id="how"><span class="num">A1</span>How to run the tests</h2>
+<ol>
+<li>Use a <b>test or demo database</b>, never the live company data. The expected results assume the demo company "Demo Textiles" (14 employees; September and October payroll disbursed; November approved; Company Options: Folio No. codes with 4 digits, medical 12% of basic, bank account not mandatory).</li>
+<li>Run the <b>smoke test</b> (A3) first. Then run the modules in order: later tests use records made by earlier ones (for example the user made in TC-USR-01).</li>
+<li>For each test, sign in with the stated login, follow the steps and compare with the expected result.</li>
+<li>Tick <b>Pass</b> or <b>Fail</b>. For a fail, write what you saw in <b>Notes</b> (message, screen, time) and take a screenshot.</li>
+<li>Fill in the summary and sign-off at the end.</li>
+</ol>
+<table class="compact">
+<tr><th style="width:24%">Type</th><th>Meaning</th></tr>
+<tr><td><span class="pill">Normal path</span></td><td>The job done correctly; it must succeed.</td></tr>
+<tr><td><span class="pill neg">Error case</span></td><td>Wrong or invalid input; it must be refused with a clear message and change nothing.</td></tr>
+<tr><td><span class="pill perm">Permission / limit</span></td><td>A role without the right, a second-person rule or a limit; it must be blocked.</td></tr>
+</table>
+<p>Each test names the use case it verifies (UC-…), described step by step in the Use-Case Guide.</p>
+<h2 id="login"><span class="num">A2</span>Address, logins and passwords</h2>
+<div class="login">
+<p><b>Address.</b> For testing on a PC with the demo data: <b>http://localhost:3100</b> (web portal started with Vite on port 3100 and the API on port 8080). On a real installation use the address chosen at setup: your domain on an aaPanel server (asked by <span class="kbd">sudo bash /root/hrpayroll-server.sh setup</span>), <b>http://&lt;server&gt;:8080</b> on a Windows server, or the sub-domain OneNet gives you when hosted.</p>
+<p><b>Default user name and password.</b> A live system has <b>no built-in default login</b>. The first Super Admin is created at setup: in the browser's first-run <span class="ui">DATABASE SETUP WIZARD</span>, by <span class="kbd">sudo bash /root/hrpayroll-server.sh admin</span> on aaPanel, or by the Windows setup wizard (Administrator e-mail; a generated password is shown once). Change it at first sign-in in <span class="ui">My Security</span> → <span class="ui">Change password</span>.</p>
+<p><b>Demo logins</b> (only in a demo / test database prepared with <span class="kbd">npm run seed:demo:build</span>, <span class="kbd">npm run seed:demo -- --yes-clear=&lt;db&gt;</span> and <span class="kbd">npm run seed:demo:logins -- --yes=&lt;db&gt;</span>). Password for all: <b>DemoPass-2026</b>.</p>
+<table class="compact">
+<tr><th>Login</th><th>Role</th><th>Acts as</th></tr>
+<tr><td>admin@demo.local</td><td>Super Admin</td><td>Super Admin, proposer of settings</td></tr>
+<tr><td>admin2@demo.local</td><td>Super Admin</td><td>Second admin, approver of settings and MFA resets</td></tr>
+<tr><td>hr@demo.local</td><td>HR Manager</td><td>HR Manager</td></tr>
+<tr><td>payroll@demo.local</td><td>Payroll Specialist</td><td>Payroll preparer</td></tr>
+<tr><td>approver@demo.local</td><td>Payroll Specialist</td><td>Payroll approver</td></tr>
+<tr><td>demo.usman (usman.tariq@example.com)</td><td>Employee</td><td>Employee (Usman Tariq)</td></tr>
+<tr><td>demo.rabia (rabia.anwar@example.com)</td><td>Employee</td><td>Second employee (Rabia Anwar)</td></tr>
+</table>
+<p><b>Vendor console</b> (OneNet only): user <b>onenet</b> with the server's own VENDOR_CONSOLE_PASSWORD (shown by <span class="kbd">sudo bash /root/hrpayroll-server.sh vendor</span>; on Windows in <i>C:\HRPayroll\config\.env</i>). The local test run used <b>Demo-Vendor-Console-2026</b>.</p>
+<p><b>Resetting a password.</b> An administrator opens <span class="ui">Users, Roles &amp; Permissions</span> → <span class="ui">Edit</span> → <span class="ui">Reset password</span> → <span class="ui">Save User</span>. If no administrator can sign in: <span class="kbd">sudo bash /root/hrpayroll-server.sh admin</span> (aaPanel, answer <b>n</b> to reset an existing admin) or <span class="kbd">C:\HRPayroll\tools\Reset-AdminPassword.ps1</span> (Windows). To restore the demo passwords run <span class="kbd">npm run seed:demo:logins -- --yes=&lt;db&gt;</span> again.</p>
+</div>
+<figure><img src="../user-guide/shots/01-signin.png" style="max-height:90mm"><figcaption><b>The sign-in page.</b> Type the e-mail or user name and the password, then click Sign In to System.</figcaption></figure>
+
+
+<h2 id="smoke"><span class="num">A3</span>Quick smoke test</h2>
+<p>Run these 16 checks first, after every install or update. If any fails, stop and report it before the full test.</p>
+<table class="compact"><tr><th style="width:13%">ID</th><th>Check</th><th style="width:22%">Login</th><th style="width:9%">Pass</th><th style="width:9%">Fail</th></tr>
+<tr><td><b>TC-AUTH-01</b></td><td>Sign in with correct details</td><td>admin@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-AUTH-02</b></td><td>Wrong password is refused</td><td>admin@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-AUTH-07</b></td><td>HR user has no settings menu</td><td>hr@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-USR-01</b></td><td>Create an HR user</td><td>admin@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-SET-01</b></td><td>Propose and approve a rate change</td><td>admin@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-CO-01</b></td><td>Switch on Folio No. codes (4 digits)</td><td>admin@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-CO-06</b></td><td>Cash employee needs no bank account</td><td>hr@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-EMP-01</b></td><td>Onboard a new employee</td><td>hr@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-ATT-02</b></td><td>Kiosk punch IN and OUT</td><td>Kiosk registered with a setup code</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-LV-01</b></td><td>Employee applies for leave</td><td>demo.usman (usman.tariq@example.com)</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-PAY-01</b></td><td>Create a payroll run</td><td>payroll@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-PAY-03</b></td><td>Approver approves the run</td><td>approver@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-PAY-06</b></td><td>Import a correct file</td><td>payroll@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-PAY-10</b></td><td>Bank advice holds bank-paid staff only</td><td>payroll@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-RPT-01</b></td><td>Payroll register report</td><td>payroll@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+<tr><td><b>TC-RPT-03</b></td><td>Download a backup</td><td>admin@demo.local</td><td><span class="tick"></span></td><td><span class="tick"></span></td></tr>
+</table>
+
+
+<div class="part"><div class="label">PART B</div><div class="title">Sign-in and roles</div><div class="lead">Signing in, two-step verification, passwords and what each role can see. 8 test cases.</div></div>
+
+<h2 id="tc-auth"><span class="num">B1</span>Sign-in and roles — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-AUTH-01</span><span>Sign in with correct details</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-AUTH-01 — Sign in to the web portal</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Demo database; app open at http://localhost:3100.</td></tr>
+<tr><td>Steps</td><td><ol><li>Type admin@demo.local.</li><li>Type the password.</li><li>Click <span class="ui">Sign In to System</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>admin@demo.local / DemoPass-2026</td></tr>
+<tr><td>Expected result</td><td>Dashboard opens; name shown at top; Setup &amp; Administration menu visible.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-AUTH-02</span><span>Wrong password is refused</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-AUTH-01 — Sign in to the web portal</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed out.</td></tr>
+<tr><td>Steps</td><td><ol><li>Type admin@demo.local.</li><li>Type a wrong password.</li><li>Click <span class="ui">Sign In to System</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>Password: Wrong-Pass-123</td></tr>
+<tr><td>Expected result</td><td><span class="ui">Invalid email or password.</span> No hint which part was wrong. Not signed in.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/95-signin-error.png" style="max-height:80mm"><figcaption><b>TC-AUTH-02.</b> Expected: the wrong-password message.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-AUTH-03</span><span>Sign in with user name instead of e-mail</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-AUTH-01 — Sign in to the web portal</td></tr>
+<tr><td>Role and login</td><td>Employee — <b>demo.usman (usman.tariq@example.com)</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed out.</td></tr>
+<tr><td>Steps</td><td><ol><li>Type demo.usman in the e-mail field.</li><li>Type the password.</li><li>Sign in.</li></ol></td></tr>
+<tr><td>Test data</td><td>demo.usman / DemoPass-2026</td></tr>
+<tr><td>Expected result</td><td>Signs in as Usman Tariq with the employee view only.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-AUTH-04</span><span>Set up MFA with an authenticator app</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-AUTH-02 — Set up two-step verification (MFA)</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as hr@demo.local; authenticator app on a phone.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open <span class="ui">My Security</span> → <span class="ui">Set up MFA</span>.</li><li>Choose authenticator, scan QR.</li><li>Type the 6-digit code.</li><li>Sign out and sign in again.</li></ol></td></tr>
+<tr><td>Test data</td><td>Code from the app</td></tr>
+<tr><td>Expected result</td><td>MFA saved; the next sign-in asks for a code and accepts the current one; a wrong code is refused.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-AUTH-05</span><span>Short new password is refused</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-AUTH-03 — Change your own password</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as payroll@demo.local.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open <span class="ui">My Security</span> → <span class="ui">Change password</span>.</li><li>Type the current password and a new 8-character one.</li><li>Save.</li></ol></td></tr>
+<tr><td>Test data</td><td>New password: Short-12</td></tr>
+<tr><td>Expected result</td><td>Refused: at least 12 characters needed. Old password still works.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-AUTH-06</span><span>Sign out</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-AUTH-04 — Work within your role</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in.</td></tr>
+<tr><td>Steps</td><td><ol><li>Click <span class="ui">Logout</span>.</li><li>Press the browser Back button.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Sign-in page shown; data pages do not open without signing in again.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-AUTH-07</span><span>HR user has no settings menu</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-AUTH-04 — Work within your role</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as hr@demo.local.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open the menu.</li><li>Look for Setup &amp; Administration → Statutory Config and Users.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Settings and user pages are not shown; People, Attendance and Leave are.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/96-hr-view.png" style="max-height:80mm"><figcaption><b>TC-AUTH-07.</b> Expected: the HR Manager's menu, without settings and users.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-AUTH-08</span><span>Employee sees self-service only</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-AUTH-04 — Work within your role</td></tr>
+<tr><td>Role and login</td><td>Employee — <b>demo.usman (usman.tariq@example.com)</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as demo.usman.</td></tr>
+<tr><td>Steps</td><td><ol><li>Look at the menu.</li><li>Try to open the Employee Directory or Payroll.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Only own attendance, leave and payslips; other employees' data is not shown.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+
+<div class="part"><div class="label">PART C</div><div class="title">Users and roles administration</div><div class="lead">Creating logins, roles, password resets and MFA resets. 6 test cases.</div></div>
+
+<h2 id="tc-usr"><span class="num">C1</span>Users and roles administration — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-USR-01</span><span>Create an HR user</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-USR-01 — Create a staff login and give it a role</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as admin@demo.local.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open <span class="ui">Users, Roles &amp; Permissions</span>.</li><li>Add user with role HR Manager.</li><li>Save User.</li><li>Sign out and sign in as the new user.</li></ol></td></tr>
+<tr><td>Test data</td><td>test.hr@demo.local / Test-HR-Pass-2026</td></tr>
+<tr><td>Expected result</td><td>User in the list; sign-in works with HR menus only.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/90-users-list.png" style="max-height:80mm"><figcaption><b>TC-USR-01.</b> Users, Roles &amp; Permissions with the demo users.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-USR-02</span><span>Duplicate e-mail is refused</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-USR-01 — Create a staff login and give it a role</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>TC-USR-01 done.</td></tr>
+<tr><td>Steps</td><td><ol><li>Add another user with the same e-mail.</li><li>Save User.</li></ol></td></tr>
+<tr><td>Test data</td><td>test.hr@demo.local</td></tr>
+<tr><td>Expected result</td><td>Refused with a message; no second user created.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-USR-03</span><span>Reset a user's password</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-USR-02 — Reset a forgotten password</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>test.hr user exists and is signed in elsewhere.</td></tr>
+<tr><td>Steps</td><td><ol><li>Edit the user, type a new password in <span class="ui">Reset password</span>.</li><li>Save User.</li><li>Try the old and the new password.</li></ol></td></tr>
+<tr><td>Test data</td><td>New: Reset-HR-Pass-2026</td></tr>
+<tr><td>Expected result</td><td>Old password refused; new one works; the other session is signed out.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-USR-04</span><span>Inactive user cannot sign in</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-USR-03 — Switch off a leaver's login</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>test.hr user exists.</td></tr>
+<tr><td>Steps</td><td><ol><li>Edit the user, set inactive, save.</li><li>Sign in as test.hr.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Sign-in refused.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-USR-05</span><span>Custom role limits menus</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-USR-04 — Make a custom role</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as admin.</td></tr>
+<tr><td>Steps</td><td><ol><li>Create role <span class="ui">Attendance clerk</span> with Attendance only.</li><li>Assign it to test.hr (active again).</li><li>Sign in as test.hr.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Only Attendance pages shown.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-USR-06</span><span>MFA reset needs a second admin</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-USR-05 — Reset MFA for a lost phone</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>hr@demo.local has MFA (TC-AUTH-04).</td></tr>
+<tr><td>Steps</td><td><ol><li>As admin@ raise an MFA reset for hr@.</li><li>Try to approve it as admin@.</li><li>Sign in as admin2@ and approve.</li></ol></td></tr>
+<tr><td>Test data</td><td>admin2@demo.local / DemoPass-2026</td></tr>
+<tr><td>Expected result</td><td>Approve is disabled for admin@ (<span class="ui">The requester cannot approve their own reset.</span>); admin2@ can approve; hr@ sets up MFA again.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+
+<div class="part"><div class="label">PART D</div><div class="title">Company set-up and statutory rules</div><div class="lead">Rates, master data and bank file templates, with second-person approval. 5 test cases.</div></div>
+
+<h2 id="tc-set"><span class="num">D1</span>Company set-up and statutory rules — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-SET-01</span><span>Propose and approve a rate change</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-SET-01 — Change statutory rates with approval</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as admin@demo.local.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open <span class="ui">Statutory Config &amp; Tax Slabs</span>, change the EOBI employee rate.</li><li>Fill <span class="ui">Source of these rates</span>.</li><li>Submit for approval.</li><li>Sign in as admin2@ and click <span class="ui">Approve &amp; apply</span> with a comment.</li></ol></td></tr>
+<tr><td>Test data</td><td>Source: Test notification 2026/01</td></tr>
+<tr><td>Expected result</td><td>Change shows as pending, then live after approval; audit log has both steps.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-SET-02</span><span>Approval refused without a source</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-SET-01 — Change statutory rates with approval</td></tr>
+<tr><td>Role and login</td><td>Second admin — <b>admin2@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>A pending change with an empty <span class="ui">Source of these rates</span>.</td></tr>
+<tr><td>Steps</td><td><ol><li>As admin2@ click <span class="ui">Approve &amp; apply</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>Source left empty</td></tr>
+<tr><td>Expected result</td><td>Refused: record the official notification reference before approval. Live rates unchanged.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-SET-03</span><span>Proposer cannot approve the own change</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-SET-01 — Change statutory rates with approval</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>admin@ has a pending change.</td></tr>
+<tr><td>Steps</td><td><ol><li>As admin@ try to approve it.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Approve not available or refused by the server (403).</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-SET-04</span><span>Add a holiday</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-SET-02 — Keep company and master data up to date</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in with Settings or HR rights.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open <span class="ui">Holiday Calendar</span> → <span class="ui">Add Holiday</span>.</li><li>Enter date and name, save.</li></ol></td></tr>
+<tr><td>Test data</td><td>25-Dec-2026 Quaid-e-Azam Day</td></tr>
+<tr><td>Expected result</td><td>Holiday listed; that day shows as holiday in attendance.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-SET-05</span><span>Preview a bank template</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-SET-03 — Set up a bank file template</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as admin.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open file templates.</li><li>Copy the HBL template.</li><li>Preview.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Preview shows sample lines in the bank layout; unverified warning shown until ticked.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+
+<div class="part"><div class="label">PART E</div><div class="title">Company Options — employee and salary rules</div><div class="lead">Folio No. codes, medical % of basic, cash / cheque salaries and the pay import options. 8 test cases.</div></div>
+
+<h2 id="tc-co"><span class="num">E1</span>Company Options — employee and salary rules — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-CO-01</span><span>Switch on Folio No. codes (4 digits)</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-CO-01 — Use Folio No. as the employee code</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as admin@; option off.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open <span class="ui">Company Options &amp; Attendance Policy</span>.</li><li>Tick <span class="ui">Employee code = Folio No.</span>, set digits 4.</li><li>Fill source, submit.</li><li>As admin2@ <span class="ui">Approve &amp; apply</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>Digits: 4</td></tr>
+<tr><td>Expected result</td><td>Proposal shows <span class="ui">pending</span>, then <span class="ui">No pending changes</span> after approval; option is on.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/21d-company-options-pending.png" style="max-height:80mm"><figcaption><b>TC-CO-01.</b> Expected: the change waits for the second admin's approval.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-CO-02</span><span>Letters in Folio No. are refused</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-CO-01 — Use Folio No. as the employee code</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>TC-CO-01 done; adding an employee.</td></tr>
+<tr><td>Steps</td><td><ol><li>Type a code with letters in <span class="ui">Employee Code (Folio No.)</span>.</li><li>Try to complete onboarding.</li></ol></td></tr>
+<tr><td>Test data</td><td>Code: EMP12</td></tr>
+<tr><td>Expected result</td><td><span class="ui">Employee code (Folio No.) must contain digits only.</span> The <span class="ui">Auto</span> box is not shown.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/30h-folio-code.png" style="max-height:80mm"><figcaption><b>TC-CO-02.</b> The Employee Code (Folio No.) field; the Auto box is hidden.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-CO-03</span><span>Wrong number of digits is refused</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-CO-01 — Use Folio No. as the employee code</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>TC-CO-01 done.</td></tr>
+<tr><td>Steps</td><td><ol><li>Type a 3-digit code.</li><li>Try to save.</li><li>Change to 4 digits and save.</li></ol></td></tr>
+<tr><td>Test data</td><td>123, then 1234</td></tr>
+<tr><td>Expected result</td><td><span class="ui">Employee code (Folio No.) must be exactly 4 digits, e.g. 0001.</span> Then 1234 is accepted.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-CO-04</span><span>Medical 12% of basic, keep allowances ticked</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-CO-02 — Pay medical allowance as a % of basic</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Medical 12%, <span class="ui">Keep house rent ... as they are</span> ticked and approved.</td></tr>
+<tr><td>Steps</td><td><ol><li>New employee, basic 50,000.</li><li>Click <span class="ui">Auto-fill FBR Allowances</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>Basic 50,000</td></tr>
+<tr><td>Expected result</td><td>Medical 6,000; house rent and conveyance at their usual share; gross grows by 6,000.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-CO-05</span><span>Medical 12% of basic, keep unticked</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-CO-02 — Pay medical allowance as a % of basic</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Medical 12%, keep unticked (demo setting).</td></tr>
+<tr><td>Steps</td><td><ol><li>New employee, enter gross and auto-fill.</li></ol></td></tr>
+<tr><td>Test data</td><td>Gross 100,000</td></tr>
+<tr><td>Expected result</td><td>Medical = 12% of basic; gross unchanged; house rent and conveyance share the rest 3 : 1.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-CO-06</span><span>Cash employee needs no bank account</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-CO-03 — Pay some staff in cash or by cheque</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td><span class="ui">Bank account not mandatory</span> on.</td></tr>
+<tr><td>Steps</td><td><ol><li>New employee, <span class="ui">Salary Payment Method</span> = Cash (default).</li><li>Leave bank fields empty.</li><li>Complete onboarding.</li></ol></td></tr>
+<tr><td>Test data</td><td>Method: Cash</td></tr>
+<tr><td>Expected result</td><td>Saved without bank details.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/30i-payment-method.png" style="max-height:80mm"><figcaption><b>TC-CO-06.</b> Salary Payment Method with Bank, Cash and Cheque.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-CO-07</span><span>Bank method without account is refused</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-CO-03 — Pay some staff in cash or by cheque</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td><span class="ui">Bank account not mandatory</span> on.</td></tr>
+<tr><td>Steps</td><td><ol><li>Set method Bank, leave account number empty.</li><li>Save.</li></ol></td></tr>
+<tr><td>Test data</td><td>Method: Bank, account empty</td></tr>
+<tr><td>Expected result</td><td><span class="ui">Enter the bank account number, or choose Cash or Cheque as the payment method.</span></td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-CO-08</span><span>Option change waits for approval</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-CO-04 — Set the pay import rules</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as admin@.</td></tr>
+<tr><td>Steps</td><td><ol><li>Tick <span class="ui">Refuse an import with duplicate rows</span>, submit.</li><li>Before approval, import a file with a repeated row (TC-PAY-08).</li></ol></td></tr>
+<tr><td>Test data</td><td>File with repeated row</td></tr>
+<tr><td>Expected result</td><td>Until admin2@ approves, duplicates are still added together; after approval they are refused.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+
+<div class="part"><div class="label">PART F</div><div class="title">People</div><div class="lead">Employee records, documents, career changes and separation. 6 test cases.</div></div>
+
+<h2 id="tc-emp"><span class="num">F1</span>People — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-EMP-01</span><span>Onboard a new employee</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-EMP-01 — Add a new employee</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as hr@demo.local.</td></tr>
+<tr><td>Steps</td><td><ol><li>Employee Directory → onboard.</li><li>Fill personal, job and wage tabs.</li><li><span class="ui">Complete Onboarding</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>Name: Test Worker, CNIC 35202-1234567-1, code 1050, basic 40,000</td></tr>
+<tr><td>Expected result</td><td>Employee listed as active with the code typed.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-EMP-02</span><span>Invalid CNIC is flagged</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-EMP-01 — Add a new employee</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Onboarding form open.</td></tr>
+<tr><td>Steps</td><td><ol><li>Type a short CNIC.</li><li>Try to continue.</li></ol></td></tr>
+<tr><td>Test data</td><td>CNIC 12345</td></tr>
+<tr><td>Expected result</td><td>CNIC field flagged; cannot complete until fixed.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-EMP-03</span><span>Invalid IBAN is flagged</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-EMP-01 — Add a new employee</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Method Bank.</td></tr>
+<tr><td>Steps</td><td><ol><li>Type a wrong IBAN.</li><li>Save.</li></ol></td></tr>
+<tr><td>Test data</td><td>IBAN PK00TEST</td></tr>
+<tr><td>Expected result</td><td>IBAN check fails with a message.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-EMP-04</span><span>Upload a document</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-EMP-02 — Update an employee and store documents</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Employee exists.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open the document vault.</li><li><span class="ui">Upload document</span>, choose a PDF.</li></ol></td></tr>
+<tr><td>Test data</td><td>Any small PDF</td></tr>
+<tr><td>Expected result</td><td>Document listed under the employee and opens.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-EMP-05</span><span>Promotion needs a second person</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-EMP-03 — Promote, transfer or confirm an employee</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as hr@.</td></tr>
+<tr><td>Steps</td><td><ol><li>Employee Lifecycle → promotion for Test Worker, submit.</li><li>Try to approve as hr@.</li><li>Approve as admin@.</li></ol></td></tr>
+<tr><td>Test data</td><td>New designation</td></tr>
+<tr><td>Expected result</td><td>hr@ cannot approve; admin@ can; record changes after approval.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-EMP-06</span><span>Final settlement calculation</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-EMP-04 — Handle a separation and final settlement</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Exit triggered for Test Worker.</td></tr>
+<tr><td>Steps</td><td><ol><li><span class="ui">New Settlement</span>, choose the employee.</li><li>Check gratuity, leave encashment, notice pay.</li><li><span class="ui">Save Settlement</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>Last working date: end of month</td></tr>
+<tr><td>Expected result</td><td>Amounts shown and saved; waits for approval.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+
+<div class="part"><div class="label">PART G</div><div class="title">Time and attendance</div><div class="lead">Biometric enrolment, kiosk punching, corrections, mobile duty and the locked register. 7 test cases.</div></div>
+
+<h2 id="tc-att"><span class="num">G1</span>Time and attendance — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-ATT-01</span><span>Enrol a fingerprint</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-ATT-01 — Enrol fingerprints and face</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>HR PC with bridge and reader.</td></tr>
+<tr><td>Steps</td><td><ol><li><span class="ui">ENROLL BIOMETRICS</span>, choose employee.</li><li><span class="ui">Connect Bridge</span>, <span class="ui">Scan Fingerprint</span> 3 times.</li><li><span class="ui">Save to Database</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>Right index finger</td></tr>
+<tr><td>Expected result</td><td>Employee shows fingerprint enrolled.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-ATT-02</span><span>Kiosk punch IN and OUT</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-ATT-02 — Punch in and out at the kiosk</td></tr>
+<tr><td>Role and login</td><td>Kiosk / device — <b>Kiosk registered with a setup code</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Kiosk registered, employee enrolled.</td></tr>
+<tr><td>Steps</td><td><ol><li>Punch with the finger.</li><li>Wait a few minutes, punch again.</li></ol></td></tr>
+<tr><td>Test data</td><td>Enrolled employee</td></tr>
+<tr><td>Expected result</td><td>Kiosk shows name with IN then OUT; both in Attendance for today.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/80-kiosk-fingerprint.png" style="max-height:80mm"><figcaption><b>TC-ATT-02.</b> Expected: the kiosk shows the name and IN / OUT.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-ATT-03</span><span>Kiosk works offline</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-ATT-02 — Punch in and out at the kiosk</td></tr>
+<tr><td>Role and login</td><td>Kiosk / device — <b>Kiosk registered with a setup code</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Kiosk registered.</td></tr>
+<tr><td>Steps</td><td><ol><li>Disconnect the network.</li><li>Punch.</li><li>Reconnect and wait for sync.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Punch accepted offline and appears in Attendance after sync.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-ATT-04</span><span>Setup code works only once</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-ATT-03 — Register a new kiosk</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as admin.</td></tr>
+<tr><td>Steps</td><td><ol><li><span class="ui">Create setup code</span>.</li><li>Register a kiosk with it.</li><li>Try to register a second kiosk with the same code.</li></ol></td></tr>
+<tr><td>Test data</td><td>The code shown</td></tr>
+<tr><td>Expected result</td><td>First kiosk registers; second attempt refused.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/91b-setup-code.png" style="max-height:80mm"><figcaption><b>TC-ATT-04.</b> A one-time kiosk setup code.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-ATT-05</span><span>Regularisation approve</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-ATT-04 — Review and correct attendance</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>demo.usman has a regularisation request.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open <span class="ui">Pending Attendance Regularization Requests</span>.</li><li>Click <span class="ui">Approve</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>Reason: forgot to punch out at 6 pm</td></tr>
+<tr><td>Expected result</td><td>Day status updated; request no longer pending.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-ATT-06</span><span>Assign mobile duty</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-ATT-05 — Allow mobile duty for field staff</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as hr@.</td></tr>
+<tr><td>Steps</td><td><ol><li><span class="ui">Assign Mobile Duty</span> for demo.usman, today to +3 days.</li><li>Save.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Listed under Mobile Duty Authorizations as active.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-ATT-07</span><span>Lock refused with open review items</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-ATT-06 — Lock the monthly attendance register</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>An item waits in the review queue.</td></tr>
+<tr><td>Steps</td><td><ol><li>Try <span class="ui">Lock Register</span> for the month.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Locking refused until review items are resolved.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+
+<div class="part"><div class="label">PART H</div><div class="title">Leave</div><div class="lead">Applying for leave and approving it. 3 test cases.</div></div>
+
+<h2 id="tc-lv"><span class="num">H1</span>Leave — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-LV-01</span><span>Employee applies for leave</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-LV-01 — Apply for leave</td></tr>
+<tr><td>Role and login</td><td>Employee — <b>demo.usman (usman.tariq@example.com)</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as demo.usman.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open Leave.</li><li>Casual leave, 1 day next week, reason.</li><li><span class="ui">Submit Application</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>Casual, 1 day</td></tr>
+<tr><td>Expected result</td><td>Request shown as pending.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-LV-02</span><span>End date before start date</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-LV-01 — Apply for leave</td></tr>
+<tr><td>Role and login</td><td>Employee — <b>demo.usman (usman.tariq@example.com)</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Leave form open.</td></tr>
+<tr><td>Steps</td><td><ol><li>Choose end date earlier than start.</li><li>Submit.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Refused with a message.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-LV-03</span><span>HR approves leave</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-LV-02 — Approve or reject leave</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>TC-LV-01 done.</td></tr>
+<tr><td>Steps</td><td><ol><li><span class="ui">LEAVE APPLICATIONS LIST</span>, open the request.</li><li><span class="ui">Approve &amp; Log Leave</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Status Approved; balance reduced; day shows as leave.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+
+<div class="part"><div class="label">PART I</div><div class="title">Payroll</div><div class="lead">Payroll runs, approval, adjustments, the Excel import, bank and cash payment, payslips and statutory files. 14 test cases.</div></div>
+
+<h2 id="tc-pay"><span class="num">I1</span>Payroll — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-PAY-01</span><span>Create a payroll run</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-01 — Prepare a payroll run</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>December register locked.</td></tr>
+<tr><td>Steps</td><td><ol><li><span class="ui">Payroll Processing</span> → <span class="ui">Run New Payroll Cycle</span>, December.</li><li>Review preflight.</li><li>Submit for approval.</li></ol></td></tr>
+<tr><td>Test data</td><td>Month: December 2026</td></tr>
+<tr><td>Expected result</td><td>Draft run with all active employees; totals shown.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-PAY-02</span><span>Run refused while register is open</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-01 — Prepare a payroll run</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Register for the month not locked.</td></tr>
+<tr><td>Steps</td><td><ol><li>Try to create the run.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Refused: lock the register first.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-PAY-03</span><span>Approver approves the run</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-02 — Approve a payroll run</td></tr>
+<tr><td>Role and login</td><td>Payroll approver — <b>approver@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>TC-PAY-01 done.</td></tr>
+<tr><td>Steps</td><td><ol><li>Sign in as approver@.</li><li>Open the run, <span class="ui">Approve</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>approver@demo.local / DemoPass-2026</td></tr>
+<tr><td>Expected result</td><td>Run status Approved.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-PAY-04</span><span>Preparer cannot approve own run</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-02 — Approve a payroll run</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Draft run prepared by payroll@.</td></tr>
+<tr><td>Steps</td><td><ol><li>As payroll@ try to approve.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Not allowed (button disabled or server refuses with 403).</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-PAY-05</span><span>One-time bonus with approval</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-03 — Add a one-time adjustment</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as payroll@.</td></tr>
+<tr><td>Steps</td><td><ol><li>Add Bonus 5,000 for an employee, taxable.</li><li>Submit; approve as approver@.</li><li>Create the month's run.</li></ol></td></tr>
+<tr><td>Test data</td><td>Bonus 5,000</td></tr>
+<tr><td>Expected result</td><td>Bonus on the payslip and in taxable pay.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-PAY-06</span><span>Import a correct file</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-04 — Import bonus, reward, commission or tip from Excel</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as payroll@.</td></tr>
+<tr><td>Steps</td><td><ol><li><span class="ui">Download template</span>, fill 3 rows.</li><li><span class="ui">Import from Excel / CSV</span>.</li><li>Check preview, <span class="ui">Submit 3 for approval</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>1001,Bonus,5000 / 1002,Commission,3500 / 1003,Tip,750</td></tr>
+<tr><td>Expected result</td><td>Preview shows 3 lines and total 9,250; 3 pending adjustments created.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/52k-import-preview.png" style="max-height:80mm"><figcaption><b>TC-PAY-06.</b> Expected: the import preview with lines and totals.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-PAY-07</span><span>Import with bad lines</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-04 — Import bonus, reward, commission or tip from Excel</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as payroll@.</td></tr>
+<tr><td>Steps</td><td><ol><li>Import a file with an unknown code, type Overtime and amount -50.</li></ol></td></tr>
+<tr><td>Test data</td><td>9999,Bonus,100 / 1001,Overtime,100 / 1002,Bonus,-50</td></tr>
+<tr><td>Expected result</td><td>Line errors: code not found; type not allowed (use Bonus, Reward, Commission, Tip); amount must be greater than zero. Nothing imported until fixed.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/52l-import-errors.png" style="max-height:80mm"><figcaption><b>TC-PAY-07.</b> Expected: the import refused with line-by-line errors.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-PAY-08</span><span>Duplicate rows refused (option on)</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-04 — Import bonus, reward, commission or tip from Excel</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td><span class="ui">Refuse an import with duplicate rows</span> approved.</td></tr>
+<tr><td>Steps</td><td><ol><li>Import a file with the same code, type and month twice.</li></ol></td></tr>
+<tr><td>Test data</td><td>1001,Bonus,1000 twice</td></tr>
+<tr><td>Expected result</td><td><span class="ui">... repeats line 2. Duplicate rows are not allowed (Company Options).</span> With the option off, the two rows are added together.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-PAY-09</span><span>Wrong header / old .xls</span><span class="pill neg">Error case</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-04 — Import bonus, reward, commission or tip from Excel</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>—</td></tr>
+<tr><td>Steps</td><td><ol><li>Import a file whose first row is not the template header.</li><li>Try an .xls file.</li></ol></td></tr>
+<tr><td>Test data</td><td>Header: Code,Amount</td></tr>
+<tr><td>Expected result</td><td><span class="ui">The first row must name the columns Employee Code, Type and Amount (Month and Remarks are optional).</span> .xls is not read.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-PAY-10</span><span>Bank advice holds bank-paid staff only</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-05 — Pay salaries: bank file, cash list and disbursement</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Approved run with 3 cash/cheque staff (demo November run).</td></tr>
+<tr><td>Steps</td><td><ol><li>Open <span class="ui">Bank Advice File</span>.</li><li>Read the count and the cash / cheque line.</li><li><span class="ui">Download cash / cheque list</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>Demo: 11 bank, 3 cash/cheque</td></tr>
+<tr><td>Expected result</td><td>Bank file lists 11 staff; line shows 3 cash/cheque employees (PKR 174,625); CSV has those 3 rows.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/52m-bank-advice-cash.png" style="max-height:80mm"><figcaption><b>TC-PAY-10.</b> Expected: bank advice with the cash / cheque line and download button.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-PAY-11</span><span>Mark the run disbursed</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-05 — Pay salaries: bank file, cash list and disbursement</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Bank file downloaded.</td></tr>
+<tr><td>Steps</td><td><ol><li><span class="ui">Mark Disbursed</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Run Disbursed; payslips visible to employees; loan balances reduced.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/52i-run-disbursed.png" style="max-height:80mm"><figcaption><b>TC-PAY-11.</b> Expected: the run marked Disbursed.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-PAY-12</span><span>Salary revision with approval</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-06 — Loans and salary revisions</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as payroll@.</td></tr>
+<tr><td>Steps</td><td><ol><li>Increment for an employee, new salary, effective date.</li><li><span class="ui">Submit Revision for Approval</span>; approve as approver@.</li></ol></td></tr>
+<tr><td>Test data</td><td>New salary +10%</td></tr>
+<tr><td>Expected result</td><td>New salary used in the next run.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-PAY-13</span><span>Urdu payslip</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-07 — Issue payslips</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Approved or disbursed run.</td></tr>
+<tr><td>Steps</td><td><ol><li><span class="ui">View Slip</span>, choose <span class="ui">English + اردو</span>.</li><li>Print / Save as PDF.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Payslip shows both languages and correct totals.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/52e-payslip-urdu.png" style="max-height:80mm"><figcaption><b>TC-PAY-13.</b> Expected: payslip in English and Urdu.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-PAY-14</span><span>FBR withholding and EOBI files</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-PAY-08 — Produce statutory and finance files</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Disbursed run.</td></tr>
+<tr><td>Steps</td><td><ol><li>Download <span class="ui">FBR withholding CSV</span> and <span class="ui">EOBI return CSV</span>.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Files download; one line per relevant employee; totals match the run.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+
+<div class="part"><div class="label">PART J</div><div class="title">Reports, backup and audit</div><div class="lead">Reports, downloads, backups and the audit log. 4 test cases.</div></div>
+
+<h2 id="tc-rpt"><span class="num">J1</span>Reports, backup and audit — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-RPT-01</span><span>Payroll register report</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-RPT-01 — Run and download a report</td></tr>
+<tr><td>Role and login</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Disbursed run exists.</td></tr>
+<tr><td>Steps</td><td><ol><li>Reports → Payroll → Payroll register, month November.</li><li>Download CSV.</li></ol></td></tr>
+<tr><td>Test data</td><td>November 2026</td></tr>
+<tr><td>Expected result</td><td>Report matches the run totals; CSV opens in Excel; download appears in the audit log.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/94b-payroll-reports.png" style="max-height:80mm"><figcaption><b>TC-RPT-01.</b> Payroll reports.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-RPT-02</span><span>HR cannot open payroll reports</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-RPT-01 — Run and download a report</td></tr>
+<tr><td>Role and login</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as hr@.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open Reports.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Payroll reports not offered (no Payroll permission).</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-RPT-03</span><span>Download a backup</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-RPT-02 — Back up the data</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Signed in as admin@.</td></tr>
+<tr><td>Steps</td><td><ol><li><span class="ui">Data Backup</span> → download all.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>A backup file downloads.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/60b-backup.png" style="max-height:80mm"><figcaption><b>TC-RPT-03.</b> Data Backup.</figcaption></figure>
+<div class="card"><div class="hd"><span class="id">TC-RPT-04</span><span>Audit log shows changes</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-RPT-03 — Check the audit log</td></tr>
+<tr><td>Role and login</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Earlier tests done.</td></tr>
+<tr><td>Steps</td><td><ol><li>Reports → Audit → audit log, today.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Entries for sign-ins, approvals and exports made during testing.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+
+<div class="part"><div class="label">PART K</div><div class="title">Employee self-service (mobile app)</div><div class="lead">What an employee does on the phone. 3 test cases.</div></div>
+
+<h2 id="tc-mob"><span class="num">K1</span>Employee self-service (mobile app) — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-MOB-01</span><span>Phone punch inside the branch area</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-MOB-01 — Mark attendance from the phone</td></tr>
+<tr><td>Role and login</td><td>Employee — <b>demo.usman (usman.tariq@example.com)</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>App signed in as demo.usman; at the branch.</td></tr>
+<tr><td>Steps</td><td><ol><li>Attend tab: choose <span class="ui">Start Day</span>, type the reason, <span class="ui">Continue to verification</span>, face check.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Punch recorded with location.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-MOB-02</span><span>Phone punch outside the area is refused</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-MOB-01 — Mark attendance from the phone</td></tr>
+<tr><td>Role and login</td><td>Employee — <b>demo.usman (usman.tariq@example.com)</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>No mobile duty; away from branch.</td></tr>
+<tr><td>Steps</td><td><ol><li>Attend tab: choose <span class="ui">Start Day</span> and continue to verification.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Refused (outside the allowed area); with mobile duty (TC-ATT-06) accepted.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<div class="card"><div class="hd"><span class="id">TC-MOB-03</span><span>Payslip on the phone</span><span class="pill">Normal path</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-MOB-02 — See your payslip on the phone</td></tr>
+<tr><td>Role and login</td><td>Employee — <b>demo.usman (usman.tariq@example.com)</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Disbursed run includes the employee.</td></tr>
+<tr><td>Steps</td><td><ol><li>Payslip tab, choose month.</li></ol></td></tr>
+<tr><td>Test data</td><td>—</td></tr>
+<tr><td>Expected result</td><td>Payslip shown; Urdu view available.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/75-mobile-payslip.png" style="max-height:80mm"><figcaption><b>TC-MOB-03.</b> Payslip in the mobile app.</figcaption></figure>
+
+<div class="part"><div class="label">PART L</div><div class="title">Edition and licence (OneNet)</div><div class="lead">Vendor console tasks done by OneNet only. 1 test cases.</div></div>
+
+<h2 id="tc-ven"><span class="num">L1</span>Edition and licence (OneNet) — test cases</h2>
+<div class="card"><div class="hd"><span class="id">TC-VEN-01</span><span>Vendor console password</span><span class="pill perm">Permission / limit</span></div><div class="bd">
+<table>
+<tr><td>Verifies</td><td>UC-VEN-01 — Set edition, features and licence</td></tr>
+<tr><td>Role and login</td><td>OneNet (vendor) — <b>Vendor console: onenet + server password</b></td></tr>
+<tr><td>Preconditions / demo data</td><td>Test server only.</td></tr>
+<tr><td>Steps</td><td><ol><li>Open the vendor console.</li><li>Sign in as onenet with a wrong password, then the right one.</li></ol></td></tr>
+<tr><td>Test data</td><td>Local test: Demo-Vendor-Console-2026</td></tr>
+<tr><td>Expected result</td><td>Wrong password refused; right password opens the console with edition and licence.</td></tr>
+</table></div>
+<div class="result"><div style="flex:0 0 32%"><b>Pass / Fail:</b> <span class="tick"></span> Pass &nbsp; <span class="tick"></span> Fail</div><div><b>Notes:</b></div></div></div>
+<figure><img src="../user-guide/shots/92-vendor-console.png" style="max-height:80mm"><figcaption><b>TC-VEN-01.</b> Expected: the vendor console after the right password.</figcaption></figure>
+
+
+<div class="part"><div class="label">PART M</div><div class="title">Summary and sign-off</div><div class="lead">All 65 test cases on one list. Tick the result, then sign below.</div></div>
+<h2 id="summary"><span class="num">M1</span>Summary of all test cases</h2>
+<table class="compact"><tr><th style="width:12%">ID</th><th>Test case</th><th style="width:12%">Use case</th><th style="width:12%">Type</th><th style="width:7%">Pass</th><th style="width:7%">Fail</th><th style="width:16%">Notes</th></tr>
+<tr><td><b>TC-AUTH-01</b></td><td>Sign in with correct details</td><td>UC-AUTH-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-02</b></td><td>Wrong password is refused</td><td>UC-AUTH-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-03</b></td><td>Sign in with user name instead of e-mail</td><td>UC-AUTH-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-04</b></td><td>Set up MFA with an authenticator app</td><td>UC-AUTH-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-05</b></td><td>Short new password is refused</td><td>UC-AUTH-03</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-06</b></td><td>Sign out</td><td>UC-AUTH-04</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-07</b></td><td>HR user has no settings menu</td><td>UC-AUTH-04</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-08</b></td><td>Employee sees self-service only</td><td>UC-AUTH-04</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-01</b></td><td>Create an HR user</td><td>UC-USR-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-02</b></td><td>Duplicate e-mail is refused</td><td>UC-USR-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-03</b></td><td>Reset a user's password</td><td>UC-USR-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-04</b></td><td>Inactive user cannot sign in</td><td>UC-USR-03</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-05</b></td><td>Custom role limits menus</td><td>UC-USR-04</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-06</b></td><td>MFA reset needs a second admin</td><td>UC-USR-05</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-SET-01</b></td><td>Propose and approve a rate change</td><td>UC-SET-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-SET-02</b></td><td>Approval refused without a source</td><td>UC-SET-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-SET-03</b></td><td>Proposer cannot approve the own change</td><td>UC-SET-01</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-SET-04</b></td><td>Add a holiday</td><td>UC-SET-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-SET-05</b></td><td>Preview a bank template</td><td>UC-SET-03</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-01</b></td><td>Switch on Folio No. codes (4 digits)</td><td>UC-CO-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-02</b></td><td>Letters in Folio No. are refused</td><td>UC-CO-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-03</b></td><td>Wrong number of digits is refused</td><td>UC-CO-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-04</b></td><td>Medical 12% of basic, keep allowances ticked</td><td>UC-CO-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-05</b></td><td>Medical 12% of basic, keep unticked</td><td>UC-CO-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-06</b></td><td>Cash employee needs no bank account</td><td>UC-CO-03</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-07</b></td><td>Bank method without account is refused</td><td>UC-CO-03</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-08</b></td><td>Option change waits for approval</td><td>UC-CO-04</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-01</b></td><td>Onboard a new employee</td><td>UC-EMP-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-02</b></td><td>Invalid CNIC is flagged</td><td>UC-EMP-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-03</b></td><td>Invalid IBAN is flagged</td><td>UC-EMP-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-04</b></td><td>Upload a document</td><td>UC-EMP-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-05</b></td><td>Promotion needs a second person</td><td>UC-EMP-03</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-06</b></td><td>Final settlement calculation</td><td>UC-EMP-04</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-01</b></td><td>Enrol a fingerprint</td><td>UC-ATT-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-02</b></td><td>Kiosk punch IN and OUT</td><td>UC-ATT-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-03</b></td><td>Kiosk works offline</td><td>UC-ATT-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-04</b></td><td>Setup code works only once</td><td>UC-ATT-03</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-05</b></td><td>Regularisation approve</td><td>UC-ATT-04</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-06</b></td><td>Assign mobile duty</td><td>UC-ATT-05</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-07</b></td><td>Lock refused with open review items</td><td>UC-ATT-06</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-LV-01</b></td><td>Employee applies for leave</td><td>UC-LV-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-LV-02</b></td><td>End date before start date</td><td>UC-LV-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-LV-03</b></td><td>HR approves leave</td><td>UC-LV-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-01</b></td><td>Create a payroll run</td><td>UC-PAY-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-02</b></td><td>Run refused while register is open</td><td>UC-PAY-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-03</b></td><td>Approver approves the run</td><td>UC-PAY-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-04</b></td><td>Preparer cannot approve own run</td><td>UC-PAY-02</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-05</b></td><td>One-time bonus with approval</td><td>UC-PAY-03</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-06</b></td><td>Import a correct file</td><td>UC-PAY-04</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-07</b></td><td>Import with bad lines</td><td>UC-PAY-04</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-08</b></td><td>Duplicate rows refused (option on)</td><td>UC-PAY-04</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-09</b></td><td>Wrong header / old .xls</td><td>UC-PAY-04</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-10</b></td><td>Bank advice holds bank-paid staff only</td><td>UC-PAY-05</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-11</b></td><td>Mark the run disbursed</td><td>UC-PAY-05</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-12</b></td><td>Salary revision with approval</td><td>UC-PAY-06</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-13</b></td><td>Urdu payslip</td><td>UC-PAY-07</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-14</b></td><td>FBR withholding and EOBI files</td><td>UC-PAY-08</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-RPT-01</b></td><td>Payroll register report</td><td>UC-RPT-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-RPT-02</b></td><td>HR cannot open payroll reports</td><td>UC-RPT-01</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-RPT-03</b></td><td>Download a backup</td><td>UC-RPT-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-RPT-04</b></td><td>Audit log shows changes</td><td>UC-RPT-03</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-MOB-01</b></td><td>Phone punch inside the branch area</td><td>UC-MOB-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-MOB-02</b></td><td>Phone punch outside the area is refused</td><td>UC-MOB-01</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-MOB-03</b></td><td>Payslip on the phone</td><td>UC-MOB-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-VEN-01</b></td><td>Vendor console password</td><td>UC-VEN-01</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+</table>
+<h2 id="signoff"><span class="num">M2</span>Sign-off</h2>
+<div class="signoff">
+<p>Tester:<span></span> Date:<span></span></p>
+<p>Passed:<span style="min-width:20mm"></span> of 65 &nbsp; Failed:<span style="min-width:20mm"></span> &nbsp; Not run:<span style="min-width:20mm"></span></p>
+<p>Version / build tested:<span style="min-width:40mm"></span> Signature:<span style="min-width:40mm"></span></p>
+</div>
+</body>
+</html>

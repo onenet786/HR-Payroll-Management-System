@@ -1,0 +1,30 @@
+
+<div class="part"><div class="label">PART E</div><div class="title">Data, backups and audit</div>
+<div class="lead">Keeping copies of the data, restoring safely, and seeing who did what.</div></div>
+
+<h2 id="backup"><span class="num">E1</span>Backups inside the system</h2>
+<figure><img src="../user-guide/shots/60b-backup.png"><figcaption><b>Data Backup</b> (Setup &amp; Administration) — backup, restore and clean-up.</figcaption></figure>
+<ol class="steps">
+  <li>Open <span class="ui">Setup &amp; Administration</span> → <span class="ui">Data Backup</span>.</li>
+  <li>Click <span class="ui">Backup All Data</span>. A file <i>database-backup-…-full.json</i> is downloaded. It contains salaries and CNICs: store it encrypted and private.</li>
+  <li>To restore, click <span class="ui">Choose Backup File</span>, tick the lists, type <b>RESTORE</b> and click <span class="ui">Restore Backup</span>. Tick <span class="ui">Merge backup…</span> to add back only missing items.</li>
+</ol>
+<div class="box danger"><span class="t">Warning — Clear and Delete</span><p><span class="ui">Clear Operational Data</span> (type CLEANUP) and <span class="ui">Delete Selected Collections</span> (type DELETE) remove data permanently. A safety backup is taken first. Use them only with your IT person, for example to remove test data before go-live. Payroll runs, payslips and approval records can never be deleted.</p></div>
+
+<h2 id="server-backup"><span class="num">E2</span>Server backups (the full safety net)</h2>
+<p>The in-app backup covers the main lists. The <b>server backup</b> is a complete, encrypted copy of the database, including payslips, approval history and the audit log. Your IT person sets it up once:</p>
+<table>
+<tr><th style="width:22%">Server</th><th>How</th></tr>
+<tr><td>Linux / aaPanel</td><td>aaPanel → Cron → add a daily Shell task: <span class="kbd">sudo bash /root/hrpayroll-server.sh backup</span>. Files go to the app's <i>backups</i> folder (or BACKUP_DIR in .env). <span class="kbd">sudo bash /root/hrpayroll-server.sh update</span> also makes a backup before every update.</td></tr>
+<tr><td>Windows</td><td>The task <b>HR Payroll Nightly Backup</b> runs every night (01:30) and keeps the newest 14 files in <i>C:\HRPayrollData\backups</i>. Run one by hand with <i>C:\HRPayroll\tools\hrpayroll-backup.ps1</i>.</td></tr>
+<tr><td>Hosted by OneNet</td><td>OneNet runs the backups. Ask for a restore test once a year.</td></tr>
+</table>
+<div class="box important"><span class="t">Important — the backup key</span><p>Server backups are encrypted with <b>BACKUP_ENCRYPTION_KEY</b> from the server's .env file. Without it a backup cannot be restored. Keep a copy of the key <b>off</b> the server (for example in the company safe), and test a restore on a spare machine every few months.</p></div>
+
+<h2 id="audit"><span class="num">E3</span>Audit trail and reports</h2>
+<p>Every sign-in, change, approval, export and CSV download is written to the audit log. Administrators read it in <span class="ui">Reports</span> → <span class="ui">Audit Reports</span>.</p>
+<figure><img src="../user-guide/shots/94-reports-menu.png"><figcaption><b>Reports menu</b> — People &amp; Time, Pay &amp; Compliance and Control (device and audit reports, CyberAP archive).</figcaption></figure>
+<ul>
+  <li>Reports are read from the server when you open them, for any period, including imported history. Download as CSV (Excel) or print / save as PDF.</li>
+  <li><b>Data import (CyberAP)</b>: moving history from the old CyberAP system is described in the <i>CyberAP Data Migration Guide</i>. The Data Import screen appears only when OneNet allows it (section F1); switch it off again after go-live.</li>
+</ul>

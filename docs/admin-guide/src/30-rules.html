@@ -1,0 +1,56 @@
+
+<div class="part"><div class="label">PART C</div><div class="title">Company rules</div>
+<div class="lead">Tax and statutory rates, company options, the attendance policy and bank file layouts. Every change here goes through a second person.</div>
+<ul><li>How change control works (C1)</li><li>Statutory Config (C2)</li><li>Company Options and attendance policy (C3)</li><li>Bank file and return templates (C4)</li></ul></div>
+
+<h2 id="change-control"><span class="num">C1</span>How change control works</h2>
+<p>Payroll depends on the rates and rules on these pages, so one person can never change them alone.</p>
+<div class="flow"><span class="s">Edit values</span><span class="a">→ saved as a proposal →</span><span class="s">Pending</span><span class="a">→ second person approves →</span><span class="s">Live</span></div>
+<ul>
+  <li>There is <b>no Save button</b>. A moment after you stop typing, the change is saved on the server as a proposal. Wait a second before leaving the page.</li>
+  <li>Payroll keeps using the old (live) values until a <b>different</b> user with the Settings permission approves.</li>
+  <li>Only one proposal can be open at a time. Statutory Config and Company Options share it: the amber box lists every changed field, for example <i>changed: attendancePolicy, companyOptions, sourceReference</i>.</li>
+  <li><span class="ui">Source of these rates</span> (the official notice or your HR policy memo number) is <b>required</b> before approval. Without it the approver sees <i>Record the official FBR / EOBI / provincial notification reference before approval.</i></li>
+  <li>The proposer can <span class="ui">Withdraw</span>; the approver can <span class="ui">Approve &amp; apply</span> (with a comment of at least 5 characters) or <span class="ui">Reject</span> (with a reason). The last three decisions are listed under the box.</li>
+</ul>
+
+<h2 id="statutory"><span class="num">C2</span>Statutory Config (tax, EOBI, social security, leave, gratuity)</h2>
+<figure><img src="../user-guide/shots/20-statutory.png"><figcaption><b>1. Statutory Config</b> — change control box, source of the rates and salary tax rules.</figcaption></figure>
+<p>Open <span class="ui">Setup &amp; Administration</span> → <span class="ui">Statutory Config &amp; Tax Slabs</span>. It holds: income-tax slabs for the tax year, medical exemption and surcharge, EOBI rates and wage limits, provincial social security (who pays, wage ceilings per province), minimum wages, leave days per year, factory versus shop rules, gratuity and settlement rules, compliance alert limits, bank and return file templates and accounting codes. The user guide (section B1) explains every box.</p>
+<div class="box tip"><span class="t">Every July</span><p>Check the new Finance Act before the first July payroll. Propose the new slabs and rates with the notification number in <b>Source of these rates</b>, attach the PDF, and have the second person approve before running July payroll.</p></div>
+<figure><img src="../user-guide/shots/20d-tax-slabs.png"><figcaption><b>Income-tax slabs</b> for the tax year.</figcaption></figure>
+
+<h2 id="company-options"><span class="num">C3</span>Company Options and attendance policy</h2>
+<p>Open <span class="ui">Setup &amp; Administration</span> → <span class="ui">Company Options &amp; Attendance Policy</span>. Everything here is <b>off</b> until switched on; the standard behaviour applies otherwise. Changes follow change control (C1).</p>
+<figure><img src="../user-guide/shots/21d-company-options-pending.png"><figcaption><b>Company Options &amp; Attendance Policy</b> with a proposal waiting (amber note at the top right).</figcaption></figure>
+<h3>Optional company features</h3>
+<table>
+<tr><th style="width:34%">Option</th><th>Effect when on</th></tr>
+<tr><td>Kiosk: three exit buttons only</td><td>Duty Off / Personal Out / Office Work replace the standard check-out list on the kiosk.</td></tr>
+<tr><td>Office work exits do not affect attendance</td><td>Official exits are not deducted from worked time.</td></tr>
+<tr><td>Salary Unpaid / Paid register</td><td>Every payslip of an approved run is Unpaid until marked Paid (cash hand-over).</td></tr>
+<tr><td>Full allowance / deduction catalogue</td><td>Extra adjustment types (fuel, funeral, rewards, penalties, uniform…) and the commission / tip import.</td></tr>
+<tr><td>Position and branch on registers</td><td>Attendance and leave registers show each employee's position and branch.</td></tr>
+</table>
+<h3>Employee and salary rules (new)</h3>
+<figure><img src="../user-guide/shots/21e-company-options-rules.png"><figcaption><b>Employee and salary rules.</b></figcaption></figure>
+<table>
+<tr><th style="width:34%">Option</th><th>Effect when on</th></tr>
+<tr><td>Employee code = Folio No.</td><td>Employee codes are typed by hand, digits only, with an optional fixed number of digits (<b>Folio No. digits</b>). The Auto box on the employee form is hidden. Codes must still be unique; the server checks again. Existing codes stay.</td></tr>
+<tr><td>Medical allowance, % of basic</td><td>Medical = that % of basic (basic stays 50% of gross). With <b>Keep house rent 30% and conveyance 10%</b> the package grows by the medical amount; without it the gross stays the same and house rent / conveyance share the rest 3 : 1. Applies to new salary splits only.</td></tr>
+<tr><td>Bank account not mandatory</td><td>Each employee has a Salary Payment Method: Bank, Cash or Cheque (Cash for new employees). Only Bank needs bank details. Bank advice, bank-file checks and preflight use bank-paid payslips only; a <b>cash / cheque list</b> can be downloaded; a run with no bank-paid staff can be disbursed without a bank file.</td></tr>
+<tr><td>Imported bonus / reward / commission is not taxable</td><td>Amounts loaded with <b>Import from Excel / CSV</b> are not taxable (standard: taxable).</td></tr>
+<tr><td>Refuse an import with duplicate rows</td><td>A file with two rows for the same employee, type and month is refused (standard: they are added together).</td></tr>
+</table>
+<div class="box note"><span class="t">Before switching on "Bank account not mandatory"</span><p>Existing employees count as Bank when they have bank details, otherwise Cash. Open the Employee Directory and set each person's payment method on purpose. The dashboard's compliance alerts then flag a missing bank account only for employees paid by bank.</p></div>
+<h3>Attendance policy</h3>
+<p>Below the options: when a person counts as late, when a late arrival becomes a half day, the deduction for absence, what a day without any punch becomes, fines and rewards. Times count from the branch opening time (Master Data → Branch). <span class="ui">Apply company preset</span> fills a known rule set; <span class="ui">Reset to standard</span> clears it.</p>
+
+<h2 id="templates"><span class="num">C4</span>Bank file and return templates</h2>
+<figure><img src="../user-guide/shots/20c-file-templates.png"><figcaption><b>File templates</b> in Statutory Config — choose, copy or create a layout and check the preview.</figcaption></figure>
+<ul>
+  <li>Templates exist for HBL, UBL, Meezan, MCB, Bank Alfalah, Allied and Standard Chartered, plus EOBI and social-security schedules. ✓ means verified with the bank; ⚠ means not yet verified.</li>
+  <li>Click <span class="ui">Copy</span> to start from an existing template, or <span class="ui">New</span>. Edit columns and check the preview.</li>
+  <li>Mark a template verified only after your bank has accepted a <b>test batch</b> made with it.</li>
+  <li>Template changes are part of Statutory Config, so they also need a second person's approval.</li>
+</ul>

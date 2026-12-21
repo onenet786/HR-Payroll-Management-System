@@ -288,18 +288,21 @@ export function DeviceEmulator({
         onLogout={onLogout}
         payrollPayslips={payrollPayslips}
         payrollRuns={payrollRuns}
+        onChangePassword={isNativeMobileEmployee ? undefined : () => setShowPasswordDialog(true)}
       />
     );
     if (isNativeMobileEmployee) return selfService;
     const companyName = companies[0]?.legalName?.trim() || companies[0]?.name?.trim() || 'HR & Payroll';
     return (
-      <div className="flex h-screen flex-col bg-slate-950 font-sans">
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 px-4 py-2 text-xs text-slate-300">
+      <div className="flex h-screen flex-col bg-[#dfe7e4] font-sans">
+        {/* Desktop only: on phones the app fills the screen and Change password sits in the app's Home header. */}
+        <header className="hidden shrink-0 items-center justify-between gap-3 px-6 py-3 text-[13px] text-slate-700 sm:flex">
           <span className="truncate font-semibold">{companyName} · Employee self-service</span>
-          <button type="button" onClick={() => setShowPasswordDialog(true)} className="shrink-0 rounded-lg border border-slate-700 px-3 py-1.5 font-semibold text-slate-200 hover:border-emerald-500 hover:text-white">Change password</button>
+          <button type="button" onClick={() => setShowPasswordDialog(true)} className="min-h-[40px] shrink-0 rounded-full bg-white/70 px-4 font-semibold text-slate-800 ring-1 ring-inset ring-slate-300 hover:text-emerald-800 hover:ring-emerald-600">Change password</button>
         </header>
         <div className="flex min-h-0 flex-1 justify-center">
-          <div className="h-full w-full max-w-md overflow-hidden border-x border-slate-800">{selfService}</div>
+          {/* Phone-width column on desktop browsers; full width on phones. */}
+          <div className="h-full w-full max-w-[480px] overflow-hidden bg-[#f4f7f6] sm:rounded-t-[28px] sm:shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_20px_50px_-20px_rgba(15,23,42,0.35)]">{selfService}</div>
         </div>
         {selfServiceNotice && <div role="status" className="fixed bottom-4 left-1/2 z-[1001] -translate-x-1/2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-2xl" onClick={() => setSelfServiceNotice('')}>{selfServiceNotice}</div>}
         {showPasswordDialog && <ChangePasswordDialog onClose={() => setShowPasswordDialog(false)} onChanged={message => { setShowPasswordDialog(false); setSelfServiceNotice(message); setTimeout(() => setSelfServiceNotice(''), 6000); }} />}

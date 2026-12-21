@@ -1,0 +1,66 @@
+
+<div class="part"><div class="label">PART C</div><div class="title">Technology</div>
+<div class="lead">What the system is built with, and what it needs to run.</div></div>
+
+<h2 id="t-stack"><span class="num">C1</span>Tech stack</h2>
+<table>
+<tr><th style="width:24%">Layer</th><th>Technology</th></tr>
+<tr><td><b>Web portal</b></td><td>React 19, TypeScript 5.8, Vite 6, Tailwind CSS 4. Runs in any modern browser (Chrome, Edge, Firefox). English and Urdu.</td></tr>
+<tr><td><b>Server (API)</b></td><td>Node.js with Express 4. Password hashing with bcrypt, e-mail with Nodemailer, rate limits on sign-in, audit logging.</td></tr>
+<tr><td><b>Database</b></td><td>PostgreSQL (version 14 or newer; 16 recommended), with versioned migrations run by the install and update scripts.</td></tr>
+<tr><td><b>Attendance kiosk</b></td><td>Electron 42 desktop app for Windows 10/11, locked window, offline queue; on-device face matching; fingerprint through the local fingerprint bridge (WebSocket on 127.0.0.1:15896) with DigitalPersona U.are.U 4500 or SecuGen Hamster Pro readers.</td></tr>
+<tr><td><b>Mobile app</b></td><td>Capacitor 8 Android app built from the same React code; camera and GPS.</td></tr>
+<tr><td><b>Linux hosting</b></td><td>Ubuntu with aaPanel: Node project, Mapping, SSL and Cron set up in aaPanel. One script, <code>hrpayroll-server.sh</code>, for setup, update, check, backup and first admin.</td></tr>
+<tr><td><b>Windows hosting</b></td><td>Windows Server package with an embedded PostgreSQL, Windows services and a setup wizard.</td></tr>
+<tr><td><b>Files the system makes</b></td><td>CSV (opens in Excel), PDF / print, bank and statutory upload files from editable templates. Reads .xlsx and .csv for the pay import.</td></tr>
+</table>
+
+<h2 id="t-req"><span class="num">C2</span>Requirements at a glance</h2>
+<table class="compact">
+<tr><th>Item</th><th>Minimum</th></tr>
+<tr><td>Server</td><td>Linux (Ubuntu 22.04/24.04 with aaPanel) or Windows Server 2019+; 2 CPU, 4 GB RAM, 40 GB disk for a typical company.</td></tr>
+<tr><td>Browser</td><td>Current Chrome, Edge or Firefox. HTTPS address for camera and location features.</td></tr>
+<tr><td>Kiosk PC</td><td>Windows 10/11, webcam (720p or better) and / or a supported USB fingerprint reader.</td></tr>
+<tr><td>Phones</td><td>Android with camera and GPS.</td></tr>
+<tr><td>E-mail / SMS</td><td>An SMTP account for e-mail codes and payslips; an SMS / WhatsApp gateway for alerts (optional).</td></tr>
+</table>
+
+<div class="part"><div class="label">PART D</div><div class="title">Roadmap and limitations</div>
+<div class="lead">What is being built next, and what the system does not do today.</div></div>
+
+<h2 id="t-roadmap"><span class="num">D1</span>Roadmap</h2>
+<table>
+<tr><th style="width:30%">Item</th><th>What it will do</th><th style="width:20%">Status</th></tr>
+<tr><td><b>IP camera attendance</b></td><td>
+<ul style="margin:0;padding-left:14pt">
+<li>Employees are marked <b>IN</b> by an IP camera at the gate, matched on the remote server.</li>
+<li><b>OUT</b> is recorded by the existing devices (kiosk, fingerprint or mobile).</li>
+<li>A repeat IN without a check-out in between is ignored and logged for review.</li>
+<li>Gate auto-punch: walking past the camera records the punch with no button.</li>
+</ul></td><td><span class="pill plan">Planned</span><br>Waiting for the camera make and model.</td></tr>
+<tr><td><b>Mobile app on Google Play</b></td><td>The redesigned employee app (version 2.0) is built and signed for the Play Store; publishing waits for the store review.</td><td><span class="pill plan">Ready to publish</span></td></tr>
+</table>
+
+<h2 id="t-limits"><span class="num">D2</span>Known limitations</h2>
+<ul>
+<li><b>Pay import types.</b> The Excel / CSV import covers Bonus, Reward, Commission and Tip only. Old Excel 97–2003 (.xls) files are not read: save as .xlsx or .csv.</li>
+<li><b>No bulk employee import.</b> Employees are added one by one (or moved once from CyberAP by OneNet).</li>
+<li><b>No self-service password reset by e-mail.</b> An administrator resets passwords (see the Admin Guide).</li>
+<li><b>Bank files.</b> Bank templates must be checked with your own bank before real use; the system does not send money, you upload the file in the bank portal.</li>
+<li><b>Existing salaries</b> do not change when the medical % option is switched on; use salary revisions.</li>
+<li><b>Kiosk face matching</b> needs good, even light; weak matches go to the review queue.</li>
+<li><b>Code-only punching</b> is not biometric and should stay off except in emergencies.</li>
+</ul>
+
+<h2 id="t-guides"><span class="num">D3</span>Other guides</h2>
+<table class="compact">
+<tr><th>Guide</th><th>For</th></tr>
+<tr><td>User Guide (HR-Payroll-Attendance-User-Guide.pdf)</td><td>Day-to-day use, A to Z, with pictures.</td></tr>
+<tr><td>Admin Guide (HR-Payroll-Admin-Guide.pdf)</td><td>Users, roles, MFA, rules, devices, backups, passwords.</td></tr>
+<tr><td>Use-Case Guide (HR-Payroll-Use-Case-Guide.pdf)</td><td>What each kind of user does, step by step.</td></tr>
+<tr><td>Test-Case Guide (HR-Payroll-Test-Case-Guide.pdf)</td><td>Checks to tick when testing each module.</td></tr>
+<tr><td>New Client Server Setup / Windows Server Guide</td><td>Installing on aaPanel or Windows Server.</td></tr>
+</table>
+
+</body>
+</html>

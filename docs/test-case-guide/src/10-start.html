@@ -1,0 +1,38 @@
+
+<div class="part"><div class="label">PART A</div><div class="title">Before you start</div>
+<div class="lead">How to run the tests, the logins to use and the quick smoke test.</div></div>
+
+<h2 id="how"><span class="num">A1</span>How to run the tests</h2>
+<ol>
+<li>Use a <b>test or demo database</b>, never the live company data. The expected results assume the demo company "Demo Textiles" (14 employees; September and October payroll disbursed; November approved; Company Options: Folio No. codes with 4 digits, medical 12% of basic, bank account not mandatory).</li>
+<li>Run the <b>smoke test</b> (A3) first. Then run the modules in order: later tests use records made by earlier ones (for example the user made in TC-USR-01).</li>
+<li>For each test, sign in with the stated login, follow the steps and compare with the expected result.</li>
+<li>Tick <b>Pass</b> or <b>Fail</b>. For a fail, write what you saw in <b>Notes</b> (message, screen, time) and take a screenshot.</li>
+<li>Fill in the summary and sign-off at the end.</li>
+</ol>
+<table class="compact">
+<tr><th style="width:24%">Type</th><th>Meaning</th></tr>
+<tr><td><span class="pill">Normal path</span></td><td>The job done correctly; it must succeed.</td></tr>
+<tr><td><span class="pill neg">Error case</span></td><td>Wrong or invalid input; it must be refused with a clear message and change nothing.</td></tr>
+<tr><td><span class="pill perm">Permission / limit</span></td><td>A role without the right, a second-person rule or a limit; it must be blocked.</td></tr>
+</table>
+<p>Each test names the use case it verifies (UC-…), described step by step in the Use-Case Guide.</p>
+<h2 id="login"><span class="num">A2</span>Address, logins and passwords</h2>
+<div class="login">
+<p><b>Address.</b> For testing on a PC with the demo data: <b>http://localhost:3100</b> (web portal started with Vite on port 3100 and the API on port 8080). On a real installation use the address chosen at setup: your domain on an aaPanel server (asked by <span class="kbd">sudo bash /root/hrpayroll-server.sh setup</span>), <b>http://&lt;server&gt;:8080</b> on a Windows server, or the sub-domain OneNet gives you when hosted.</p>
+<p><b>Default user name and password.</b> A live system has <b>no built-in default login</b>. The first Super Admin is created at setup: in the browser's first-run <span class="ui">DATABASE SETUP WIZARD</span>, by <span class="kbd">sudo bash /root/hrpayroll-server.sh admin</span> on aaPanel, or by the Windows setup wizard (Administrator e-mail; a generated password is shown once). Change it at first sign-in in <span class="ui">My Security</span> → <span class="ui">Change password</span>.</p>
+<p><b>Demo logins</b> (only in a demo / test database prepared with <span class="kbd">npm run seed:demo:build</span>, <span class="kbd">npm run seed:demo -- --yes-clear=&lt;db&gt;</span> and <span class="kbd">npm run seed:demo:logins -- --yes=&lt;db&gt;</span>). Password for all: <b>DemoPass-2026</b>.</p>
+<table class="compact">
+<tr><th>Login</th><th>Role</th><th>Acts as</th></tr>
+<tr><td>admin@demo.local</td><td>Super Admin</td><td>Super Admin, proposer of settings</td></tr>
+<tr><td>admin2@demo.local</td><td>Super Admin</td><td>Second admin, approver of settings and MFA resets</td></tr>
+<tr><td>hr@demo.local</td><td>HR Manager</td><td>HR Manager</td></tr>
+<tr><td>payroll@demo.local</td><td>Payroll Specialist</td><td>Payroll preparer</td></tr>
+<tr><td>approver@demo.local</td><td>Payroll Specialist</td><td>Payroll approver</td></tr>
+<tr><td>demo.usman (usman.tariq@example.com)</td><td>Employee</td><td>Employee (Usman Tariq)</td></tr>
+<tr><td>demo.rabia (rabia.anwar@example.com)</td><td>Employee</td><td>Second employee (Rabia Anwar)</td></tr>
+</table>
+<p><b>Vendor console</b> (OneNet only): user <b>onenet</b> with the server's own VENDOR_CONSOLE_PASSWORD (shown by <span class="kbd">sudo bash /root/hrpayroll-server.sh vendor</span>; on Windows in <i>C:\HRPayroll\config\.env</i>). The local test run used <b>Demo-Vendor-Console-2026</b>.</p>
+<p><b>Resetting a password.</b> An administrator opens <span class="ui">Users, Roles &amp; Permissions</span> → <span class="ui">Edit</span> → <span class="ui">Reset password</span> → <span class="ui">Save User</span>. If no administrator can sign in: <span class="kbd">sudo bash /root/hrpayroll-server.sh admin</span> (aaPanel, answer <b>n</b> to reset an existing admin) or <span class="kbd">C:\HRPayroll\tools\Reset-AdminPassword.ps1</span> (Windows). To restore the demo passwords run <span class="kbd">npm run seed:demo:logins -- --yes=&lt;db&gt;</span> again.</p>
+</div>
+<figure><img src="../user-guide/shots/01-signin.png" style="max-height:90mm"><figcaption><b>The sign-in page.</b> Type the e-mail or user name and the password, then click Sign In to System.</figcaption></figure>

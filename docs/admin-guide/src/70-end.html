@@ -1,0 +1,43 @@
+
+<div class="part"><div class="label">PART G</div><div class="title">Checklists and problems</div>
+<div class="lead">Go-live, routine tasks and the problems administrators meet most.</div></div>
+
+<h2 id="golive"><span class="num">G1</span>Go-live checklist</h2>
+<ul class="checklist">
+  <li>Two Super Admins (or Settings users) exist; the first administrator's password is changed and both have MFA.</li>
+  <li>Statutory Config: tax slabs, EOBI, social security, minimum wage, leave days and gratuity rules proposed with a source reference and approved by the second person.</li>
+  <li>Company Options decided on purpose (Folio No. codes, medical % of basic, cash / cheque salaries, import rules, attendance policy) and approved.</li>
+  <li>Company, branches (with opening time and GPS area), departments, designations, wage types and holidays entered.</li>
+  <li>Employees entered with correct codes, salary split, payment method and bank details (IBAN checked against the bank letter).</li>
+  <li>Roles reviewed; payroll has separate preparer, approver and person who marks it paid.</li>
+  <li>Kiosks registered with setup codes; admin PIN set and written down; fingerprint bridge on HR PCs; fingerprints / faces enrolled.</li>
+  <li>Bank file template verified with a test batch at your bank.</li>
+  <li>Server backup scheduled, backup key stored off the server, one restore tested.</li>
+  <li>MFA_ENFORCE_PRIVILEGED switched on after every privileged user has MFA.</li>
+  <li>CyberAP data import switched off (if it was used).</li>
+</ul>
+
+<h2 id="routine"><span class="num">G2</span>Routine tasks</h2>
+<table>
+<tr><th style="width:20%">When</th><th>Task</th></tr>
+<tr><td>Daily</td><td>Check the dashboard: kiosks syncing, compliance alerts, pending approvals.</td></tr>
+<tr><td>Weekly</td><td>Download a <span class="ui">Backup All Data</span> file; check the server backup ran.</td></tr>
+<tr><td>Monthly</td><td>Switch off logins of people who left; review the audit report for unusual exports; check MFA status of new users.</td></tr>
+<tr><td>Every July</td><td>New Finance Act: propose and approve new tax slabs and rates before July payroll.</td></tr>
+<tr><td>Every few months</td><td>Test a restore on a spare machine; review roles and custom permissions.</td></tr>
+</table>
+
+<h2 id="problems"><span class="num">G3</span>Common problems</h2>
+<table>
+<tr><th style="width:38%">Problem or message</th><th>What to do</th></tr>
+<tr><td><i>Invalid email or password.</i></td><td>Check spelling and Caps Lock. Reset the password (section A2).</td></tr>
+<tr><td><i>Account is suspended. Contact your administrator.</i></td><td>The login is Inactive. Set Account Status to Active if the person should have access.</td></tr>
+<tr><td><i>MFA enrollment is required for this privileged account.</i></td><td>MFA_ENFORCE_PRIVILEGED is on and the person has no MFA. Switch it off briefly on the server, let them enrol, switch it on again.</td></tr>
+<tr><td>Approve &amp; apply is grey</td><td>You made the proposal. A different Settings user must approve.</td></tr>
+<tr><td><i>Record the official FBR / EOBI / provincial notification reference before approval.</i></td><td>Fill <span class="ui">Source of these rates</span> in Statutory Config, then approve again.</td></tr>
+<tr><td>Biometric page stays on "Connecting…"</td><td>Install or re-run the fingerprint bridge with the exact portal address (section D3); close and reopen the browser.</td></tr>
+<tr><td>Kiosk shows red Online light</td><td>Check the PC's internet and the server address in kiosk Settings. Punches are kept and sent later.</td></tr>
+<tr><td>Employee saved without bank details is refused</td><td>Either enter the bank account, or (if Company Options allows it) set the payment method to Cash or Cheque.</td></tr>
+<tr><td><i>Employee code (Folio No.) must contain digits only.</i></td><td>Folio No. codes are on (Company Options). Type digits only.</td></tr>
+<tr><td>"Paid by bank, but the bank account is missing" alert</td><td>The employee's payment method is Bank. Enter the bank details, or change the payment method to Cash or Cheque.</td></tr>
+</table>

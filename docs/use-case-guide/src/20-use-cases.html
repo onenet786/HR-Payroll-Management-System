@@ -1,0 +1,568 @@
+
+<div class="part"><div class="label">PART B</div><div class="title">Sign-in and roles</div><div class="lead">Signing in, two-step verification, passwords and what each role can see.</div></div>
+
+<h2 id="uc-auth-01"><span class="num">B1</span>UC-AUTH-01 — Sign in to the web portal</h2>
+<div class="card"><div class="hd"><span class="id">UC-AUTH-01</span><span>Sign in to the web portal</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: Second admin, HR Manager, Payroll preparer, Payroll approver, Employee</span></td></tr>
+<tr><td>Goal</td><td>Open the system with your own login.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>The system address is known (for the demo: http://localhost:3100).</li><li>The user has an active login.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open the address in Chrome or Edge.</li><li>Type the e-mail or user name.</li><li>Type the password.</li><li>Optionally tick <span class="ui">Remember me for 5 days</span>.</li><li>Click <span class="ui">Sign In to System</span>.</li><li>If MFA is set up, type the code from the authenticator app or e-mail.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Wrong e-mail or password: the page says <span class="ui">Invalid email or password.</span> and nothing else.</li><li>More than 30 attempts in a minute: <span class="ui">Too many authentication attempts.</span> Wait a minute.</li><li>Deactivated login: sign-in is refused.</li><li>Forgotten password: ask an administrator (UC-USR-02).</li></ul></td></tr>
+<tr><td>End result</td><td>The dashboard opens with the menus your role allows.</td></tr>
+<tr><td>Covered by</td><td>TC-AUTH-01, TC-AUTH-02, TC-AUTH-03</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/01-signin.png" style="max-height:95mm"><figcaption><b>UC-AUTH-01.</b> Sign in to the web portal.</figcaption></figure>
+
+<h2 id="uc-auth-02"><span class="num">B2</span>UC-AUTH-02 — Set up two-step verification (MFA)</h2>
+<div class="card"><div class="hd"><span class="id">UC-AUTH-02</span><span>Set up two-step verification (MFA)</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: HR Manager, Payroll preparer, Payroll approver</span></td></tr>
+<tr><td>Goal</td><td>Protect a login that can see salaries with a second step.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in.</li><li>An authenticator app on the phone, or a working e-mail.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">My Security</span>.</li><li>Click <span class="ui">Set up MFA</span>.</li><li>Choose authenticator app (scan the QR code) or e-mail code.</li><li>Type the 6-digit code to confirm.</li><li>Keep the recovery details safe.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Wrong code: verification fails; try a fresh code.</li><li>Lost phone later: an MFA reset is needed (UC-USR-05).</li></ul></td></tr>
+<tr><td>End result</td><td>Every later sign-in asks for the code (unless the device is trusted).</td></tr>
+<tr><td>Covered by</td><td>TC-AUTH-04</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/03-mfa-choose.png" style="max-height:95mm"><figcaption><b>UC-AUTH-02.</b> Set up two-step verification (MFA).</figcaption></figure>
+
+<h2 id="uc-auth-03"><span class="num">B3</span>UC-AUTH-03 — Change your own password</h2>
+<div class="card"><div class="hd"><span class="id">UC-AUTH-03</span><span>Change your own password</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: HR Manager, Payroll preparer, Payroll approver, Employee</span></td></tr>
+<tr><td>Goal</td><td>Replace a temporary or old password.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">My Security</span>.</li><li>Click <span class="ui">Change password</span>.</li><li>Type the current password and the new one twice.</li><li>Save.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>New password shorter than 12 characters: refused.</li><li>Current password wrong: refused.</li></ul></td></tr>
+<tr><td>End result</td><td>The new password works; other sessions of this user are signed out.</td></tr>
+<tr><td>Covered by</td><td>TC-AUTH-05</td></tr>
+</table></div></div>
+
+
+<h2 id="uc-auth-04"><span class="num">B4</span>UC-AUTH-04 — Work within your role</h2>
+<div class="card"><div class="hd"><span class="id">UC-AUTH-04</span><span>Work within your role</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>HR Manager — <b>hr@demo.local</b><br><span class="small">Also: Payroll preparer, Employee</span></td></tr>
+<tr><td>Goal</td><td>See only the pages your role permits.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in with a non-admin role.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open the menu.</li><li>Use the pages that are shown.</li><li>Sign out with <span class="ui">Logout</span> when finished.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>A page not in the role is hidden; the server also refuses its data if called directly.</li><li>Idle for 30 minutes: the session ends and you sign in again.</li></ul></td></tr>
+<tr><td>End result</td><td>Each person sees and changes only what the role allows.</td></tr>
+<tr><td>Covered by</td><td>TC-AUTH-06, TC-AUTH-07, TC-AUTH-08</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/96-hr-view.png" style="max-height:95mm"><figcaption><b>UC-AUTH-04.</b> Work within your role.</figcaption></figure>
+
+<div class="part"><div class="label">PART C</div><div class="title">Users and roles administration</div><div class="lead">Creating logins, roles, password resets and MFA resets.</div></div>
+
+<h2 id="uc-usr-01"><span class="num">C1</span>UC-USR-01 — Create a staff login and give it a role</h2>
+<div class="card"><div class="hd"><span class="id">UC-USR-01</span><span>Create a staff login and give it a role</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Give a new staff member access.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in as Super Admin (or a role with Users &amp; roles).</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open Setup &amp; Administration → <span class="ui">Users, Roles &amp; Permissions</span>.</li><li>Click to add a user.</li><li>Type name, e-mail, user name and a temporary password (12+ characters).</li><li>Choose the role (e.g. HR Manager) and, for an employee login, link the employee.</li><li>Save User.</li><li>Give the password to the person in person; they change it at first sign-in.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>E-mail or user name already used: refused.</li><li>Password too short: refused.</li></ul></td></tr>
+<tr><td>End result</td><td>The new user can sign in with that role.</td></tr>
+<tr><td>Covered by</td><td>TC-USR-01, TC-USR-02</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/90-users-list.png" style="max-height:95mm"><figcaption><b>UC-USR-01.</b> Create a staff login and give it a role.</figcaption></figure>
+
+<h2 id="uc-usr-02"><span class="num">C2</span>UC-USR-02 — Reset a forgotten password</h2>
+<div class="card"><div class="hd"><span class="id">UC-USR-02</span><span>Reset a forgotten password</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: Second admin</span></td></tr>
+<tr><td>Goal</td><td>Let a person back in after a forgotten password.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>The person's identity has been checked.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">Users, Roles &amp; Permissions</span>.</li><li>Click <span class="ui">Edit</span> next to the person.</li><li>Type a new password in <span class="ui">Reset password</span>.</li><li>Save User.</li><li>Tell the person the new password in person.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Every administrator locked out: run <span class="ui">sudo bash /root/hrpayroll-server.sh admin</span> (aaPanel) or C:\HRPayroll\tools\Reset-AdminPassword.ps1 (Windows).</li></ul></td></tr>
+<tr><td>End result</td><td>The old password stops working and the person is signed out everywhere.</td></tr>
+<tr><td>Covered by</td><td>TC-USR-03</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/61e-edit-user.png" style="max-height:95mm"><figcaption><b>UC-USR-02.</b> Reset a forgotten password.</figcaption></figure>
+
+<h2 id="uc-usr-03"><span class="num">C3</span>UC-USR-03 — Switch off a leaver's login</h2>
+<div class="card"><div class="hd"><span class="id">UC-USR-03</span><span>Switch off a leaver's login</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Stop a person who left from signing in.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>The person has left or is suspended.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">Users, Roles &amp; Permissions</span>.</li><li>Edit the person.</li><li>Set the account to inactive.</li><li>Save User.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Records made by the person stay in the audit log; nothing is deleted.</li></ul></td></tr>
+<tr><td>End result</td><td>Sign-in is refused for that login.</td></tr>
+<tr><td>Covered by</td><td>TC-USR-04</td></tr>
+</table></div></div>
+
+
+<h2 id="uc-usr-04"><span class="num">C4</span>UC-USR-04 — Make a custom role</h2>
+<div class="card"><div class="hd"><span class="id">UC-USR-04</span><span>Make a custom role</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Give a group exactly the permissions it needs.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in as Super Admin.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">Users, Roles &amp; Permissions</span> → roles table.</li><li>Add a role with a clear name.</li><li>Tick the permissions (e.g. Attendance and Leaves only).</li><li>Save, then assign it to users.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Super Admin, Employee and Kiosk Terminal roles cannot be changed.</li></ul></td></tr>
+<tr><td>End result</td><td>Users with the role see only the ticked areas.</td></tr>
+<tr><td>Covered by</td><td>TC-USR-05</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/61c-roles.png" style="max-height:95mm"><figcaption><b>UC-USR-04.</b> Make a custom role.</figcaption></figure>
+
+<h2 id="uc-usr-05"><span class="num">C5</span>UC-USR-05 — Reset MFA for a lost phone</h2>
+<div class="card"><div class="hd"><span class="id">UC-USR-05</span><span>Reset MFA for a lost phone</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: Second admin</span></td></tr>
+<tr><td>Goal</td><td>Let a user set up MFA again after losing the phone.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Two different administrators are available.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Administrator 1 raises the MFA reset for the user, with a reason.</li><li>Administrator 2 opens the pending reset and clicks <span class="ui">Approve</span>.</li><li>The user signs in with the password and sets up MFA again.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>The administrator who raised it cannot approve it (<span class="ui">The requester cannot approve their own reset.</span>).</li><li>Reject: the old MFA stays.</li></ul></td></tr>
+<tr><td>End result</td><td>The user's old MFA is removed and new MFA is set up.</td></tr>
+<tr><td>Covered by</td><td>TC-USR-06</td></tr>
+</table></div></div>
+
+
+<div class="part"><div class="label">PART D</div><div class="title">Company set-up and statutory rules</div><div class="lead">Rates, master data and bank file templates, with second-person approval.</div></div>
+
+<h2 id="uc-set-01"><span class="num">D1</span>UC-SET-01 — Change statutory rates with approval</h2>
+<div class="card"><div class="hd"><span class="id">UC-SET-01</span><span>Change statutory rates with approval</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: Second admin</span></td></tr>
+<tr><td>Goal</td><td>Apply new tax slabs, EOBI or minimum wage safely.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>The official notification (e.g. Finance Act) is at hand.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Administrator 1 opens <span class="ui">Statutory Config &amp; Tax Slabs</span> and edits the values.</li><li>Fills in <span class="ui">Source of these rates</span> with the notification reference.</li><li>Submits the change for approval.</li><li>Administrator 2 opens the same page, checks the differences and clicks <span class="ui">Approve &amp; apply</span> with a comment.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>No source reference: approval is refused (<span class="ui">Record the official ... notification reference before approval</span>).</li><li>The proposer cannot approve the own change.</li><li>Reject: the live rates stay as they were.</li></ul></td></tr>
+<tr><td>End result</td><td>The new rates are live and the change is in the audit log.</td></tr>
+<tr><td>Covered by</td><td>TC-SET-01, TC-SET-02, TC-SET-03</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/20-statutory.png" style="max-height:95mm"><figcaption><b>UC-SET-01.</b> Change statutory rates with approval.</figcaption></figure>
+
+<h2 id="uc-set-02"><span class="num">D2</span>UC-SET-02 — Keep company and master data up to date</h2>
+<div class="card"><div class="hd"><span class="id">UC-SET-02</span><span>Keep company and master data up to date</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: HR Manager</span></td></tr>
+<tr><td>Goal</td><td>Branches, departments, designations, wage types and holidays are correct before people and payroll use them.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in with Settings permission.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">Company &amp; Master Data</span>.</li><li>Add or edit branches (with opening times and GPS area), departments and designations.</li><li>Open <span class="ui">Holiday Calendar</span> and add holidays with <span class="ui">Add Holiday</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>An item in use by employees cannot simply be removed.</li></ul></td></tr>
+<tr><td>End result</td><td>Lists are ready for employee records, attendance and payroll.</td></tr>
+<tr><td>Covered by</td><td>TC-SET-04</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/23b-masterdata-add.png" style="max-height:95mm"><figcaption><b>UC-SET-02.</b> Keep company and master data up to date.</figcaption></figure>
+
+<h2 id="uc-set-03"><span class="num">D3</span>UC-SET-03 — Set up a bank file template</h2>
+<div class="card"><div class="hd"><span class="id">UC-SET-03</span><span>Set up a bank file template</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: Payroll preparer</span></td></tr>
+<tr><td>Goal</td><td>Make the bank advice file in the layout your bank accepts.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>The bank's file specification is known.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">Statutory Config</span> → file templates.</li><li>Copy the template for your bank.</li><li>Edit columns and preview.</li><li>After the bank accepts a test batch, tick <span class="ui">Verified with a bank-accepted test batch</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>An unverified template shows a warning when used.</li></ul></td></tr>
+<tr><td>End result</td><td>Payroll can download a bank file in the right layout.</td></tr>
+<tr><td>Covered by</td><td>TC-SET-05</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/20c-file-templates.png" style="max-height:95mm"><figcaption><b>UC-SET-03.</b> Set up a bank file template.</figcaption></figure>
+
+<div class="part"><div class="label">PART E</div><div class="title">Company Options — employee and salary rules</div><div class="lead">Folio No. codes, medical % of basic, cash / cheque salaries and the pay import options.</div></div>
+
+<h2 id="uc-co-01"><span class="num">E1</span>UC-CO-01 — Use Folio No. as the employee code</h2>
+<div class="card"><div class="hd"><span class="id">UC-CO-01</span><span>Use Folio No. as the employee code</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: Second admin, HR Manager</span></td></tr>
+<tr><td>Goal</td><td>Type employee codes by hand as numbers matching the company's folio numbers.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in as Super Admin.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open Setup &amp; Administration → <span class="ui">Company Options &amp; Attendance Policy</span>.</li><li>In <span class="ui">Employee and salary rules</span> tick <span class="ui">Employee code = Folio No. (numbers, typed by hand)</span>.</li><li>Optionally set <span class="ui">Folio No. digits</span> (e.g. 4).</li><li>Fill <span class="ui">Source of these rates</span> and submit for approval.</li><li>The second admin approves with <span class="ui">Approve &amp; apply</span>.</li><li>HR adds an employee and types the code in <span class="ui">Employee Code (Folio No.)</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Letters in the code: <span class="ui">Employee code (Folio No.) must contain digits only.</span></li><li>Wrong length: <span class="ui">Employee code (Folio No.) must be exactly 4 digits, e.g. 0001.</span></li><li>The <span class="ui">Auto</span> box for codes is hidden while the option is on.</li></ul></td></tr>
+<tr><td>End result</td><td>New employees get numeric Folio No. codes; old codes are unchanged.</td></tr>
+<tr><td>Covered by</td><td>TC-CO-01, TC-CO-02, TC-CO-03</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/30h-folio-code.png" style="max-height:95mm"><figcaption><b>UC-CO-01.</b> Use Folio No. as the employee code.</figcaption></figure>
+
+<h2 id="uc-co-02"><span class="num">E2</span>UC-CO-02 — Pay medical allowance as a % of basic</h2>
+<div class="card"><div class="hd"><span class="id">UC-CO-02</span><span>Pay medical allowance as a % of basic</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: Second admin, HR Manager</span></td></tr>
+<tr><td>Goal</td><td>Medical allowance follows company policy as a percentage of basic.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in as Super Admin.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>In <span class="ui">Employee and salary rules</span> set <span class="ui">Medical allowance, % of basic</span> (e.g. 12).</li><li>Choose whether to tick <span class="ui">Keep house rent 30% and conveyance 10% as they are</span>.</li><li>Submit and get the second admin's approval.</li><li>HR opens a new employee's salary and clicks <span class="ui">Auto-fill FBR Allowances</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Ticked: house rent and conveyance stay; the package grows by the medical amount.</li><li>Not ticked: gross stays the same; house rent and conveyance share the rest 3 : 1.</li><li>Existing staff change only through a salary revision.</li></ul></td></tr>
+<tr><td>End result</td><td>The salary split shows medical at the chosen % of basic.</td></tr>
+<tr><td>Covered by</td><td>TC-CO-04, TC-CO-05</td></tr>
+</table></div></div>
+
+
+<h2 id="uc-co-03"><span class="num">E3</span>UC-CO-03 — Pay some staff in cash or by cheque</h2>
+<div class="card"><div class="hd"><span class="id">UC-CO-03</span><span>Pay some staff in cash or by cheque</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: Second admin, HR Manager, Payroll preparer</span></td></tr>
+<tr><td>Goal</td><td>Employees without a bank account can still be paid.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in as Super Admin.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Tick <span class="ui">Bank account not mandatory</span> and get it approved.</li><li>HR edits an employee and sets <span class="ui">Salary Payment Method</span> to Cash or Cheque (Cash is the default for new staff).</li><li>Bank fields can stay empty for Cash and Cheque.</li><li>In payroll, <span class="ui">Bank Advice File</span> lists bank-paid staff only and shows the cash / cheque line.</li><li>Payroll clicks <span class="ui">Download cash / cheque list</span> for the cashier.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Method Bank but no account number: <span class="ui">Enter the bank account number, or choose Cash or Cheque as the payment method.</span></li><li>A run where everybody is paid in cash can be disbursed without a bank file.</li></ul></td></tr>
+<tr><td>End result</td><td>Bank file and cash list together cover every employee once.</td></tr>
+<tr><td>Covered by</td><td>TC-CO-06, TC-CO-07</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/30i-payment-method.png" style="max-height:95mm"><figcaption><b>UC-CO-03.</b> Pay some staff in cash or by cheque.</figcaption></figure>
+
+<h2 id="uc-co-04"><span class="num">E4</span>UC-CO-04 — Set the pay import rules</h2>
+<div class="card"><div class="hd"><span class="id">UC-CO-04</span><span>Set the pay import rules</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: Second admin</span></td></tr>
+<tr><td>Goal</td><td>Decide whether imported bonuses are taxable and whether duplicate rows are allowed.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in as Super Admin.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>In <span class="ui">Employee and salary rules</span> tick or untick <span class="ui">Imported bonus / reward / commission is not taxable</span>.</li><li>Tick or untick <span class="ui">Refuse an import with duplicate rows</span>.</li><li>Submit and get the second admin's approval.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Not approved yet: the import keeps using the old rules.</li></ul></td></tr>
+<tr><td>End result</td><td>The payroll import follows the approved rules.</td></tr>
+<tr><td>Covered by</td><td>TC-CO-08</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/21e-company-options-rules.png" style="max-height:95mm"><figcaption><b>UC-CO-04.</b> Set the pay import rules.</figcaption></figure>
+
+<div class="part"><div class="label">PART F</div><div class="title">People</div><div class="lead">Employee records, documents, career changes and separation.</div></div>
+
+<h2 id="uc-emp-01"><span class="num">F1</span>UC-EMP-01 — Add a new employee</h2>
+<div class="card"><div class="hd"><span class="id">UC-EMP-01</span><span>Add a new employee</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Create a complete employee record ready for attendance and payroll.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Branches, departments and designations exist.</li><li>Signed in as hr@demo.local.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open People → <span class="ui">Employee Directory</span>.</li><li>Start onboarding a new employee.</li><li>Fill personal details (name, CNIC, phone, e-mail), job (branch, department, designation, shift, Date of Joining).</li><li>Fill the wage: basic, allowances (or <span class="ui">Auto-fill FBR Allowances</span>), payment method and bank details if paid by bank.</li><li>Tick EOBI / social security / tax as needed.</li><li>Click <span class="ui">Complete Onboarding</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>CNIC in the wrong format: the field is flagged.</li><li>Invalid IBAN: the field is flagged.</li><li>Folio No. rules on: the code must follow them (UC-CO-01).</li></ul></td></tr>
+<tr><td>End result</td><td>The employee appears in the directory and can be enrolled for biometrics.</td></tr>
+<tr><td>Covered by</td><td>TC-EMP-01, TC-EMP-02, TC-EMP-03</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/30b-onboard-personal.png" style="max-height:95mm"><figcaption><b>UC-EMP-01.</b> Add a new employee.</figcaption></figure>
+
+<h2 id="uc-emp-02"><span class="num">F2</span>UC-EMP-02 — Update an employee and store documents</h2>
+<div class="card"><div class="hd"><span class="id">UC-EMP-02</span><span>Update an employee and store documents</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Keep the record and its papers current.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>The employee exists.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open the employee in the directory.</li><li>Edit fields and save.</li><li>Open the document vault and <span class="ui">Upload document</span> (CNIC copy, contract).</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Expiry dates entered: warnings appear 60–90 days before.</li></ul></td></tr>
+<tr><td>End result</td><td>The record and documents are up to date.</td></tr>
+<tr><td>Covered by</td><td>TC-EMP-04</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/30f-document-vault.png" style="max-height:95mm"><figcaption><b>UC-EMP-02.</b> Update an employee and store documents.</figcaption></figure>
+
+<h2 id="uc-emp-03"><span class="num">F3</span>UC-EMP-03 — Promote, transfer or confirm an employee</h2>
+<div class="card"><div class="hd"><span class="id">UC-EMP-03</span><span>Promote, transfer or confirm an employee</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>HR Manager — <b>hr@demo.local</b><br><span class="small">Also: Super Admin</span></td></tr>
+<tr><td>Goal</td><td>Record a career change with a second person's approval.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Two users with People rights.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">Employee Lifecycle</span>.</li><li>Choose the action (promotion, transfer, probation confirmation).</li><li>Fill details and submit.</li><li>Another user approves.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Same person cannot approve the own request.</li><li>Rejected: the record stays as it was.</li></ul></td></tr>
+<tr><td>End result</td><td>The employee record changes from the effective date.</td></tr>
+<tr><td>Covered by</td><td>TC-EMP-05</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/34-lifecycle.png" style="max-height:95mm"><figcaption><b>UC-EMP-03.</b> Promote, transfer or confirm an employee.</figcaption></figure>
+
+<h2 id="uc-emp-04"><span class="num">F4</span>UC-EMP-04 — Handle a separation and final settlement</h2>
+<div class="card"><div class="hd"><span class="id">UC-EMP-04</span><span>Handle a separation and final settlement</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>HR Manager — <b>hr@demo.local</b><br><span class="small">Also: Payroll preparer, Payroll approver</span></td></tr>
+<tr><td>Goal</td><td>Pay a leaver correctly and close the record.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>The employee is leaving.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>HR clicks <span class="ui">Trigger Exit</span> and records the last working date and separation type.</li><li>Assets are returned and clearance done.</li><li>Payroll opens <span class="ui">Gratuity &amp; Settlement</span> → <span class="ui">New Settlement</span>, checks gratuity, leave encashment and notice pay, and saves.</li><li>Another payroll user approves; payment goes through a final settlement run.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Gratuity needs the Full edition.</li></ul></td></tr>
+<tr><td>End result</td><td>The settlement is paid and the employee is marked as left.</td></tr>
+<tr><td>Covered by</td><td>TC-EMP-06</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/53b-settlement-calc.png" style="max-height:95mm"><figcaption><b>UC-EMP-04.</b> Handle a separation and final settlement.</figcaption></figure>
+
+<div class="part"><div class="label">PART G</div><div class="title">Time and attendance</div><div class="lead">Biometric enrolment, kiosk punching, corrections, mobile duty and the locked register.</div></div>
+
+<h2 id="uc-att-01"><span class="num">G1</span>UC-ATT-01 — Enrol fingerprints and face</h2>
+<div class="card"><div class="hd"><span class="id">UC-ATT-01</span><span>Enrol fingerprints and face</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Let an employee punch by fingerprint or face.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>HR PC with the fingerprint bridge and reader, and a webcam.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">Biometric Devices &amp; Kiosks</span> → <span class="ui">ENROLL BIOMETRICS</span>.</li><li>Choose the employee.</li><li>Click <span class="ui">Connect Bridge</span>, then <span class="ui">Scan Fingerprint</span> for 3 samples.</li><li>Click <span class="ui">Start Camera</span> and <span class="ui">Save 5 Faces</span>.</li><li>Click <span class="ui">Save to Database</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Bridge not running: the reader is not found; start the bridge.</li><li>Samples too different: scan again.</li></ul></td></tr>
+<tr><td>End result</td><td>The employee can punch at any kiosk of the company.</td></tr>
+<tr><td>Covered by</td><td>TC-ATT-01</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/41b-enroll.png" style="max-height:95mm"><figcaption><b>UC-ATT-01.</b> Enrol fingerprints and face.</figcaption></figure>
+
+<h2 id="uc-att-02"><span class="num">G2</span>UC-ATT-02 — Punch in and out at the kiosk</h2>
+<div class="card"><div class="hd"><span class="id">UC-ATT-02</span><span>Punch in and out at the kiosk</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Kiosk / device — <b>Kiosk registered with a setup code</b><br><span class="small">Also: Employee</span></td></tr>
+<tr><td>Goal</td><td>Record arrival and departure.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Kiosk registered; employee enrolled.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>The employee touches the reader or looks at the camera.</li><li>The kiosk shows the name and IN or OUT.</li><li>At day end the employee punches again.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Not recognised: try again or use the other method; weak matches go to review.</li><li>Internet down: punches are kept and sent later (up to 8 days).</li></ul></td></tr>
+<tr><td>End result</td><td>The punches appear in Attendance.</td></tr>
+<tr><td>Covered by</td><td>TC-ATT-02, TC-ATT-03</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/80-kiosk-fingerprint.png" style="max-height:95mm"><figcaption><b>UC-ATT-02.</b> Punch in and out at the kiosk.</figcaption></figure>
+
+<h2 id="uc-att-03"><span class="num">G3</span>UC-ATT-03 — Register a new kiosk</h2>
+<div class="card"><div class="hd"><span class="id">UC-ATT-03</span><span>Register a new kiosk</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b><br><span class="small">Also: Kiosk / device</span></td></tr>
+<tr><td>Goal</td><td>Connect a new kiosk PC or tablet safely.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Kiosk app installed.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Admin opens <span class="ui">Biometric Devices &amp; Kiosks</span> and clicks <span class="ui">Create setup code</span>.</li><li>On the kiosk, type the server address and the code; choose the branch.</li><li>Set the kiosk admin PIN.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Code expired or used: create a new one.</li></ul></td></tr>
+<tr><td>End result</td><td>The kiosk is listed under kiosk terminals and records punches.</td></tr>
+<tr><td>Covered by</td><td>TC-ATT-04</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/91b-setup-code.png" style="max-height:95mm"><figcaption><b>UC-ATT-03.</b> Register a new kiosk.</figcaption></figure>
+
+<h2 id="uc-att-04"><span class="num">G4</span>UC-ATT-04 — Review and correct attendance</h2>
+<div class="card"><div class="hd"><span class="id">UC-ATT-04</span><span>Review and correct attendance</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>HR Manager — <b>hr@demo.local</b><br><span class="small">Also: Employee</span></td></tr>
+<tr><td>Goal</td><td>Fix missed or wrong punches with evidence.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Punches exist for the day.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>HR opens <span class="ui">Attendance</span> and the review queue.</li><li>Employee requests a regularisation with a reason (10+ characters).</li><li>HR opens <span class="ui">Pending Attendance Regularization Requests</span> and clicks <span class="ui">Approve</span> or <span class="ui">Reject</span>.</li><li>For a missing record HR uses <span class="ui">Add Attendance Log</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>The requester cannot approve their own adjustment.</li></ul></td></tr>
+<tr><td>End result</td><td>The day shows the corrected status.</td></tr>
+<tr><td>Covered by</td><td>TC-ATT-05</td></tr>
+</table></div></div>
+
+
+<h2 id="uc-att-05"><span class="num">G5</span>UC-ATT-05 — Allow mobile duty for field staff</h2>
+<div class="card"><div class="hd"><span class="id">UC-ATT-05</span><span>Allow mobile duty for field staff</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Let field staff punch outside the branch area.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Role has Mobile duty permission.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">Mobile Duty Authorizations</span>.</li><li>Click <span class="ui">Assign Mobile Duty</span>, choose employee and dates.</li><li>Optionally tick <span class="ui">Allow multiple field visits</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li><span class="ui">Cancel authorization</span> ends it early.</li></ul></td></tr>
+<tr><td>End result</td><td>The employee's phone punches are accepted outside the GPS area on those dates.</td></tr>
+<tr><td>Covered by</td><td>TC-ATT-06</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/42c-mobile-duty.png" style="max-height:95mm"><figcaption><b>UC-ATT-05.</b> Allow mobile duty for field staff.</figcaption></figure>
+
+<h2 id="uc-att-06"><span class="num">G6</span>UC-ATT-06 — Lock the monthly attendance register</h2>
+<div class="card"><div class="hd"><span class="id">UC-ATT-06</span><span>Lock the monthly attendance register</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Payroll preparer — <b>payroll@demo.local</b><br><span class="small">Also: HR Manager</span></td></tr>
+<tr><td>Goal</td><td>Freeze the month so payroll uses certified attendance.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>No items waiting in the review queue.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open the registers.</li><li>Choose the month and click <span class="ui">Lock Register</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Items waiting for review: locking is refused.</li><li>A late correction: <span class="ui">Reopen Register (vN)</span> with a reason, then <span class="ui">Lock Corrected Register</span>.</li></ul></td></tr>
+<tr><td>End result</td><td>Payroll can run for the month.</td></tr>
+<tr><td>Covered by</td><td>TC-ATT-07</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/52a-register-locked.png" style="max-height:95mm"><figcaption><b>UC-ATT-06.</b> Lock the monthly attendance register.</figcaption></figure>
+
+<div class="part"><div class="label">PART H</div><div class="title">Leave</div><div class="lead">Applying for leave and approving it.</div></div>
+
+<h2 id="uc-lv-01"><span class="num">H1</span>UC-LV-01 — Apply for leave</h2>
+<div class="card"><div class="hd"><span class="id">UC-LV-01</span><span>Apply for leave</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Employee — <b>demo.usman (usman.tariq@example.com)</b><br><span class="small">Also: HR Manager</span></td></tr>
+<tr><td>Goal</td><td>Ask for time off.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in as demo.usman (or HR on the employee's behalf).</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open Leave (web) or the Leave tab (phone).</li><li>Choose leave type and dates, add a reason.</li><li>Submit Application.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Not enough balance: refused or flagged.</li><li>End date before start date: refused.</li></ul></td></tr>
+<tr><td>End result</td><td>The request is pending for HR.</td></tr>
+<tr><td>Covered by</td><td>TC-LV-01, TC-LV-02</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/74-mobile-leave.png" style="max-height:95mm"><figcaption><b>UC-LV-01.</b> Apply for leave.</figcaption></figure>
+
+<h2 id="uc-lv-02"><span class="num">H2</span>UC-LV-02 — Approve or reject leave</h2>
+<div class="card"><div class="hd"><span class="id">UC-LV-02</span><span>Approve or reject leave</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>HR Manager — <b>hr@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Decide on leave requests.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>A pending request exists.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">Leave Management</span> → <span class="ui">LEAVE APPLICATIONS LIST</span>.</li><li>Open the request.</li><li>Click <span class="ui">Approve &amp; Log Leave</span> or <span class="ui">Decline</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Approved leave shows as leave in the register, not absence.</li></ul></td></tr>
+<tr><td>End result</td><td>The balance and attendance update.</td></tr>
+<tr><td>Covered by</td><td>TC-LV-03</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/40-leaves.png" style="max-height:95mm"><figcaption><b>UC-LV-02.</b> Approve or reject leave.</figcaption></figure>
+
+<div class="part"><div class="label">PART I</div><div class="title">Payroll</div><div class="lead">Payroll runs, approval, adjustments, the Excel import, bank and cash payment, payslips and statutory files.</div></div>
+
+<h2 id="uc-pay-01"><span class="num">I1</span>UC-PAY-01 — Prepare a payroll run</h2>
+<div class="card"><div class="hd"><span class="id">UC-PAY-01</span><span>Prepare a payroll run</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Calculate the month's salaries.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Register for the month locked (UC-ATT-06).</li><li>Signed in as payroll@demo.local.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open Payroll → <span class="ui">Payroll Processing</span>.</li><li>Click <span class="ui">Run New Payroll Cycle</span> and choose the month.</li><li>Read the preflight checks and fix any red items.</li><li>Check the payslips and totals.</li><li>Submit for approval.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Register not locked: the run cannot be created.</li><li>Preflight errors (missing CNIC, invalid IBAN, below minimum wage) must be fixed or explained.</li></ul></td></tr>
+<tr><td>End result</td><td>A Draft run is waiting for approval.</td></tr>
+<tr><td>Covered by</td><td>TC-PAY-01, TC-PAY-02</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/52b-runs-draft.png" style="max-height:95mm"><figcaption><b>UC-PAY-01.</b> Prepare a payroll run.</figcaption></figure>
+
+<h2 id="uc-pay-02"><span class="num">I2</span>UC-PAY-02 — Approve a payroll run</h2>
+<div class="card"><div class="hd"><span class="id">UC-PAY-02</span><span>Approve a payroll run</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Payroll approver — <b>approver@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Check and approve another person's run.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>A Draft run prepared by someone else.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Sign in as approver@demo.local.</li><li>Open the run and review totals and exceptions.</li><li>Click <span class="ui">Approve</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>The preparer cannot approve the own run (refused by the server).</li><li><span class="ui">Cancel Run</span> with a reason if the run is wrong.</li></ul></td></tr>
+<tr><td>End result</td><td>The run is Approved; bank file and payslips can be produced.</td></tr>
+<tr><td>Covered by</td><td>TC-PAY-03, TC-PAY-04</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/52n-run-approved-card.png" style="max-height:95mm"><figcaption><b>UC-PAY-02.</b> Approve a payroll run.</figcaption></figure>
+
+<h2 id="uc-pay-03"><span class="num">I3</span>UC-PAY-03 — Add a one-time adjustment</h2>
+<div class="card"><div class="hd"><span class="id">UC-PAY-03</span><span>Add a one-time adjustment</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Payroll preparer — <b>payroll@demo.local</b><br><span class="small">Also: Payroll approver</span></td></tr>
+<tr><td>Goal</td><td>Pay or deduct a one-off amount.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in as payroll@demo.local.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">ONE-TIME PAYROLL ADJUSTMENTS</span>.</li><li>Choose employee, Type, <span class="ui">Amount (PKR)</span>, month; tick <span class="ui">Include in taxable salary</span> if taxable.</li><li>Submit for approval.</li><li>Another payroll user approves.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>The maker cannot approve.</li><li>Each item is paid once.</li></ul></td></tr>
+<tr><td>End result</td><td>The amount appears on the next run for that month.</td></tr>
+<tr><td>Covered by</td><td>TC-PAY-05</td></tr>
+</table></div></div>
+
+
+<h2 id="uc-pay-04"><span class="num">I4</span>UC-PAY-04 — Import bonus, reward, commission or tip from Excel</h2>
+<div class="card"><div class="hd"><span class="id">UC-PAY-04</span><span>Import bonus, reward, commission or tip from Excel</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Payroll preparer — <b>payroll@demo.local</b><br><span class="small">Also: Payroll approver</span></td></tr>
+<tr><td>Goal</td><td>Load many one-time amounts at once.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>A sheet with Employee Code, Type, Amount (Month, Remarks optional).</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>In <span class="ui">One-time payroll adjustments</span> click <span class="ui">Download template</span>.</li><li>Fill the rows in Excel and save as .xlsx or .csv.</li><li>Click <span class="ui">Import from Excel / CSV</span> and choose the file.</li><li>Check the preview: lines, totals and any repeated rows.</li><li>Click <span class="ui">Submit N for approval</span>.</li><li>Another payroll user approves the items.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Errors per line, e.g. <span class="ui">Line 3: employee code 9999 was not found (or the employee has left).</span>, <span class="ui">Line 4: type “Overtime” is not allowed (use Bonus, Reward, Commission, Tip).</span>, <span class="ui">Line 5: amount “-50” must be a number greater than zero.</span></li><li>Wrong header: <span class="ui">The first row must name the columns Employee Code, Type and Amount (Month and Remarks are optional).</span></li><li>Duplicates refused when the Company Option is on.</li><li>Empty file: <span class="ui">The file has no rows to import.</span></li><li>.xls (old Excel) files are not read.</li></ul></td></tr>
+<tr><td>End result</td><td>Pending adjustments are created, ready for approval.</td></tr>
+<tr><td>Covered by</td><td>TC-PAY-06, TC-PAY-07, TC-PAY-08, TC-PAY-09</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/52k-import-preview.png" style="max-height:95mm"><figcaption><b>UC-PAY-04.</b> Import bonus, reward, commission or tip from Excel.</figcaption></figure>
+
+<h2 id="uc-pay-05"><span class="num">I5</span>UC-PAY-05 — Pay salaries: bank file, cash list and disbursement</h2>
+<div class="card"><div class="hd"><span class="id">UC-PAY-05</span><span>Pay salaries: bank file, cash list and disbursement</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Payroll preparer — <b>payroll@demo.local</b><br><span class="small">Also: Payroll approver</span></td></tr>
+<tr><td>Goal</td><td>Pay the approved run and record it.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Run is Approved.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open the run and click <span class="ui">Bank Advice File</span>.</li><li>Set the <span class="ui">Value date</span>, click <span class="ui">Download bank file</span> and upload it in the bank portal.</li><li>If cash/cheque staff exist, click <span class="ui">Download cash / cheque list</span> and give it to the cashier.</li><li>After payment, click <span class="ui">Mark Disbursed</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>All employees paid in cash: no bank file is needed.</li><li>A failed bank line: <span class="ui">Mark failed</span>, then <span class="ui">Download retry advice</span>.</li></ul></td></tr>
+<tr><td>End result</td><td>The run is Disbursed; employees see payslips; loans reduce.</td></tr>
+<tr><td>Covered by</td><td>TC-PAY-10, TC-PAY-11</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/52m-bank-advice-cash.png" style="max-height:95mm"><figcaption><b>UC-PAY-05.</b> Pay salaries: bank file, cash list and disbursement.</figcaption></figure>
+
+<h2 id="uc-pay-06"><span class="num">I6</span>UC-PAY-06 — Loans and salary revisions</h2>
+<div class="card"><div class="hd"><span class="id">UC-PAY-06</span><span>Loans and salary revisions</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Payroll preparer — <b>payroll@demo.local</b><br><span class="small">Also: Payroll approver, HR Manager</span></td></tr>
+<tr><td>Goal</td><td>Give advances and raise salaries with approval.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>The employee exists.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Loans: <span class="ui">Apply for Loan/Advance</span>, amount and instalments, submit; another user approves.</li><li>Revisions: choose <span class="ui">Revision Type</span>, <span class="ui">New Salary (PKR)</span>, <span class="ui">Effective Date</span>, <span class="ui">Submit Revision for Approval</span>; another user approves.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Back-dated revision: arrears are paid once per paid month.</li></ul></td></tr>
+<tr><td>End result</td><td>Instalments and new salary appear in later runs.</td></tr>
+<tr><td>Covered by</td><td>TC-PAY-12</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/51b-revision-new.png" style="max-height:95mm"><figcaption><b>UC-PAY-06.</b> Loans and salary revisions.</figcaption></figure>
+
+<h2 id="uc-pay-07"><span class="num">I7</span>UC-PAY-07 — Issue payslips</h2>
+<div class="card"><div class="hd"><span class="id">UC-PAY-07</span><span>Issue payslips</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Payroll preparer — <b>payroll@demo.local</b><br><span class="small">Also: Employee</span></td></tr>
+<tr><td>Goal</td><td>Give employees their payslips.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Run is Disbursed (for employees) or Approved (for print).</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open the run and click <span class="ui">View Slip</span> for an employee.</li><li>Choose English or <span class="ui">English + اردو</span>.</li><li>Print / Save as PDF, or <span class="ui">Email payslips</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>E-mail needs SMTP set up on the server.</li></ul></td></tr>
+<tr><td>End result</td><td>Employees have their payslips.</td></tr>
+<tr><td>Covered by</td><td>TC-PAY-13</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/52e-payslip-urdu.png" style="max-height:95mm"><figcaption><b>UC-PAY-07.</b> Issue payslips.</figcaption></figure>
+
+<h2 id="uc-pay-08"><span class="num">I8</span>UC-PAY-08 — Produce statutory and finance files</h2>
+<div class="card"><div class="hd"><span class="id">UC-PAY-08</span><span>Produce statutory and finance files</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Payroll preparer — <b>payroll@demo.local</b></td></tr>
+<tr><td>Goal</td><td>File tax, EOBI and social security and post the journal.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Run is Approved or Disbursed.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open <span class="ui">Statutory, finance &amp; off-cycle payroll</span>.</li><li>Download <span class="ui">FBR withholding CSV</span>, <span class="ui">EOBI return CSV</span> / <span class="ui">EOBI upload file</span>, <span class="ui">Provincial social-security CSV</span>.</li><li>Download <span class="ui">Accounting journal CSV</span> for finance.</li><li>Record the tax deposit with <span class="ui">Record CPR</span>.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Missing registrations are listed before export.</li></ul></td></tr>
+<tr><td>End result</td><td>Files are ready for the FBR, EOBI and social-security portals.</td></tr>
+<tr><td>Covered by</td><td>TC-PAY-14</td></tr>
+</table></div></div>
+
+
+<div class="part"><div class="label">PART J</div><div class="title">Reports, backup and audit</div><div class="lead">Reports, downloads, backups and the audit log.</div></div>
+
+<h2 id="uc-rpt-01"><span class="num">J1</span>UC-RPT-01 — Run and download a report</h2>
+<div class="card"><div class="hd"><span class="id">UC-RPT-01</span><span>Run and download a report</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>HR Manager — <b>hr@demo.local</b><br><span class="small">Also: Payroll preparer, Super Admin</span></td></tr>
+<tr><td>Goal</td><td>Get a list or summary for management or an auditor.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in with rights to the report's area.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open the Reports menu.</li><li>Choose a group (e.g. Payroll) and a report (e.g. Payroll register).</li><li>Set month and filters.</li><li>Download CSV or Print / PDF.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Report outside the role: not shown.</li><li>Every CSV download is written to the audit log.</li></ul></td></tr>
+<tr><td>End result</td><td>The report is on screen and downloaded.</td></tr>
+<tr><td>Covered by</td><td>TC-RPT-01, TC-RPT-02</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/94b-payroll-reports.png" style="max-height:95mm"><figcaption><b>UC-RPT-01.</b> Run and download a report.</figcaption></figure>
+
+<h2 id="uc-rpt-02"><span class="num">J2</span>UC-RPT-02 — Back up the data</h2>
+<div class="card"><div class="hd"><span class="id">UC-RPT-02</span><span>Back up the data</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Goal</td><td>Keep a copy of the company data.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in as Super Admin.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open Setup &amp; Administration → <span class="ui">Data Backup</span>.</li><li>Download all lists (or chosen lists).</li><li>Keep the file somewhere safe off the server.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Restore merges or replaces lists; payroll runs and payslips are never deleted.</li><li>Server backups run from aaPanel Cron or the Windows task.</li></ul></td></tr>
+<tr><td>End result</td><td>A backup file is saved.</td></tr>
+<tr><td>Covered by</td><td>TC-RPT-03</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/60b-backup.png" style="max-height:95mm"><figcaption><b>UC-RPT-02.</b> Back up the data.</figcaption></figure>
+
+<h2 id="uc-rpt-03"><span class="num">J3</span>UC-RPT-03 — Check the audit log</h2>
+<div class="card"><div class="hd"><span class="id">UC-RPT-03</span><span>Check the audit log</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Super Admin — <b>admin@demo.local</b></td></tr>
+<tr><td>Goal</td><td>See who did what and when.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Signed in as Super Admin.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open Reports → Audit Reports → audit log or sign-ins.</li><li>Filter by user, date or action.</li><li>Download if needed.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><p>None.</p></td></tr>
+<tr><td>End result</td><td>Changes, approvals, sign-ins and exports can be traced.</td></tr>
+<tr><td>Covered by</td><td>TC-RPT-04</td></tr>
+</table></div></div>
+
+
+<div class="part"><div class="label">PART K</div><div class="title">Employee self-service (mobile app)</div><div class="lead">What an employee does on the phone.</div></div>
+
+<h2 id="uc-mob-01"><span class="num">K1</span>UC-MOB-01 — Mark attendance from the phone</h2>
+<div class="card"><div class="hd"><span class="id">UC-MOB-01</span><span>Mark attendance from the phone</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Employee — <b>demo.usman (usman.tariq@example.com)</b></td></tr>
+<tr><td>Goal</td><td>Punch in and out on the phone with face and GPS.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>App installed and signed in as demo.usman.</li><li>Location and camera allowed.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open the app Home.</li><li>Tap the big <span class="ui">Start Day</span> / <span class="ui">Finish Day</span> button (or the Attend tab).</li><li>Choose the action, type the reason and tap <span class="ui">Continue to verification</span>.</li><li>Look at the camera for the face check (or use the phone fingerprint).</li><li>The app records IN or OUT with location.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Outside the branch area without mobile duty: refused.</li><li>Face not matched: try again.</li></ul></td></tr>
+<tr><td>End result</td><td>The punch appears in Attendance.</td></tr>
+<tr><td>Covered by</td><td>TC-MOB-01, TC-MOB-02</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/72-mobile-attend.png" style="max-height:95mm"><figcaption><b>UC-MOB-01.</b> Mark attendance from the phone.</figcaption></figure>
+
+<h2 id="uc-mob-02"><span class="num">K2</span>UC-MOB-02 — See your payslip on the phone</h2>
+<div class="card"><div class="hd"><span class="id">UC-MOB-02</span><span>See your payslip on the phone</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>Employee — <b>demo.usman (usman.tariq@example.com)</b></td></tr>
+<tr><td>Goal</td><td>Check salary details.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>A disbursed run includes the employee.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open the Payslip tab.</li><li>Tap the month under <span class="ui">Choose pay period</span>.</li><li>Switch to Urdu (اردو) if wanted.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Run not yet disbursed: the month is not shown.</li></ul></td></tr>
+<tr><td>End result</td><td>The payslip is shown.</td></tr>
+<tr><td>Covered by</td><td>TC-MOB-03</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/75-mobile-payslip.png" style="max-height:95mm"><figcaption><b>UC-MOB-02.</b> See your payslip on the phone.</figcaption></figure>
+
+<div class="part"><div class="label">PART L</div><div class="title">Edition and licence (OneNet)</div><div class="lead">Vendor console tasks done by OneNet only.</div></div>
+
+<h2 id="uc-ven-01"><span class="num">L1</span>UC-VEN-01 — Set edition, features and licence</h2>
+<div class="card"><div class="hd"><span class="id">UC-VEN-01</span><span>Set edition, features and licence</span></div><div class="bd">
+<table>
+<tr><td>Actor</td><td>OneNet (vendor) — <b>Vendor console: onenet + server password</b></td></tr>
+<tr><td>Goal</td><td>Match the installation to what the client bought.</td></tr>
+<tr><td>Preconditions</td><td><ul><li>Vendor console password for this server.</li></ul></td></tr>
+<tr><td>Main success flow</td><td><ol><li>Open the vendor console and sign in as onenet with the server's password.</li><li>Choose Full or Lite edition and feature switches.</li><li>Set licence plan, expiry and staff limit.</li><li>Save.</li></ol></td></tr>
+<tr><td>Alternative and error flows</td><td><ul><li>Wrong password: refused.</li><li>Licence expired: grace days, then suspension (kiosks keep recording).</li></ul></td></tr>
+<tr><td>End result</td><td>The client sees the right features.</td></tr>
+<tr><td>Covered by</td><td>TC-VEN-01</td></tr>
+</table></div></div>
+<figure><img src="../user-guide/shots/92-vendor-console.png" style="max-height:95mm"><figcaption><b>UC-VEN-01.</b> Set edition, features and licence.</figcaption></figure>

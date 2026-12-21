@@ -1,0 +1,61 @@
+
+<div class="part"><div class="label">PART A</div><div class="title">Before you start</div>
+<div class="lead">What an administrator looks after, how to open the system, which login to use and how to get back in when a password is lost.</div></div>
+
+<h2 id="about"><span class="num">A1</span>What an administrator does</h2>
+<p>The administrator keeps the system safe and correctly set up, so that HR and payroll staff can do their daily work. This guide is about work <b>inside</b> the system. Installing or updating the server is described in the hosting guides (section F3).</p>
+<table>
+<tr><th style="width:30%">Area</th><th>Your job</th><th style="width:16%">Section</th></tr>
+<tr><td>Users and roles</td><td>Create a login for every person, give the right role, switch off leavers, reset passwords.</td><td>B1–B2</td></tr>
+<tr><td>Security</td><td>Make sure everyone who sees salaries uses two-step verification (MFA); handle lost phones.</td><td>B3–B4</td></tr>
+<tr><td>Company rules</td><td>Approve tax and statutory rates, company options and the attendance policy, bank file layouts.</td><td>C1–C4</td></tr>
+<tr><td>Attendance devices</td><td>Register kiosks, look after the kiosk admin PIN, install the fingerprint bridge on HR PCs.</td><td>D1–D4</td></tr>
+<tr><td>Data</td><td>Backups, restore tests, the audit trail and reports.</td><td>E1–E3</td></tr>
+<tr><td>Edition and licence</td><td>Know what OneNet controls from the vendor console, and where the server guides are.</td><td>F1–F3</td></tr>
+</table>
+<div class="box important"><span class="t">Important — two administrators</span><p>Many actions need a <b>second person</b> to approve them (rate changes, company options, MFA resets, payroll). Always keep at least <b>two</b> active Super Admin or Settings users, so that one person on leave does not stop the company.</p></div>
+
+<h2 id="login"><span class="num">A2</span>Address, logins and passwords</h2>
+<div class="login">
+<p><b>Web address.</b> The system runs at the address chosen when it was installed:</p>
+<ul>
+  <li><b>Linux server with aaPanel:</b> your domain, for example <b>https://hr.yourcompany.com</b> (asked by <span class="kbd">hrpayroll-server.sh setup</span>).</li>
+  <li><b>Windows server:</b> <b>http://&lt;server name or IP&gt;:8080</b>, or https after HTTPS is switched on. The installer shows it on its finish screen.</li>
+  <li><b>Hosted by OneNet:</b> the sub-domain OneNet gives you, for example <b>https://yourcompany.binishaqsoft.com</b>.</li>
+</ul>
+<p>The mobile app and the kiosks connect to the same address.</p>
+<p><b>Default user name and password.</b> There is <b>no built-in default account</b> — a published default password would let anyone in. The first <b>Super Admin</b> is created during setup:</p>
+<ul>
+  <li>Browser: on a brand-new system the first visit shows the <span class="ui">DATABASE SETUP WIZARD</span>, where you type the company name, your name, e-mail and a password.</li>
+  <li>aaPanel: <span class="kbd">sudo bash /root/hrpayroll-server.sh setup</span> offers to create it at the end; later run <span class="kbd">sudo bash /root/hrpayroll-server.sh admin</span>.</li>
+  <li>Windows: the setup wizard asks for the <b>Administrator e-mail</b> and password. If you leave the password empty it makes one and shows it once on the finish screen.</li>
+</ul>
+<p>Passwords need <b>at least 12 characters</b>. At the first sign-in, change the password in <span class="ui">My Security</span> → <span class="ui">Change password</span> and set up MFA (section B3).</p>
+</div>
+
+<h3>Demo and test logins</h3>
+<p>The pictures in this guide, and the use-case and test-case guides, use a demo database prepared with <span class="kbd">npm run seed:demo:build</span>, <span class="kbd">npm run seed:demo -- --yes-clear=&lt;db&gt;</span> and <span class="kbd">npm run seed:demo:logins -- --yes=&lt;db&gt;</span>. These logins exist <b>only</b> in such a demo or test database, never on a live system.</p>
+<table>
+<tr><th>Login (e-mail)</th><th>Role</th><th>Used for</th></tr>
+<tr><td>admin@demo.local</td><td>Super Admin</td><td>Settings, users, proposals</td></tr>
+<tr><td>admin2@demo.local</td><td>Super Admin</td><td>Second approver for settings and MFA resets</td></tr>
+<tr><td>hr@demo.local</td><td>HR Manager</td><td>Employees, attendance, leave</td></tr>
+<tr><td>payroll@demo.local</td><td>Payroll Specialist</td><td>Prepares payroll and adjustments</td></tr>
+<tr><td>approver@demo.local</td><td>Payroll Specialist</td><td>Approves payroll prepared by someone else</td></tr>
+<tr><td>usman.tariq@example.com (user name demo.usman)</td><td>Employee</td><td>Mobile app / self-service</td></tr>
+<tr><td>rabia.anwar@example.com (user name demo.rabia)</td><td>Employee</td><td>Mobile app / self-service</td></tr>
+</table>
+<p>Password for all demo logins: <b>DemoPass-2026</b>. You can sign in with the e-mail or the user name.</p>
+<figure><img src="../user-guide/shots/01-signin.png"><figcaption><b>The sign-in page.</b> Type the e-mail or user name and the password.</figcaption></figure>
+
+<h3>Resetting passwords</h3>
+<table>
+<tr><th style="width:30%">Who forgot it</th><th>What to do</th></tr>
+<tr><td>Any staff member or employee</td><td>An administrator confirms who they are (in person or a call to the number on file), then opens <span class="ui">Users, Roles &amp; Permissions</span> → <span class="ui">Edit</span> next to the person → types a new password in <span class="ui">Reset password</span> → <span class="ui">Save User</span>. The person is signed out everywhere. Passwords are never sent by e-mail.</td></tr>
+<tr><td>One administrator</td><td>The other administrator resets it as above.</td></tr>
+<tr><td>Every administrator (nobody can sign in)</td><td>On the server: aaPanel — <span class="kbd">sudo bash /root/hrpayroll-server.sh admin</span> and answer <b>n</b> to set a new password for an existing administrator. Windows — open PowerShell as administrator and run <span class="kbd">C:\HRPayroll\tools\Reset-AdminPassword.ps1</span> (add <span class="kbd">-Email it@company.com</span> for a particular administrator or <span class="kbd">-Generate</span> to get a strong password shown once). Hosted by OneNet — ask OneNet support.</td></tr>
+<tr><td>Lost phone (MFA code)</td><td>The password still works, but the code does not. Use an MFA reset (section B4).</td></tr>
+<tr><td>Kiosk admin PIN</td><td>It cannot be read back. Your IT person resets the kiosk (section D2).</td></tr>
+<tr><td>Vendor console password</td><td>Only for OneNet. On aaPanel <span class="kbd">sudo bash /root/hrpayroll-server.sh vendor</span> shows it; on Windows it is <b>VENDOR_CONSOLE_PASSWORD</b> in <i>C:\HRPayroll\config\.env</i>.</td></tr>
+</table>
+<figure><img src="../user-guide/shots/95-signin-error.png"><figcaption><b>Wrong password.</b> The page says only <i>Invalid email or password.</i> — it never tells which part was wrong. After 30 attempts in a minute it answers <i>Too many authentication attempts.</i></figcaption></figure>

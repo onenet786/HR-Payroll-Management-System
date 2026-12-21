@@ -1,0 +1,33 @@
+
+<div class="part"><div class="label">PART F</div><div class="title">Edition, licence and servers</div>
+<div class="lead">What OneNet controls, and where to find the installation and update instructions.</div></div>
+
+<h2 id="edition"><span class="num">F1</span>The edition (Full or Lite) and the vendor console</h2>
+<p>Each installation runs one <b>edition</b>, chosen by OneNet from the <b>vendor console</b>. The vendor console opens from the normal sign-in page with the login <b>onenet</b> and a password unique to your server. It shows <b>no customer data</b> — only the edition, licence and data-import switch.</p>
+<figure><img src="../user-guide/shots/92-vendor-console.png"><figcaption><b>OneNet vendor console</b> — Full compliance edition and its 15 features.</figcaption></figure>
+<table>
+<tr><th style="width:24%">Edition</th><th>What it includes</th></tr>
+<tr><td><b>Full compliance</b></td><td>FBR income-tax withholding, EOBI, provincial social security, provident fund, gratuity and final settlement, bank payroll, maker-checker approvals, mandatory employee e-mail, recruitment, performance, assets, loans, salary revisions, parallel-run reconciliation and the live payroll readiness checklist.</td></tr>
+<tr><td><b>Lite</b> (small business)</td><td>Attendance, leave, salaries, advances / loans, salary revisions and payslips. No FBR data, no EOBI or social security, cash payroll, one owner runs it all (no second approver needed).</td></tr>
+</table>
+<ul>
+  <li>OneNet can also switch single features on or off. Changes apply to every user, kiosk and phone at their next page load. No data is deleted; switching a feature back on restores its rules.</li>
+  <li>The vendor password is at least 16 characters and unique per server. The old date-based password is no longer accepted.</li>
+</ul>
+
+<h2 id="licence"><span class="num">F2</span>Licence and data import switch</h2>
+<figure><img src="../user-guide/shots/93-vendor-installation.png"><figcaption><b>Installation &amp; licence</b> tab of the vendor console.</figcaption></figure>
+<ul>
+  <li><b>Licence:</b> plan, expiry date, active staff limit and grace days. When the licence is suspended nobody can sign in, but kiosks keep recording attendance so no punches are lost.</li>
+  <li><b>Client data import:</b> allows your administrator to import legacy CyberAP data (Settings → Data Import). OneNet switches it off after go-live.</li>
+  <li>Hosted clients are managed from the OneNet Provider Console instead.</li>
+</ul>
+
+<h2 id="servers"><span class="num">F3</span>Installing, updating and moving the server</h2>
+<p>Installing is not part of this guide. Use the guide for your server:</p>
+<table>
+<tr><th style="width:30%">Server</th><th>Guide and main commands</th></tr>
+<tr><td>Ubuntu 24.04 with aaPanel</td><td><i>New-Client-Server-Setup-Guide.pdf</i>, chapter "Quick setup with hrpayroll-server.sh". Copy <i>deploy/hrpayroll-server.sh</i> to <i>/root</i> and run <span class="kbd">sudo bash /root/hrpayroll-server.sh setup</span>. Later: <span class="kbd">update</span>, <span class="kbd">check</span>, <span class="kbd">backup</span>, <span class="kbd">admin</span>, <span class="kbd">db</span>, <span class="kbd">key</span>, <span class="kbd">vendor</span>. After an update, restart the app in aaPanel → Website → Node project.</td></tr>
+<tr><td>Windows Server</td><td><i>HR-Payroll-Windows-Server-Guide.pdf</i>. Setup.cmd installs the app, an embedded PostgreSQL, the service, nightly backups and the tools in <i>C:\HRPayroll\tools</i> (Update, Backup, Restore, Status, Reset-AdminPassword, Enable-Https).</td></tr>
+<tr><td>Hosted by OneNet</td><td><i>OneNet-Provider-Console</i> guides (for OneNet staff).</td></tr>
+</table>

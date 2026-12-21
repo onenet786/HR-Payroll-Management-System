@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTPS only. Besides the public certificate authorities, trust a company certificate authority that the phone's
+     owner installed (Settings -> Security -> Install certificate), e.g. HRPayroll-CA.cer from a self-hosted Windows
+     server's Enable-Https tool. Android 7+ ignores user-installed authorities unless the app opts in here. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

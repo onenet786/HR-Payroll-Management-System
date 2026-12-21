@@ -1,0 +1,78 @@
+
+<div class="part"><div class="label">PART M</div><div class="title">Summary and sign-off</div><div class="lead">All 65 test cases on one list. Tick the result, then sign below.</div></div>
+<h2 id="summary"><span class="num">M1</span>Summary of all test cases</h2>
+<table class="compact"><tr><th style="width:12%">ID</th><th>Test case</th><th style="width:12%">Use case</th><th style="width:12%">Type</th><th style="width:7%">Pass</th><th style="width:7%">Fail</th><th style="width:16%">Notes</th></tr>
+<tr><td><b>TC-AUTH-01</b></td><td>Sign in with correct details</td><td>UC-AUTH-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-02</b></td><td>Wrong password is refused</td><td>UC-AUTH-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-03</b></td><td>Sign in with user name instead of e-mail</td><td>UC-AUTH-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-04</b></td><td>Set up MFA with an authenticator app</td><td>UC-AUTH-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-05</b></td><td>Short new password is refused</td><td>UC-AUTH-03</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-06</b></td><td>Sign out</td><td>UC-AUTH-04</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-07</b></td><td>HR user has no settings menu</td><td>UC-AUTH-04</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-AUTH-08</b></td><td>Employee sees self-service only</td><td>UC-AUTH-04</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-01</b></td><td>Create an HR user</td><td>UC-USR-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-02</b></td><td>Duplicate e-mail is refused</td><td>UC-USR-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-03</b></td><td>Reset a user's password</td><td>UC-USR-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-04</b></td><td>Inactive user cannot sign in</td><td>UC-USR-03</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-05</b></td><td>Custom role limits menus</td><td>UC-USR-04</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-USR-06</b></td><td>MFA reset needs a second admin</td><td>UC-USR-05</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-SET-01</b></td><td>Propose and approve a rate change</td><td>UC-SET-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-SET-02</b></td><td>Approval refused without a source</td><td>UC-SET-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-SET-03</b></td><td>Proposer cannot approve the own change</td><td>UC-SET-01</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-SET-04</b></td><td>Add a holiday</td><td>UC-SET-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-SET-05</b></td><td>Preview a bank template</td><td>UC-SET-03</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-01</b></td><td>Switch on Folio No. codes (4 digits)</td><td>UC-CO-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-02</b></td><td>Letters in Folio No. are refused</td><td>UC-CO-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-03</b></td><td>Wrong number of digits is refused</td><td>UC-CO-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-04</b></td><td>Medical 12% of basic, keep allowances ticked</td><td>UC-CO-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-05</b></td><td>Medical 12% of basic, keep unticked</td><td>UC-CO-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-06</b></td><td>Cash employee needs no bank account</td><td>UC-CO-03</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-07</b></td><td>Bank method without account is refused</td><td>UC-CO-03</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-CO-08</b></td><td>Option change waits for approval</td><td>UC-CO-04</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-01</b></td><td>Onboard a new employee</td><td>UC-EMP-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-02</b></td><td>Invalid CNIC is flagged</td><td>UC-EMP-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-03</b></td><td>Invalid IBAN is flagged</td><td>UC-EMP-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-04</b></td><td>Upload a document</td><td>UC-EMP-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-05</b></td><td>Promotion needs a second person</td><td>UC-EMP-03</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-EMP-06</b></td><td>Final settlement calculation</td><td>UC-EMP-04</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-01</b></td><td>Enrol a fingerprint</td><td>UC-ATT-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-02</b></td><td>Kiosk punch IN and OUT</td><td>UC-ATT-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-03</b></td><td>Kiosk works offline</td><td>UC-ATT-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-04</b></td><td>Setup code works only once</td><td>UC-ATT-03</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-05</b></td><td>Regularisation approve</td><td>UC-ATT-04</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-06</b></td><td>Assign mobile duty</td><td>UC-ATT-05</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-ATT-07</b></td><td>Lock refused with open review items</td><td>UC-ATT-06</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-LV-01</b></td><td>Employee applies for leave</td><td>UC-LV-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-LV-02</b></td><td>End date before start date</td><td>UC-LV-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-LV-03</b></td><td>HR approves leave</td><td>UC-LV-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-01</b></td><td>Create a payroll run</td><td>UC-PAY-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-02</b></td><td>Run refused while register is open</td><td>UC-PAY-01</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-03</b></td><td>Approver approves the run</td><td>UC-PAY-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-04</b></td><td>Preparer cannot approve own run</td><td>UC-PAY-02</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-05</b></td><td>One-time bonus with approval</td><td>UC-PAY-03</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-06</b></td><td>Import a correct file</td><td>UC-PAY-04</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-07</b></td><td>Import with bad lines</td><td>UC-PAY-04</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-08</b></td><td>Duplicate rows refused (option on)</td><td>UC-PAY-04</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-09</b></td><td>Wrong header / old .xls</td><td>UC-PAY-04</td><td>Error</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-10</b></td><td>Bank advice holds bank-paid staff only</td><td>UC-PAY-05</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-11</b></td><td>Mark the run disbursed</td><td>UC-PAY-05</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-12</b></td><td>Salary revision with approval</td><td>UC-PAY-06</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-13</b></td><td>Urdu payslip</td><td>UC-PAY-07</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-PAY-14</b></td><td>FBR withholding and EOBI files</td><td>UC-PAY-08</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-RPT-01</b></td><td>Payroll register report</td><td>UC-RPT-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-RPT-02</b></td><td>HR cannot open payroll reports</td><td>UC-RPT-01</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-RPT-03</b></td><td>Download a backup</td><td>UC-RPT-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-RPT-04</b></td><td>Audit log shows changes</td><td>UC-RPT-03</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-MOB-01</b></td><td>Phone punch inside the branch area</td><td>UC-MOB-01</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-MOB-02</b></td><td>Phone punch outside the area is refused</td><td>UC-MOB-01</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-MOB-03</b></td><td>Payslip on the phone</td><td>UC-MOB-02</td><td>Normal</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+<tr><td><b>TC-VEN-01</b></td><td>Vendor console password</td><td>UC-VEN-01</td><td>Permission</td><td><span class="tick"></span></td><td><span class="tick"></span></td><td></td></tr>
+</table>
+<h2 id="signoff"><span class="num">M2</span>Sign-off</h2>
+<div class="signoff">
+<p>Tester:<span></span> Date:<span></span></p>
+<p>Passed:<span style="min-width:20mm"></span> of 65 &nbsp; Failed:<span style="min-width:20mm"></span> &nbsp; Not run:<span style="min-width:20mm"></span></p>
+<p>Version / build tested:<span style="min-width:40mm"></span> Signature:<span style="min-width:40mm"></span></p>
+</div>
+</body>
+</html>

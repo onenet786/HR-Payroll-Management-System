@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HR, Payroll &amp; Attendance System — Admin Guide</title>
+<link rel="stylesheet" href="../guide-tools/guide.css">
+</head>
+<body>
+
+<section class="cover alt">
+  <div>
+    <span class="badge">ADMINISTRATOR GUIDE</span>
+    <h1 style="margin-top:14pt">HR, Payroll &amp;<br>Attendance System</h1>
+    <div class="sub">Running the system day to day: users and roles, security, company rules, devices, backups and the edition — whatever server it is installed on.</div>
+    <div class="apps">
+      <div><b>Who it is for</b>The company's system administrator, the HR or finance person who looks after settings, and the IT person.</div>
+      <div><b>What it covers</b>Everything an administrator does inside the system. Installing the server is in the separate hosting guides.</div>
+      <div><b>Before you start</b>You need a Super Admin login, or a role with the Settings and Users &amp; roles permissions.</div>
+    </div>
+  </div>
+  <div class="meta">
+    Guide edition: 22-Dec-2026 · matches branch B12 (Company Options "Employee and salary rules" included)<br>
+    Pictures are from a demo company ("Demo Textiles"). Names, codes and amounts are examples only.
+  </div>
+</section>
+
+<section class="toc">
+  <h1>Contents</h1>
+  <ol><li class="part-row">PART A — Before you start</li><li class="sub"><a href="#about">A1 &nbsp;What an administrator does</a><span class="pg">4</span></li><li class="sub"><a href="#login">A2 &nbsp;Address, logins and passwords</a><span class="pg">5</span></li><li class="part-row">PART B — Users and security</li><li class="sub"><a href="#roles">B1 &nbsp;Roles and permissions</a><span class="pg">9</span></li><li class="sub"><a href="#users">B2 &nbsp;Creating and changing logins</a><span class="pg">11</span></li><li class="sub"><a href="#mfa">B3 &nbsp;Two-step verification (MFA)</a><span class="pg">13</span></li><li class="sub"><a href="#mfa-reset">B4 &nbsp;MFA resets (lost or replaced phone)</a><span class="pg">14</span></li><li class="sub"><a href="#sessions">B5 &nbsp;Sessions and password rules</a><span class="pg">15</span></li><li class="part-row">PART C — Company rules</li><li class="sub"><a href="#change-control">C1 &nbsp;How change control works</a><span class="pg">17</span></li><li class="sub"><a href="#statutory">C2 &nbsp;Statutory Config (tax, EOBI, social security, leave, gratuity)</a><span class="pg">18</span></li><li class="sub"><a href="#company-options">C3 &nbsp;Company Options and attendance policy</a><span class="pg">20</span></li><li class="sub"><a href="#templates">C4 &nbsp;Bank file and return templates</a><span class="pg">22</span></li><li class="part-row">PART D — Attendance devices</li><li class="sub"><a href="#kiosks">D1 &nbsp;Registering kiosks with setup codes</a><span class="pg">24</span></li><li class="sub"><a href="#kiosk-pin">D2 &nbsp;The kiosk admin PIN and settings</a><span class="pg">26</span></li><li class="sub"><a href="#bridge">D3 &nbsp;The fingerprint bridge on HR computers</a><span class="pg">27</span></li><li class="sub"><a href="#mobile">D4 &nbsp;Mobile app and tablet kiosks</a><span class="pg">28</span></li><li class="part-row">PART E — Data, backups and audit</li><li class="sub"><a href="#backup">E1 &nbsp;Backups inside the system</a><span class="pg">30</span></li><li class="sub"><a href="#server-backup">E2 &nbsp;Server backups (the full safety net)</a><span class="pg">31</span></li><li class="sub"><a href="#audit">E3 &nbsp;Audit trail and reports</a><span class="pg">32</span></li><li class="part-row">PART F — Edition, licence and servers</li><li class="sub"><a href="#edition">F1 &nbsp;The edition (Full or Lite) and the vendor console</a><span class="pg">34</span></li><li class="sub"><a href="#licence">F2 &nbsp;Licence and data import switch</a><span class="pg">35</span></li><li class="sub"><a href="#servers">F3 &nbsp;Installing, updating and moving the server</a><span class="pg">36</span></li><li class="part-row">PART G — Checklists and problems</li><li class="sub"><a href="#golive">G1 &nbsp;Go-live checklist</a><span class="pg">38</span></li><li class="sub"><a href="#routine">G2 &nbsp;Routine tasks</a><span class="pg">39</span></li><li class="sub"><a href="#problems">G3 &nbsp;Common problems</a><span class="pg">40</span></li></ol>
+</section>
+
+
+<div class="part"><div class="label">PART A</div><div class="title">Before you start</div>
+<div class="lead">What an administrator looks after, how to open the system, which login to use and how to get back in when a password is lost.</div></div>
+
+<h2 id="about"><span class="num">A1</span>What an administrator does</h2>
+<p>The administrator keeps the system safe and correctly set up, so that HR and payroll staff can do their daily work. This guide is about work <b>inside</b> the system. Installing or updating the server is described in the hosting guides (section F3).</p>
+<table>
+<tr><th style="width:30%">Area</th><th>Your job</th><th style="width:16%">Section</th></tr>
+<tr><td>Users and roles</td><td>Create a login for every person, give the right role, switch off leavers, reset passwords.</td><td>B1–B2</td></tr>
+<tr><td>Security</td><td>Make sure everyone who sees salaries uses two-step verification (MFA); handle lost phones.</td><td>B3–B4</td></tr>
+<tr><td>Company rules</td><td>Approve tax and statutory rates, company options and the attendance policy, bank file layouts.</td><td>C1–C4</td></tr>
+<tr><td>Attendance devices</td><td>Register kiosks, look after the kiosk admin PIN, install the fingerprint bridge on HR PCs.</td><td>D1–D4</td></tr>
+<tr><td>Data</td><td>Backups, restore tests, the audit trail and reports.</td><td>E1–E3</td></tr>
+<tr><td>Edition and licence</td><td>Know what OneNet controls from the vendor console, and where the server guides are.</td><td>F1–F3</td></tr>
+</table>
+<div class="box important"><span class="t">Important — two administrators</span><p>Many actions need a <b>second person</b> to approve them (rate changes, company options, MFA resets, payroll). Always keep at least <b>two</b> active Super Admin or Settings users, so that one person on leave does not stop the company.</p></div>
+
+<h2 id="login"><span class="num">A2</span>Address, logins and passwords</h2>
+<div class="login">
+<p><b>Web address.</b> The system runs at the address chosen when it was installed:</p>
+<ul>
+  <li><b>Linux server with aaPanel:</b> your domain, for example <b>https://hr.yourcompany.com</b> (asked by <span class="kbd">hrpayroll-server.sh setup</span>).</li>
+  <li><b>Windows server:</b> <b>http://&lt;server name or IP&gt;:8080</b>, or https after HTTPS is switched on. The installer shows it on its finish screen.</li>
+  <li><b>Hosted by OneNet:</b> the sub-domain OneNet gives you, for example <b>https://yourcompany.binishaqsoft.com</b>.</li>
+</ul>
+<p>The mobile app and the kiosks connect to the same address.</p>
+<p><b>Default user name and password.</b> There is <b>no built-in default account</b> — a published default password would let anyone in. The first <b>Super Admin</b> is created during setup:</p>
+<ul>
+  <li>Browser: on a brand-new system the first visit shows the <span class="ui">DATABASE SETUP WIZARD</span>, where you type the company name, your name, e-mail and a password.</li>
+  <li>aaPanel: <span class="kbd">sudo bash /root/hrpayroll-server.sh setup</span> offers to create it at the end; later run <span class="kbd">sudo bash /root/hrpayroll-server.sh admin</span>.</li>
+  <li>Windows: the setup wizard asks for the <b>Administrator e-mail</b> and password. If you leave the password empty it makes one and shows it once on the finish screen.</li>
+</ul>
+<p>Passwords need <b>at least 12 characters</b>. At the first sign-in, change the password in <span class="ui">My Security</span> → <span class="ui">Change password</span> and set up MFA (section B3).</p>
+</div>
+
+<h3>Demo and test logins</h3>
+<p>The pictures in this guide, and the use-case and test-case guides, use a demo database prepared with <span class="kbd">npm run seed:demo:build</span>, <span class="kbd">npm run seed:demo -- --yes-clear=&lt;db&gt;</span> and <span class="kbd">npm run seed:demo:logins -- --yes=&lt;db&gt;</span>. These logins exist <b>only</b> in such a demo or test database, never on a live system.</p>
+<table>
+<tr><th>Login (e-mail)</th><th>Role</th><th>Used for</th></tr>
+<tr><td>admin@demo.local</td><td>Super Admin</td><td>Settings, users, proposals</td></tr>
+<tr><td>admin2@demo.local</td><td>Super Admin</td><td>Second approver for settings and MFA resets</td></tr>
+<tr><td>hr@demo.local</td><td>HR Manager</td><td>Employees, attendance, leave</td></tr>
+<tr><td>payroll@demo.local</td><td>Payroll Specialist</td><td>Prepares payroll and adjustments</td></tr>
+<tr><td>approver@demo.local</td><td>Payroll Specialist</td><td>Approves payroll prepared by someone else</td></tr>
+<tr><td>usman.tariq@example.com (user name demo.usman)</td><td>Employee</td><td>Mobile app / self-service</td></tr>
+<tr><td>rabia.anwar@example.com (user name demo.rabia)</td><td>Employee</td><td>Mobile app / self-service</td></tr>
+</table>
+<p>Password for all demo logins: <b>DemoPass-2026</b>. You can sign in with the e-mail or the user name.</p>
+<figure><img src="../user-guide/shots/01-signin.png"><figcaption><b>The sign-in page.</b> Type the e-mail or user name and the password.</figcaption></figure>
+
+<h3>Resetting passwords</h3>
+<table>
+<tr><th style="width:30%">Who forgot it</th><th>What to do</th></tr>
+<tr><td>Any staff member or employee</td><td>An administrator confirms who they are (in person or a call to the number on file), then opens <span class="ui">Users, Roles &amp; Permissions</span> → <span class="ui">Edit</span> next to the person → types a new password in <span class="ui">Reset password</span> → <span class="ui">Save User</span>. The person is signed out everywhere. Passwords are never sent by e-mail.</td></tr>
+<tr><td>One administrator</td><td>The other administrator resets it as above.</td></tr>
+<tr><td>Every administrator (nobody can sign in)</td><td>On the server: aaPanel — <span class="kbd">sudo bash /root/hrpayroll-server.sh admin</span> and answer <b>n</b> to set a new password for an existing administrator. Windows — open PowerShell as administrator and run <span class="kbd">C:\HRPayroll\tools\Reset-AdminPassword.ps1</span> (add <span class="kbd">-Email it@company.com</span> for a particular administrator or <span class="kbd">-Generate</span> to get a strong password shown once). Hosted by OneNet — ask OneNet support.</td></tr>
+<tr><td>Lost phone (MFA code)</td><td>The password still works, but the code does not. Use an MFA reset (section B4).</td></tr>
+<tr><td>Kiosk admin PIN</td><td>It cannot be read back. Your IT person resets the kiosk (section D2).</td></tr>
+<tr><td>Vendor console password</td><td>Only for OneNet. On aaPanel <span class="kbd">sudo bash /root/hrpayroll-server.sh vendor</span> shows it; on Windows it is <b>VENDOR_CONSOLE_PASSWORD</b> in <i>C:\HRPayroll\config\.env</i>.</td></tr>
+</table>
+<figure><img src="../user-guide/shots/95-signin-error.png"><figcaption><b>Wrong password.</b> The page says only <i>Invalid email or password.</i> — it never tells which part was wrong. After 30 attempts in a minute it answers <i>Too many authentication attempts.</i></figcaption></figure>
+
+
+<div class="part"><div class="label">PART B</div><div class="title">Users and security</div>
+<div class="lead">Who can sign in, what each person may do, and how sign-in is protected.</div>
+<ul><li>Roles and permissions (B1)</li><li>Creating and changing logins (B2)</li><li>Two-step verification (B3) and MFA resets (B4)</li><li>Sessions and password rules (B5)</li></ul></div>
+
+<h2 id="roles"><span class="num">B1</span>Roles and permissions</h2>
+<p>Open <span class="ui">Setup &amp; Administration</span> → <span class="ui">Users, Roles &amp; Permissions</span>. You need the <b>Users &amp; roles</b> permission.</p>
+<figure><img src="../user-guide/shots/61c-roles.png"><figcaption><b>Roles &amp; permissions.</b> Each row is a role, each column a permission. Grey rows are fixed.</figcaption></figure>
+<p>A new system has five standard roles:</p>
+<table>
+<tr><th style="width:22%">Role</th><th>What it may do</th><th style="width:30%">Permissions</th></tr>
+<tr><td><b>Super Admin</b> (fixed)</td><td>Everything, including users, roles and settings.</td><td>All</td></tr>
+<tr><td><b>HR Manager</b></td><td>Employees, attendance, mobile duty and leave.</td><td>Dashboard, Employees, Attendance, Mobile duty, Leaves</td></tr>
+<tr><td><b>Payroll Specialist</b></td><td>Payroll runs, adjustments, loans, bank advice and payroll reports.</td><td>Dashboard, Payroll</td></tr>
+<tr><td><b>Employee</b> (fixed)</td><td>Only their own attendance, leave and payslips (mobile app and self-service page).</td><td>Dashboard</td></tr>
+<tr><td><b>Kiosk Terminal</b> (fixed)</td><td>Records attendance on a kiosk. Cannot open any other data.</td><td>Use kiosk</td></tr>
+</table>
+<ul>
+  <li>Tick or untick a box to change what every user with that role may do. People see the change at their next page load.</li>
+  <li>To make a new role (for example "Auditor" or "Branch HR"), use <span class="ui">Create Custom Role</span>: name, description and permissions.</li>
+  <li>You cannot remove <b>Users &amp; roles</b> from your own role, and <b>Use kiosk</b> cannot be given to a staff role.</li>
+  <li><b>Data import</b> (CyberAP) appears only when OneNet has allowed it for your installation (section F1).</li>
+</ul>
+<div class="box important"><span class="t">Important — separate duties for payroll</span><p>Give payroll permission to at least <b>two</b> people (three is better): one prepares the run, another approves it, and someone other than the approver marks it paid. The dashboard check "Three separate payroll users" stays red until you have them.</p></div>
+
+<h2 id="users"><span class="num">B2</span>Creating and changing logins</h2>
+<figure><img src="../user-guide/shots/90-users-list.png"><figcaption><b>User Management &amp; Access</b> — MFA recovery requests and kiosk terminals at the top; the user list, roles table and Onboard System User further down.</figcaption></figure>
+<h3>Create a login</h3>
+<ol class="steps">
+  <li>In <span class="ui">ONBOARD SYSTEM USER</span> type the <span class="ui">USERNAME</span> (for example ayesha.hr), <span class="ui">EMAIL</span> and a <span class="ui">PASSWORD</span> of at least 12 characters.</li>
+  <li>Choose the role in <span class="ui">ASSIGN INITIAL ROLE</span>.</li>
+  <li>For an employee who will use the mobile app, choose their name in <span class="ui">LINK EMPLOYEE</span>. Each employee can be linked to one login only; add the employee in the Employee Directory first.</li>
+  <li>Click <span class="ui">Create Account</span>. Give the person the password privately and ask them to change it and set up MFA at the first sign-in.</li>
+</ol>
+<h3>Change a login, switch it off or reset the password</h3>
+<figure><img src="../user-guide/shots/61e-edit-user.png"><figcaption><b>Edit User Account</b> — role, status, linked employee and password reset.</figcaption></figure>
+<ol class="steps">
+  <li>Click <span class="ui">Edit</span> next to the person.</li>
+  <li>Change the user name, role, <span class="ui">Account Status</span> or linked employee. The e-mail cannot be changed.</li>
+  <li>To reset a forgotten password, first confirm the person's identity, then type the new password in <span class="ui">Reset password</span>.</li>
+  <li>Click <span class="ui">Save User</span>. After a reset the person is signed out on every device.</li>
+</ol>
+<h3>When someone leaves</h3>
+<ul>
+  <li>Set <span class="ui">Account Status</span> to <b>Inactive</b> on their last day. They can no longer sign in (the sign-in page says <i>Account is suspended. Contact your administrator.</i>).</li>
+  <li>Do <b>not</b> use <span class="ui">Delete data</span> for normal leavers. It permanently removes the login and the employee's personal records; payslips are kept but names, CNIC and bank details become "[REDACTED]". Use it only when the law or the person requires their data to be erased.</li>
+</ul>
+
+<h2 id="mfa"><span class="num">B3</span>Two-step verification (MFA)</h2>
+<p>With MFA, signing in needs the password <b>and</b> a 6-digit code from an authenticator app (Google or Microsoft Authenticator) or from e-mail. Everyone who can see salaries or change settings must use it.</p>
+<figure><img src="../user-guide/shots/03-mfa-choose.png"><figcaption><b>My Security → Set up MFA.</b> The person chooses an authenticator app (recommended) or e-mail codes.</figcaption></figure>
+<ul>
+  <li>The <span class="ui">My Security</span> box at the top of every page shows <span class="ui">ACTION NEEDED</span> until the person has set it up. For Super Admin and payroll roles it says <b>Required for this role</b>.</li>
+  <li><b>Enforcement.</b> On the server, the setting <b>MFA_ENFORCE_PRIVILEGED=true</b> refuses sign-in to Super Admins and to anyone with the Payroll or Users &amp; roles permission until they have MFA: <i>MFA enrollment is required for this privileged account.</i> New installations start with it off so the first administrator can get in; switch it on once every privileged user has MFA (aaPanel: edit <i>.env</i> in the app folder and restart the Node project; Windows: <i>C:\HRPayroll\config\.env</i> and restart the service).</li>
+  <li>A person uses the method they set up. Someone with an authenticator app cannot switch to an e-mail code at sign-in.</li>
+  <li><span class="ui">Remember me for 5 days</span> lets a device skip the code for a while. <span class="ui">Stop trusting my devices</span> in My Security cancels that on every device.</li>
+</ul>
+
+<h2 id="mfa-reset"><span class="num">B4</span>MFA resets (lost or replaced phone)</h2>
+<p>An MFA reset needs <b>two</b> administrators: one raises it, a different one approves it.</p>
+<ol class="steps">
+  <li>Check who the person is through another channel: a video call, meeting in person, or a call to the number on their employee record.</li>
+  <li>Under <span class="ui">MFA RECOVERY REQUESTS</span>, choose the person in <span class="ui">Select user for recovery</span>, write how you checked their identity (at least 10 characters) and click <span class="ui">Request reset</span>. (The person can also raise it from My Security if they can still sign in.)</li>
+  <li>The second administrator reads the reason and clicks <span class="ui">Approve</span> or <span class="ui">Reject</span>. The person who raised the request cannot decide it.</li>
+  <li>After approval the person's MFA is switched off and they are signed out everywhere. They sign in with the password only and must set up MFA again straight away.</li>
+</ol>
+<div class="box danger"><span class="t">Warning</span><p>Never approve a reset because of an e-mail or chat message alone. A stolen password plus an approved reset gives full access to salaries and bank details.</p></div>
+
+<h2 id="sessions"><span class="num">B5</span>Sessions and password rules</h2>
+<table>
+<tr><th style="width:38%">Rule</th><th>Value</th></tr>
+<tr><td>Minimum password length</td><td>12 characters (for every user, including the first administrator)</td></tr>
+<tr><td>Session ends after no activity</td><td>30 minutes</td></tr>
+<tr><td>Longest session</td><td>12 hours, or 5 days with <span class="ui">Remember me</span></td></tr>
+<tr><td>Sign-in attempts</td><td>30 per minute from one address, then <i>Too many authentication attempts.</i> for a minute</td></tr>
+<tr><td>After a password change or reset</td><td>All other sessions of that person end; remembered devices ask for the MFA code again</td></tr>
+<tr><td>Password storage</td><td>Scrambled (hashed). Nobody, not even an administrator, can read a password.</td></tr>
+<tr><td>Kiosk accounts</td><td>Cannot be used to sign in to the web portal; administrator and HR accounts are refused on a kiosk</td></tr>
+</table>
+
+
+<div class="part"><div class="label">PART C</div><div class="title">Company rules</div>
+<div class="lead">Tax and statutory rates, company options, the attendance policy and bank file layouts. Every change here goes through a second person.</div>
+<ul><li>How change control works (C1)</li><li>Statutory Config (C2)</li><li>Company Options and attendance policy (C3)</li><li>Bank file and return templates (C4)</li></ul></div>
+
+<h2 id="change-control"><span class="num">C1</span>How change control works</h2>
+<p>Payroll depends on the rates and rules on these pages, so one person can never change them alone.</p>
+<div class="flow"><span class="s">Edit values</span><span class="a">→ saved as a proposal →</span><span class="s">Pending</span><span class="a">→ second person approves →</span><span class="s">Live</span></div>
+<ul>
+  <li>There is <b>no Save button</b>. A moment after you stop typing, the change is saved on the server as a proposal. Wait a second before leaving the page.</li>
+  <li>Payroll keeps using the old (live) values until a <b>different</b> user with the Settings permission approves.</li>
+  <li>Only one proposal can be open at a time. Statutory Config and Company Options share it: the amber box lists every changed field, for example <i>changed: attendancePolicy, companyOptions, sourceReference</i>.</li>
+  <li><span class="ui">Source of these rates</span> (the official notice or your HR policy memo number) is <b>required</b> before approval. Without it the approver sees <i>Record the official FBR / EOBI / provincial notification reference before approval.</i></li>
+  <li>The proposer can <span class="ui">Withdraw</span>; the approver can <span class="ui">Approve &amp; apply</span> (with a comment of at least 5 characters) or <span class="ui">Reject</span> (with a reason). The last three decisions are listed under the box.</li>
+</ul>
+
+<h2 id="statutory"><span class="num">C2</span>Statutory Config (tax, EOBI, social security, leave, gratuity)</h2>
+<figure><img src="../user-guide/shots/20-statutory.png"><figcaption><b>1. Statutory Config</b> — change control box, source of the rates and salary tax rules.</figcaption></figure>
+<p>Open <span class="ui">Setup &amp; Administration</span> → <span class="ui">Statutory Config &amp; Tax Slabs</span>. It holds: income-tax slabs for the tax year, medical exemption and surcharge, EOBI rates and wage limits, provincial social security (who pays, wage ceilings per province), minimum wages, leave days per year, factory versus shop rules, gratuity and settlement rules, compliance alert limits, bank and return file templates and accounting codes. The user guide (section B1) explains every box.</p>
+<div class="box tip"><span class="t">Every July</span><p>Check the new Finance Act before the first July payroll. Propose the new slabs and rates with the notification number in <b>Source of these rates</b>, attach the PDF, and have the second person approve before running July payroll.</p></div>
+<figure><img src="../user-guide/shots/20d-tax-slabs.png"><figcaption><b>Income-tax slabs</b> for the tax year.</figcaption></figure>
+
+<h2 id="company-options"><span class="num">C3</span>Company Options and attendance policy</h2>
+<p>Open <span class="ui">Setup &amp; Administration</span> → <span class="ui">Company Options &amp; Attendance Policy</span>. Everything here is <b>off</b> until switched on; the standard behaviour applies otherwise. Changes follow change control (C1).</p>
+<figure><img src="../user-guide/shots/21d-company-options-pending.png"><figcaption><b>Company Options &amp; Attendance Policy</b> with a proposal waiting (amber note at the top right).</figcaption></figure>
+<h3>Optional company features</h3>
+<table>
+<tr><th style="width:34%">Option</th><th>Effect when on</th></tr>
+<tr><td>Kiosk: three exit buttons only</td><td>Duty Off / Personal Out / Office Work replace the standard check-out list on the kiosk.</td></tr>
+<tr><td>Office work exits do not affect attendance</td><td>Official exits are not deducted from worked time.</td></tr>
+<tr><td>Salary Unpaid / Paid register</td><td>Every payslip of an approved run is Unpaid until marked Paid (cash hand-over).</td></tr>
+<tr><td>Full allowance / deduction catalogue</td><td>Extra adjustment types (fuel, funeral, rewards, penalties, uniform…) and the commission / tip import.</td></tr>
+<tr><td>Position and branch on registers</td><td>Attendance and leave registers show each employee's position and branch.</td></tr>
+</table>
+<h3>Employee and salary rules (new)</h3>
+<figure><img src="../user-guide/shots/21e-company-options-rules.png"><figcaption><b>Employee and salary rules.</b></figcaption></figure>
+<table>
+<tr><th style="width:34%">Option</th><th>Effect when on</th></tr>
+<tr><td>Employee code = Folio No.</td><td>Employee codes are typed by hand, digits only, with an optional fixed number of digits (<b>Folio No. digits</b>). The Auto box on the employee form is hidden. Codes must still be unique; the server checks again. Existing codes stay.</td></tr>
+<tr><td>Medical allowance, % of basic</td><td>Medical = that % of basic (basic stays 50% of gross). With <b>Keep house rent 30% and conveyance 10%</b> the package grows by the medical amount; without it the gross stays the same and house rent / conveyance share the rest 3 : 1. Applies to new salary splits only.</td></tr>
+<tr><td>Bank account not mandatory</td><td>Each employee has a Salary Payment Method: Bank, Cash or Cheque (Cash for new employees). Only Bank needs bank details. Bank advice, bank-file checks and preflight use bank-paid payslips only; a <b>cash / cheque list</b> can be downloaded; a run with no bank-paid staff can be disbursed without a bank file.</td></tr>
+<tr><td>Imported bonus / reward / commission is not taxable</td><td>Amounts loaded with <b>Import from Excel / CSV</b> are not taxable (standard: taxable).</td></tr>
+<tr><td>Refuse an import with duplicate rows</td><td>A file with two rows for the same employee, type and month is refused (standard: they are added together).</td></tr>
+</table>
+<div class="box note"><span class="t">Before switching on "Bank account not mandatory"</span><p>Existing employees count as Bank when they have bank details, otherwise Cash. Open the Employee Directory and set each person's payment method on purpose. The dashboard's compliance alerts then flag a missing bank account only for employees paid by bank.</p></div>
+<h3>Attendance policy</h3>
+<p>Below the options: when a person counts as late, when a late arrival becomes a half day, the deduction for absence, what a day without any punch becomes, fines and rewards. Times count from the branch opening time (Master Data → Branch). <span class="ui">Apply company preset</span> fills a known rule set; <span class="ui">Reset to standard</span> clears it.</p>
+
+<h2 id="templates"><span class="num">C4</span>Bank file and return templates</h2>
+<figure><img src="../user-guide/shots/20c-file-templates.png"><figcaption><b>File templates</b> in Statutory Config — choose, copy or create a layout and check the preview.</figcaption></figure>
+<ul>
+  <li>Templates exist for HBL, UBL, Meezan, MCB, Bank Alfalah, Allied and Standard Chartered, plus EOBI and social-security schedules. ✓ means verified with the bank; ⚠ means not yet verified.</li>
+  <li>Click <span class="ui">Copy</span> to start from an existing template, or <span class="ui">New</span>. Edit columns and check the preview.</li>
+  <li>Mark a template verified only after your bank has accepted a <b>test batch</b> made with it.</li>
+  <li>Template changes are part of Statutory Config, so they also need a second person's approval.</li>
+</ul>
+
+
+<div class="part"><div class="label">PART D</div><div class="title">Attendance devices</div>
+<div class="lead">Kiosk PCs and tablets at the entrance, fingerprint readers on HR computers, and the employee mobile app.</div>
+<ul><li>Registering kiosks with setup codes (D1)</li><li>The kiosk admin PIN and settings (D2)</li><li>The fingerprint bridge on HR PCs (D3)</li><li>Mobile app and tablet kiosks (D4)</li></ul></div>
+
+<h2 id="kiosks"><span class="num">D1</span>Registering kiosks with setup codes</h2>
+<p>Each kiosk records attendance under its own <b>Kiosk Terminal</b> account, which cannot open any other data. A setup code is the easiest way to register a Windows kiosk PC: nobody types a password on the kiosk.</p>
+<ol class="steps">
+  <li>Open <span class="ui">Users, Roles &amp; Permissions</span>. Under <span class="ui">KIOSK TERMINALS</span> → <span class="ui">Create a setup code</span>, type a label (for example "Head Office gate"), how many kiosks the code may register, and how long it is valid (default 3 days).</li>
+  <li>Click <span class="ui">Create setup code</span>. Copy the code <b>straight away</b> — it is shown only once.</li>
+  <li>On the kiosk PC: gear (Settings) → admin PIN → <span class="ui">Server Registration</span> → <span class="ui">Setup code</span>, paste the code, click <span class="ui">Register this kiosk</span>.</li>
+  <li>The kiosk appears in the list with its account name and last sync time.</li>
+</ol>
+<figure><img src="../user-guide/shots/91b-setup-code.png"><figcaption><b>A new setup code</b> — "shown only now: copy it before leaving this page".</figcaption></figure>
+<ul>
+  <li>On a Windows server running on plain http, the code already contains the server's address.</li>
+  <li>Cancelling a code later does not disconnect kiosks already registered with it.</li>
+  <li><b>Lost, stolen or replaced kiosk:</b> click <span class="ui">Disconnect</span> next to it. It stops syncing at once and must be registered again. Switching a kiosk account to Inactive disconnects every kiosk that uses it.</li>
+  <li>Administrator and HR accounts are refused on a kiosk, because kiosks are shared machines.</li>
+</ul>
+<figure><img src="../user-guide/shots/61b-kiosk-terminals.png"><figcaption><b>Kiosk terminals</b> list with last sync times and Disconnect buttons.</figcaption></figure>
+
+<h2 id="kiosk-pin"><span class="num">D2</span>The kiosk admin PIN and settings</h2>
+<figure><img src="../user-guide/shots/83-kiosk-settings.png"><figcaption><b>Kiosk Settings</b> — opened with the admin PIN.</figcaption></figure>
+<ul>
+  <li>The first person to open Settings sets a 6–12 digit <b>admin PIN</b>. Easy patterns such as 111111 or 123456 are refused. Keep it away from employees.</li>
+  <li>The PIN is needed to open or save Settings, Exit, Clear Local Cache, register the kiosk, remove the device key and test an IP camera.</li>
+  <li>After 5 wrong PINs the kiosk waits 30 seconds, doubling each time up to 15 minutes. Restarting does not clear the wait.</li>
+  <li>A forgotten PIN cannot be read back. Your IT person reinstalls or resets the kiosk and registers it again.</li>
+</ul>
+<table>
+<tr><th style="width:36%">Setting</th><th>Advice</th></tr>
+<tr><td>Branch</td><td>Choose the branch the kiosk stands in; punches are checked against that branch's shift and opening time.</td></tr>
+<tr><td>Enable code-only attendance tab (HIGH RISK)</td><td>Keep <b>off</b>. Anyone could punch for someone else. Use only as a short emergency fallback.</td></tr>
+<tr><td>Allow unverified fingerprint bridge</td><td>Keep <b>off</b>. Only for an old bridge that cannot prove it was started by the kiosk.</td></tr>
+<tr><td>Clear Local Cache (Danger Zone)</td><td>Deletes punches not yet sent. Use only after a successful Sync and when your IT person asks.</td></tr>
+</table>
+<p>Kiosks keep recording when the internet is down and send the punches later. The <b>Synced</b> light is amber while punches are waiting.</p>
+
+<h2 id="bridge"><span class="num">D3</span>The fingerprint bridge on HR computers</h2>
+<p>HR staff enrol fingerprints from the browser (<span class="ui">Time &amp; Attendance</span> → <span class="ui">Biometric Devices &amp; Kiosks</span>). The browser reaches the USB reader through a small program, the <b>fingerprint bridge</b>, on the same PC. Without it the page stays on "Connecting…".</p>
+<figure><img src="../user-guide/shots/91-biometric-devices.png"><figcaption><b>Biometric Devices &amp; Kiosks</b> — Test Device, Enroll Biometrics and Mark Attendance tabs.</figcaption></figure>
+<ol class="steps">
+  <li>Plug in the reader and install its driver: DigitalPersona U.are.U 4500 (HID DigitalPersona driver) or SecuGen Hamster Pro (SecuGen USB driver). Device Manager must show it without a yellow mark.</li>
+  <li>Unzip <i>HRPayroll-Fingerprint-Bridge-&lt;number&gt;.zip</i>, right-click <span class="ui">Setup-Bridge.cmd</span> → <span class="ui">Run as administrator</span>.</li>
+  <li>Type the portal address exactly as in the browser's address bar (for example http://170.101.101.55:8080). Several addresses: separate with commas.</li>
+  <li>Wait for <i>Fingerprint bridge is installed</i>. Close every browser window, open it again and go to Biometric Devices: it should say <b>Connected</b>.</li>
+</ol>
+<ul>
+  <li>The bridge is installed in <i>C:\HRPayroll-Bridge</i> and starts at every Windows login. The kit number is in <i>C:\HRPayroll-Bridge\VERSION.txt</i>.</li>
+  <li>After moving the portal to https, run <span class="ui">Test-Bridge.cmd</span> as administrator: it offers to add the new address.</li>
+  <li>The bridge carries the DigitalPersona engine, so a U.are.U reader works without installing the SDK. When a U.are.U reader is found, SecuGen is not tried.</li>
+  <li>Remove it with <i>C:\HRPayroll-Bridge\Uninstall-Bridge.cmd</i> (as administrator).</li>
+</ul>
+
+<h2 id="mobile"><span class="num">D4</span>Mobile app and tablet kiosks</h2>
+<ul>
+  <li><b>Employees</b> sign in to the Android app with their own login (role Employee, linked to their employee record). They mark attendance with GPS inside the branch area, ask for leave and see payslips.</li>
+  <li><b>Branch area (geofence):</b> each branch has a latitude, longitude and radius in Master Data → Branches. Punches outside it are refused unless the employee has a mobile-duty authorisation.</li>
+  <li><b>Android tablet as a kiosk:</b> create a Kiosk Terminal login and sign in to the mobile app with it; the app opens in kiosk mode.</li>
+  <li>The app (version 2.0) is one build for every company: on first start the employee enters the company's connection code. It trusts a company certificate installed on the phone, so self-hosted HTTPS servers work.</li>
+</ul>
+<figure class="pair"><div><img src="../user-guide/shots/70-mobile-signin.png" style="max-height:80mm"></div><div><img src="../user-guide/shots/72-mobile-attend.png" style="max-height:80mm"></div><figcaption><b>Mobile app</b> — sign-in and marking attendance.</figcaption></figure>
+
+
+<div class="part"><div class="label">PART E</div><div class="title">Data, backups and audit</div>
+<div class="lead">Keeping copies of the data, restoring safely, and seeing who did what.</div></div>
+
+<h2 id="backup"><span class="num">E1</span>Backups inside the system</h2>
+<figure><img src="../user-guide/shots/60b-backup.png"><figcaption><b>Data Backup</b> (Setup &amp; Administration) — backup, restore and clean-up.</figcaption></figure>
+<ol class="steps">
+  <li>Open <span class="ui">Setup &amp; Administration</span> → <span class="ui">Data Backup</span>.</li>
+  <li>Click <span class="ui">Backup All Data</span>. A file <i>database-backup-…-full.json</i> is downloaded. It contains salaries and CNICs: store it encrypted and private.</li>
+  <li>To restore, click <span class="ui">Choose Backup File</span>, tick the lists, type <b>RESTORE</b> and click <span class="ui">Restore Backup</span>. Tick <span class="ui">Merge backup…</span> to add back only missing items.</li>
+</ol>
+<div class="box danger"><span class="t">Warning — Clear and Delete</span><p><span class="ui">Clear Operational Data</span> (type CLEANUP) and <span class="ui">Delete Selected Collections</span> (type DELETE) remove data permanently. A safety backup is taken first. Use them only with your IT person, for example to remove test data before go-live. Payroll runs, payslips and approval records can never be deleted.</p></div>
+
+<h2 id="server-backup"><span class="num">E2</span>Server backups (the full safety net)</h2>
+<p>The in-app backup covers the main lists. The <b>server backup</b> is a complete, encrypted copy of the database, including payslips, approval history and the audit log. Your IT person sets it up once:</p>
+<table>
+<tr><th style="width:22%">Server</th><th>How</th></tr>
+<tr><td>Linux / aaPanel</td><td>aaPanel → Cron → add a daily Shell task: <span class="kbd">sudo bash /root/hrpayroll-server.sh backup</span>. Files go to the app's <i>backups</i> folder (or BACKUP_DIR in .env). <span class="kbd">sudo bash /root/hrpayroll-server.sh update</span> also makes a backup before every update.</td></tr>
+<tr><td>Windows</td><td>The task <b>HR Payroll Nightly Backup</b> runs every night (01:30) and keeps the newest 14 files in <i>C:\HRPayrollData\backups</i>. Run one by hand with <i>C:\HRPayroll\tools\hrpayroll-backup.ps1</i>.</td></tr>
+<tr><td>Hosted by OneNet</td><td>OneNet runs the backups. Ask for a restore test once a year.</td></tr>
+</table>
+<div class="box important"><span class="t">Important — the backup key</span><p>Server backups are encrypted with <b>BACKUP_ENCRYPTION_KEY</b> from the server's .env file. Without it a backup cannot be restored. Keep a copy of the key <b>off</b> the server (for example in the company safe), and test a restore on a spare machine every few months.</p></div>
+
+<h2 id="audit"><span class="num">E3</span>Audit trail and reports</h2>
+<p>Every sign-in, change, approval, export and CSV download is written to the audit log. Administrators read it in <span class="ui">Reports</span> → <span class="ui">Audit Reports</span>.</p>
+<figure><img src="../user-guide/shots/94-reports-menu.png"><figcaption><b>Reports menu</b> — People &amp; Time, Pay &amp; Compliance and Control (device and audit reports, CyberAP archive).</figcaption></figure>
+<ul>
+  <li>Reports are read from the server when you open them, for any period, including imported history. Download as CSV (Excel) or print / save as PDF.</li>
+  <li><b>Data import (CyberAP)</b>: moving history from the old CyberAP system is described in the <i>CyberAP Data Migration Guide</i>. The Data Import screen appears only when OneNet allows it (section F1); switch it off again after go-live.</li>
+</ul>
+
+
+<div class="part"><div class="label">PART F</div><div class="title">Edition, licence and servers</div>
+<div class="lead">What OneNet controls, and where to find the installation and update instructions.</div></div>
+
+<h2 id="edition"><span class="num">F1</span>The edition (Full or Lite) and the vendor console</h2>
+<p>Each installation runs one <b>edition</b>, chosen by OneNet from the <b>vendor console</b>. The vendor console opens from the normal sign-in page with the login <b>onenet</b> and a password unique to your server. It shows <b>no customer data</b> — only the edition, licence and data-import switch.</p>
+<figure><img src="../user-guide/shots/92-vendor-console.png"><figcaption><b>OneNet vendor console</b> — Full compliance edition and its 15 features.</figcaption></figure>
+<table>
+<tr><th style="width:24%">Edition</th><th>What it includes</th></tr>
+<tr><td><b>Full compliance</b></td><td>FBR income-tax withholding, EOBI, provincial social security, provident fund, gratuity and final settlement, bank payroll, maker-checker approvals, mandatory employee e-mail, recruitment, performance, assets, loans, salary revisions, parallel-run reconciliation and the live payroll readiness checklist.</td></tr>
+<tr><td><b>Lite</b> (small business)</td><td>Attendance, leave, salaries, advances / loans, salary revisions and payslips. No FBR data, no EOBI or social security, cash payroll, one owner runs it all (no second approver needed).</td></tr>
+</table>
+<ul>
+  <li>OneNet can also switch single features on or off. Changes apply to every user, kiosk and phone at their next page load. No data is deleted; switching a feature back on restores its rules.</li>
+  <li>The vendor password is at least 16 characters and unique per server. The old date-based password is no longer accepted.</li>
+</ul>
+
+<h2 id="licence"><span class="num">F2</span>Licence and data import switch</h2>
+<figure><img src="../user-guide/shots/93-vendor-installation.png"><figcaption><b>Installation &amp; licence</b> tab of the vendor console.</figcaption></figure>
+<ul>
+  <li><b>Licence:</b> plan, expiry date, active staff limit and grace days. When the licence is suspended nobody can sign in, but kiosks keep recording attendance so no punches are lost.</li>
+  <li><b>Client data import:</b> allows your administrator to import legacy CyberAP data (Settings → Data Import). OneNet switches it off after go-live.</li>
+  <li>Hosted clients are managed from the OneNet Provider Console instead.</li>
+</ul>
+
+<h2 id="servers"><span class="num">F3</span>Installing, updating and moving the server</h2>
+<p>Installing is not part of this guide. Use the guide for your server:</p>
+<table>
+<tr><th style="width:30%">Server</th><th>Guide and main commands</th></tr>
+<tr><td>Ubuntu 24.04 with aaPanel</td><td><i>New-Client-Server-Setup-Guide.pdf</i>, chapter "Quick setup with hrpayroll-server.sh". Copy <i>deploy/hrpayroll-server.sh</i> to <i>/root</i> and run <span class="kbd">sudo bash /root/hrpayroll-server.sh setup</span>. Later: <span class="kbd">update</span>, <span class="kbd">check</span>, <span class="kbd">backup</span>, <span class="kbd">admin</span>, <span class="kbd">db</span>, <span class="kbd">key</span>, <span class="kbd">vendor</span>. After an update, restart the app in aaPanel → Website → Node project.</td></tr>
+<tr><td>Windows Server</td><td><i>HR-Payroll-Windows-Server-Guide.pdf</i>. Setup.cmd installs the app, an embedded PostgreSQL, the service, nightly backups and the tools in <i>C:\HRPayroll\tools</i> (Update, Backup, Restore, Status, Reset-AdminPassword, Enable-Https).</td></tr>
+<tr><td>Hosted by OneNet</td><td><i>OneNet-Provider-Console</i> guides (for OneNet staff).</td></tr>
+</table>
+
+
+<div class="part"><div class="label">PART G</div><div class="title">Checklists and problems</div>
+<div class="lead">Go-live, routine tasks and the problems administrators meet most.</div></div>
+
+<h2 id="golive"><span class="num">G1</span>Go-live checklist</h2>
+<ul class="checklist">
+  <li>Two Super Admins (or Settings users) exist; the first administrator's password is changed and both have MFA.</li>
+  <li>Statutory Config: tax slabs, EOBI, social security, minimum wage, leave days and gratuity rules proposed with a source reference and approved by the second person.</li>
+  <li>Company Options decided on purpose (Folio No. codes, medical % of basic, cash / cheque salaries, import rules, attendance policy) and approved.</li>
+  <li>Company, branches (with opening time and GPS area), departments, designations, wage types and holidays entered.</li>
+  <li>Employees entered with correct codes, salary split, payment method and bank details (IBAN checked against the bank letter).</li>
+  <li>Roles reviewed; payroll has separate preparer, approver and person who marks it paid.</li>
+  <li>Kiosks registered with setup codes; admin PIN set and written down; fingerprint bridge on HR PCs; fingerprints / faces enrolled.</li>
+  <li>Bank file template verified with a test batch at your bank.</li>
+  <li>Server backup scheduled, backup key stored off the server, one restore tested.</li>
+  <li>MFA_ENFORCE_PRIVILEGED switched on after every privileged user has MFA.</li>
+  <li>CyberAP data import switched off (if it was used).</li>
+</ul>
+
+<h2 id="routine"><span class="num">G2</span>Routine tasks</h2>
+<table>
+<tr><th style="width:20%">When</th><th>Task</th></tr>
+<tr><td>Daily</td><td>Check the dashboard: kiosks syncing, compliance alerts, pending approvals.</td></tr>
+<tr><td>Weekly</td><td>Download a <span class="ui">Backup All Data</span> file; check the server backup ran.</td></tr>
+<tr><td>Monthly</td><td>Switch off logins of people who left; review the audit report for unusual exports; check MFA status of new users.</td></tr>
+<tr><td>Every July</td><td>New Finance Act: propose and approve new tax slabs and rates before July payroll.</td></tr>
+<tr><td>Every few months</td><td>Test a restore on a spare machine; review roles and custom permissions.</td></tr>
+</table>
+
+<h2 id="problems"><span class="num">G3</span>Common problems</h2>
+<table>
+<tr><th style="width:38%">Problem or message</th><th>What to do</th></tr>
+<tr><td><i>Invalid email or password.</i></td><td>Check spelling and Caps Lock. Reset the password (section A2).</td></tr>
+<tr><td><i>Account is suspended. Contact your administrator.</i></td><td>The login is Inactive. Set Account Status to Active if the person should have access.</td></tr>
+<tr><td><i>MFA enrollment is required for this privileged account.</i></td><td>MFA_ENFORCE_PRIVILEGED is on and the person has no MFA. Switch it off briefly on the server, let them enrol, switch it on again.</td></tr>
+<tr><td>Approve &amp; apply is grey</td><td>You made the proposal. A different Settings user must approve.</td></tr>
+<tr><td><i>Record the official FBR / EOBI / provincial notification reference before approval.</i></td><td>Fill <span class="ui">Source of these rates</span> in Statutory Config, then approve again.</td></tr>
+<tr><td>Biometric page stays on "Connecting…"</td><td>Install or re-run the fingerprint bridge with the exact portal address (section D3); close and reopen the browser.</td></tr>
+<tr><td>Kiosk shows red Online light</td><td>Check the PC's internet and the server address in kiosk Settings. Punches are kept and sent later.</td></tr>
+<tr><td>Employee saved without bank details is refused</td><td>Either enter the bank account, or (if Company Options allows it) set the payment method to Cash or Cheque.</td></tr>
+<tr><td><i>Employee code (Folio No.) must contain digits only.</i></td><td>Folio No. codes are on (Company Options). Type digits only.</td></tr>
+<tr><td>"Paid by bank, but the bank account is missing" alert</td><td>The employee's payment method is Bank. Enter the bank details, or change the payment method to Cash or Cheque.</td></tr>
+</table>

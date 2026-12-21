@@ -1,0 +1,63 @@
+
+<div class="part"><div class="label">PART D</div><div class="title">Attendance devices</div>
+<div class="lead">Kiosk PCs and tablets at the entrance, fingerprint readers on HR computers, and the employee mobile app.</div>
+<ul><li>Registering kiosks with setup codes (D1)</li><li>The kiosk admin PIN and settings (D2)</li><li>The fingerprint bridge on HR PCs (D3)</li><li>Mobile app and tablet kiosks (D4)</li></ul></div>
+
+<h2 id="kiosks"><span class="num">D1</span>Registering kiosks with setup codes</h2>
+<p>Each kiosk records attendance under its own <b>Kiosk Terminal</b> account, which cannot open any other data. A setup code is the easiest way to register a Windows kiosk PC: nobody types a password on the kiosk.</p>
+<ol class="steps">
+  <li>Open <span class="ui">Users, Roles &amp; Permissions</span>. Under <span class="ui">KIOSK TERMINALS</span> → <span class="ui">Create a setup code</span>, type a label (for example "Head Office gate"), how many kiosks the code may register, and how long it is valid (default 3 days).</li>
+  <li>Click <span class="ui">Create setup code</span>. Copy the code <b>straight away</b> — it is shown only once.</li>
+  <li>On the kiosk PC: gear (Settings) → admin PIN → <span class="ui">Server Registration</span> → <span class="ui">Setup code</span>, paste the code, click <span class="ui">Register this kiosk</span>.</li>
+  <li>The kiosk appears in the list with its account name and last sync time.</li>
+</ol>
+<figure><img src="../user-guide/shots/91b-setup-code.png"><figcaption><b>A new setup code</b> — "shown only now: copy it before leaving this page".</figcaption></figure>
+<ul>
+  <li>On a Windows server running on plain http, the code already contains the server's address.</li>
+  <li>Cancelling a code later does not disconnect kiosks already registered with it.</li>
+  <li><b>Lost, stolen or replaced kiosk:</b> click <span class="ui">Disconnect</span> next to it. It stops syncing at once and must be registered again. Switching a kiosk account to Inactive disconnects every kiosk that uses it.</li>
+  <li>Administrator and HR accounts are refused on a kiosk, because kiosks are shared machines.</li>
+</ul>
+<figure><img src="../user-guide/shots/61b-kiosk-terminals.png"><figcaption><b>Kiosk terminals</b> list with last sync times and Disconnect buttons.</figcaption></figure>
+
+<h2 id="kiosk-pin"><span class="num">D2</span>The kiosk admin PIN and settings</h2>
+<figure><img src="../user-guide/shots/83-kiosk-settings.png"><figcaption><b>Kiosk Settings</b> — opened with the admin PIN.</figcaption></figure>
+<ul>
+  <li>The first person to open Settings sets a 6–12 digit <b>admin PIN</b>. Easy patterns such as 111111 or 123456 are refused. Keep it away from employees.</li>
+  <li>The PIN is needed to open or save Settings, Exit, Clear Local Cache, register the kiosk, remove the device key and test an IP camera.</li>
+  <li>After 5 wrong PINs the kiosk waits 30 seconds, doubling each time up to 15 minutes. Restarting does not clear the wait.</li>
+  <li>A forgotten PIN cannot be read back. Your IT person reinstalls or resets the kiosk and registers it again.</li>
+</ul>
+<table>
+<tr><th style="width:36%">Setting</th><th>Advice</th></tr>
+<tr><td>Branch</td><td>Choose the branch the kiosk stands in; punches are checked against that branch's shift and opening time.</td></tr>
+<tr><td>Enable code-only attendance tab (HIGH RISK)</td><td>Keep <b>off</b>. Anyone could punch for someone else. Use only as a short emergency fallback.</td></tr>
+<tr><td>Allow unverified fingerprint bridge</td><td>Keep <b>off</b>. Only for an old bridge that cannot prove it was started by the kiosk.</td></tr>
+<tr><td>Clear Local Cache (Danger Zone)</td><td>Deletes punches not yet sent. Use only after a successful Sync and when your IT person asks.</td></tr>
+</table>
+<p>Kiosks keep recording when the internet is down and send the punches later. The <b>Synced</b> light is amber while punches are waiting.</p>
+
+<h2 id="bridge"><span class="num">D3</span>The fingerprint bridge on HR computers</h2>
+<p>HR staff enrol fingerprints from the browser (<span class="ui">Time &amp; Attendance</span> → <span class="ui">Biometric Devices &amp; Kiosks</span>). The browser reaches the USB reader through a small program, the <b>fingerprint bridge</b>, on the same PC. Without it the page stays on "Connecting…".</p>
+<figure><img src="../user-guide/shots/91-biometric-devices.png"><figcaption><b>Biometric Devices &amp; Kiosks</b> — Test Device, Enroll Biometrics and Mark Attendance tabs.</figcaption></figure>
+<ol class="steps">
+  <li>Plug in the reader and install its driver: DigitalPersona U.are.U 4500 (HID DigitalPersona driver) or SecuGen Hamster Pro (SecuGen USB driver). Device Manager must show it without a yellow mark.</li>
+  <li>Unzip <i>HRPayroll-Fingerprint-Bridge-&lt;number&gt;.zip</i>, right-click <span class="ui">Setup-Bridge.cmd</span> → <span class="ui">Run as administrator</span>.</li>
+  <li>Type the portal address exactly as in the browser's address bar (for example http://170.101.101.55:8080). Several addresses: separate with commas.</li>
+  <li>Wait for <i>Fingerprint bridge is installed</i>. Close every browser window, open it again and go to Biometric Devices: it should say <b>Connected</b>.</li>
+</ol>
+<ul>
+  <li>The bridge is installed in <i>C:\HRPayroll-Bridge</i> and starts at every Windows login. The kit number is in <i>C:\HRPayroll-Bridge\VERSION.txt</i>.</li>
+  <li>After moving the portal to https, run <span class="ui">Test-Bridge.cmd</span> as administrator: it offers to add the new address.</li>
+  <li>The bridge carries the DigitalPersona engine, so a U.are.U reader works without installing the SDK. When a U.are.U reader is found, SecuGen is not tried.</li>
+  <li>Remove it with <i>C:\HRPayroll-Bridge\Uninstall-Bridge.cmd</i> (as administrator).</li>
+</ul>
+
+<h2 id="mobile"><span class="num">D4</span>Mobile app and tablet kiosks</h2>
+<ul>
+  <li><b>Employees</b> sign in to the Android app with their own login (role Employee, linked to their employee record). They mark attendance with GPS inside the branch area, ask for leave and see payslips.</li>
+  <li><b>Branch area (geofence):</b> each branch has a latitude, longitude and radius in Master Data → Branches. Punches outside it are refused unless the employee has a mobile-duty authorisation.</li>
+  <li><b>Android tablet as a kiosk:</b> create a Kiosk Terminal login and sign in to the mobile app with it; the app opens in kiosk mode.</li>
+  <li>The app (version 2.0) is one build for every company: on first start the employee enters the company's connection code. It trusts a company certificate installed on the phone, so self-hosted HTTPS servers work.</li>
+</ul>
+<figure class="pair"><div><img src="../user-guide/shots/70-mobile-signin.png" style="max-height:80mm"></div><div><img src="../user-guide/shots/72-mobile-attend.png" style="max-height:80mm"></div><figcaption><b>Mobile app</b> — sign-in and marking attendance.</figcaption></figure>

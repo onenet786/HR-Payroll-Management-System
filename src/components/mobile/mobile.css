@@ -1,0 +1,93 @@
+/* Employee self-service app (native Android + web). Scoped to .m-app so the HR portal is untouched. */
+.m-app {
+  --m-bg: #f4f7f6;
+  --m-surface: #ffffff;
+  --m-ink: #0f172a;
+  --m-ink-2: #334155;
+  --m-ink-3: #526070; /* AA on white and on --m-bg */
+  --m-line: #e2e8e6;
+  --m-brand: #047857;
+  --m-brand-strong: #065f46;
+  --m-brand-soft: #d1fae5;
+  --m-header-from: #053b3a;
+  --m-header-to: #047857;
+  background: var(--m-bg);
+  color: var(--m-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+.m-app .m-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.m-app .m-urdu,
+.m-app [dir="rtl"] {
+  font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.9;
+}
+/* Digits and Latin words inside Urdu blocks stay in Inter (Nastaliq fonts have no Latin glyphs). */
+.m-app [dir="rtl"] .m-num,
+.m-app [dir="rtl"] .m-latin,
+.m-app .m-urdu .m-num,
+.m-app .m-latin { font-family: var(--font-sans); line-height: 1.35; }
+
+/* Deep brand header: soft light bloom + faint diagonal weave for depth. */
+.m-app .m-header {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 55%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 14px),
+    linear-gradient(160deg, var(--m-header-from) 0%, #075e54 55%, var(--m-header-to) 100%);
+  color: #fff;
+  /* Unlayered, so it beats Tailwind's pt-* utilities: keep the design padding AND clear the status bar. */
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--m-header-pt, 16px));
+}
+
+.m-app .m-card {
+  background: var(--m-surface);
+  border-radius: 22px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px -8px rgba(15, 23, 42, 0.12);
+}
+
+.m-app .m-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 -1px 0 var(--m-line), 0 -8px 24px -12px rgba(15, 23, 42, 0.18);
+}
+
+/* Inputs: 48px targets, 16px text so Android/iOS do not zoom on focus. */
+.m-app .m-field {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid #cfd8d5;
+  background: #fff;
+  padding: 11px 14px;
+  font-size: 16px;
+  color: var(--m-ink);
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.m-app .m-field::placeholder { color: #7b8794; }
+.m-app .m-field:focus { border-color: var(--m-brand); box-shadow: 0 0 0 4px rgba(4, 120, 87, 0.16); }
+.m-app .m-label { display: block; font-size: 13px; font-weight: 600; color: var(--m-ink-2); margin-bottom: 6px; }
+
+.m-app .m-press { transition: transform .12s ease, box-shadow .15s ease, background-color .15s ease; }
+.m-app .m-press:active:not(:disabled) { transform: scale(0.97); }
+.m-app :focus-visible { outline: 3px solid #34d399; outline-offset: 2px; }
+
+.m-app .m-scroll { scrollbar-width: none; }
+.m-app .m-scroll::-webkit-scrollbar { display: none; }
+
+/* Start/Finish Day button: a soft breathing halo invites the twice-a-day tap. */
+@keyframes m-halo {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45), 0 10px 24px -8px rgba(4, 120, 87, 0.7); }
+  70% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0), 0 10px 24px -8px rgba(4, 120, 87, 0.7); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0), 0 10px 24px -8px rgba(4, 120, 87, 0.7); }
+}
+.m-app .m-halo { animation: m-halo 2.6s ease-out infinite; }
+@keyframes m-scanline { 0% { top: 8%; } 50% { top: 88%; } 100% { top: 8%; } }
+.m-app .m-scanline { animation: m-scanline 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .m-app .m-halo, .m-app .m-scanline { animation: none; }
+}

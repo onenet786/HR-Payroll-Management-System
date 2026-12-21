@@ -1,0 +1,121 @@
+
+<div class="part"><div class="label">PART B</div><div class="title">Features by area</div>
+<div class="lead">Each table lists what a feature does, who uses it, and any limits or requirements. Features marked <span class="pill">Full</span> are only in the Full compliance edition; <span class="pill">Option</span> means a Company Option that is off until switched on.</div></div>
+
+<h2 id="f-security"><span class="num">B1</span>Sign-in, roles and security</h2>
+<table class="feat">
+<tr><th>Feature</th><th>What it does</th><th>For whom</th><th>Limits / requirements</th></tr>
+<tr><td>Sign-in</td><td>E-mail or user name plus password; "Remember me for 5 days"; company name and branding on the page.</td><td>Everyone</td><td>Password at least 12 characters; 30 attempts per minute.</td></tr>
+<tr><td>Two-step verification (MFA)</td><td>Authenticator app (QR code) or e-mail code; trusted devices; "Stop trusting my devices".</td><td>All staff; required for privileged roles</td><td>Enforced at sign-in when the server has MFA_ENFORCE_PRIVILEGED=true.</td></tr>
+<tr><td>MFA recovery</td><td>Controlled reset for a lost phone, raised by one administrator and approved by another.</td><td>Administrators</td><td>Two different administrators.</td></tr>
+<tr><td>Roles and permissions</td><td>Five standard roles plus custom roles; nine permissions (Dashboard, Employees, Attendance, Mobile duty, Leaves, Payroll, Settings, Users &amp; roles, Use kiosk, plus Data import).</td><td>Super Admin</td><td>Super Admin, Employee and Kiosk Terminal roles are fixed.</td></tr>
+<tr><td>User accounts</td><td>Create, edit, deactivate, link to an employee, reset password, erase personal data on request.</td><td>Administrators</td><td>One login per employee. Passwords are never e-mailed.</td></tr>
+<tr><td>Sessions</td><td>30 minutes idle, 12 hours maximum; all sessions end after a password change.</td><td>Everyone</td><td>—</td></tr>
+<tr><td>Maker-checker</td><td>Second-person approval for settings, payroll, adjustments, revisions, lifecycle changes, leave and attendance corrections.</td><td>All approvers</td><td><span class="pill">Full</span> Off in the Lite edition.</td></tr>
+<tr><td>Audit log</td><td>Records sign-ins, changes, approvals and every CSV export.</td><td>Administrators, auditors</td><td>Read in Reports → Audit Reports.</td></tr>
+</table>
+<figure><img src="../user-guide/shots/61c-roles.png"><figcaption><b>Roles &amp; permissions</b> table.</figcaption></figure>
+
+<h2 id="f-setup"><span class="num">B2</span>Company set-up and rules</h2>
+<table class="feat">
+<tr><th>Feature</th><th>What it does</th><th>For whom</th><th>Limits / requirements</th></tr>
+<tr><td>Statutory Config</td><td>Income-tax slabs, medical exemption, surcharge, EOBI, provincial social security, minimum wage, leave entitlements, factory vs shop rules, gratuity and settlement rules, alert limits, accounting codes.</td><td>Administrators, payroll</td><td>Changes are proposals until a second person approves; a source reference is required.</td></tr>
+<tr><td>Bank and return templates</td><td>Layouts for HBL, UBL, Meezan, MCB, Bank Alfalah, Allied, Standard Chartered, EOBI and social-security files; copy, edit and preview.</td><td>Payroll, administrators</td><td>Mark verified only after the bank accepts a test batch.</td></tr>
+<tr><td>Company &amp; Master Data</td><td>Legal details and registrations (NTN, EOBI, PESSI / SESSI), branches with opening times and GPS area, departments, designations, wage types, zones and UC / towns.</td><td>Administrators, HR</td><td>Needed before adding employees.</td></tr>
+<tr><td>Holiday calendar</td><td>Public and company holidays used by attendance and payroll.</td><td>HR</td><td>—</td></tr>
+<tr><td>Company Options &amp; attendance policy</td><td>Late / half-day / absence rules, fines and rewards, kiosk exit buttons, Salary Unpaid / Paid register, full allowance catalogue, position on registers, company presets.</td><td>Administrators</td><td><span class="pill">Option</span> All off by default; approved like Statutory Config.</td></tr>
+<tr><td>Employee code = Folio No.</td><td>Employee codes typed by hand as numbers, optionally with a fixed number of digits; checked in the browser and on the server.</td><td>HR</td><td><span class="pill">Option</span> Existing codes are not renumbered.</td></tr>
+<tr><td>Medical % of basic</td><td>Medical allowance as a percentage of basic; house rent and conveyance either kept (package grows) or sharing the rest 3 : 1 (same gross).</td><td>HR, payroll</td><td><span class="pill">Option</span> New salary splits only; existing staff change through a salary revision.</td></tr>
+<tr><td>Bank account not mandatory</td><td>Salary Payment Method per employee: Bank, Cash or Cheque (Cash by default); bank details only for Bank.</td><td>HR, payroll</td><td><span class="pill">Option</span> Bank advice and alerts cover bank-paid staff only.</td></tr>
+</table>
+<figure><img src="../user-guide/shots/21e-company-options-rules.png"><figcaption><b>Employee and salary rules</b> in Company Options.</figcaption></figure>
+
+<h2 id="f-people"><span class="num">B3</span>People</h2>
+<table class="feat">
+<tr><th>Feature</th><th>What it does</th><th>For whom</th><th>Limits / requirements</th></tr>
+<tr><td>Employee Directory</td><td>Full employee record: personal details, CNIC with check, shift and grace, Ramadan and Friday timings, salary split with tax estimate, take-home mode, bank and IBAN check, EOBI, tax, PF and gratuity flags, photo.</td><td>HR</td><td>Added one by one (no bulk employee import). Email required in Full edition.</td></tr>
+<tr><td>Expiry warnings</td><td>CNIC, contract, probation, driving licence, certificates, work permit — warned 60–90 days ahead.</td><td>HR</td><td>Dates must be entered.</td></tr>
+<tr><td>Document vault</td><td>Private storage of CNIC copies, contracts, letters, certificates and CVs per employee.</td><td>HR</td><td>—</td></tr>
+<tr><td>Employee Lifecycle</td><td>Probation confirmation / extension, transfer, promotion, resignation, termination; onboarding checklist; letters.</td><td>HR (two people)</td><td>Second person approves before the record changes.</td></tr>
+<tr><td>Exit clearance &amp; settlement</td><td>Estimate of gratuity, leave encashment and notice pay at separation.</td><td>HR, payroll</td><td><span class="pill">Full</span> Gratuity.</td></tr>
+<tr><td>Recruitment</td><td>Job postings, applicant pipeline, interviews, offers, "Onboard as employee".</td><td>HR</td><td><span class="pill">Full</span></td></tr>
+<tr><td>Performance</td><td>Reviews with KPI scoring and appraisal cycles.</td><td>HR, managers</td><td><span class="pill">Full</span></td></tr>
+<tr><td>Asset management</td><td>Company assets issued to staff and returned at exit clearance.</td><td>HR, admin</td><td><span class="pill">Full</span></td></tr>
+</table>
+<figure><img src="../user-guide/shots/30-employees.png"><figcaption><b>Employee Directory.</b></figcaption></figure>
+
+<h2 id="f-time"><span class="num">B4</span>Time, attendance and leave</h2>
+<table class="feat">
+<tr><th>Feature</th><th>What it does</th><th>For whom</th><th>Limits / requirements</th></tr>
+<tr><td>Biometric enrolment</td><td>Fingerprints through the USB reader and faces with a 5-picture liveness check, from the HR office PC.</td><td>HR</td><td>Fingerprint bridge on the PC; DigitalPersona U.are.U 4500 or SecuGen Hamster Pro reader; webcam for faces.</td></tr>
+<tr><td>Attendance register</td><td>Daily status (present, late, half day, absent, leave, holiday), overtime, review queue for weak matches, GPS outside area, impossible travel, manual entries and correction requests.</td><td>HR, attendance staff</td><td>—</td></tr>
+<tr><td>Regularisation</td><td>Employee asks to correct a punch; a reviewer approves with evidence; missing punch-out can be completed with a reason.</td><td>Employees, HR</td><td>Reason of at least 10 characters.</td></tr>
+<tr><td>Mobile duty</td><td>Permission for field staff to punch outside the branch area for given dates.</td><td>HR</td><td>Mobile duty permission.</td></tr>
+<tr><td>Locked (certified) register</td><td>At month end payroll locks the register; payroll uses only the locked version; reopening needs a reason.</td><td>Payroll, HR</td><td>Cannot be locked while items wait for review.</td></tr>
+<tr><td>Leave management</td><td>Annual, casual, sick, maternity, paternity, Hajj and unpaid leave with balances, approval and registers.</td><td>Employees, HR</td><td>Entitlements from Statutory Config.</td></tr>
+</table>
+<figure><img src="../user-guide/shots/42e-registers.png"><figcaption><b>Attendance registers</b> by month.</figcaption></figure>
+
+<h2 id="f-payroll"><span class="num">B5</span>Payroll</h2>
+<table class="feat">
+<tr><th>Feature</th><th>What it does</th><th>For whom</th><th>Limits / requirements</th></tr>
+<tr><td>Loans and advances</td><td>Requests, approval, monthly instalments, balance reduced when payroll is disbursed.</td><td>Payroll</td><td>—</td></tr>
+<tr><td>Salary revisions</td><td>Increments, promotions, market corrections; back-dated arrears calculated once per paid month.</td><td>Payroll, HR</td><td>Second-person approval.</td></tr>
+<tr><td>One-time adjustments</td><td>Bonus, commission, arrears, reimbursement, deduction, tax adjustment (plus an extended catalogue as an option), taxable or not.</td><td>Payroll</td><td>Each item is approved by another payroll user and paid once.</td></tr>
+<tr><td>Import from Excel / CSV</td><td>Bonus, Reward, Commission and Tip lines from .xlsx or .csv with a template, line-by-line errors, preview and totals; repeated rows added together or refused.</td><td>Payroll</td><td>Four types only; old .xls not read; taxable unless the Company Option says otherwise.</td></tr>
+<tr><td>Payroll run</td><td>Preflight checks (CNIC, IBAN, minimum wage, zero pay…), calculation with annualised FBR tax, EOBI, social security, PF, loans, fines; Draft → Approved → Disbursed; cancel with reason; supplementary runs.</td><td>Payroll (preparer, approver)</td><td>Register for the month must be locked. Approver cannot be the preparer, nor mark it paid.</td></tr>
+<tr><td>Bank advice</td><td>Bank file from a verified template with value date and batch reference; holds bank-paid staff only when cash / cheque is allowed.</td><td>Payroll</td><td><span class="pill">Full</span> Upload and authorise in the bank's own portal.</td></tr>
+<tr><td>Cash / cheque list</td><td>CSV of cash and cheque salaries with a signature column; an all-cash run is disbursed without a bank file.</td><td>Payroll, cashier</td><td><span class="pill">Option</span> Bank account not mandatory.</td></tr>
+<tr><td>Payslips</td><td>English or English + Urdu payslip, PDF and print; e-mail payslips; SMS / WhatsApp "salary processed" alerts; payslips in the mobile app.</td><td>Payroll, employees</td><td>E-mail, SMS and WhatsApp need server set-up.</td></tr>
+<tr><td>Statutory files</td><td>FBR withholding CSV, EOBI return and upload file, provincial social-security files, FBR deposit (CPR) record.</td><td>Payroll</td><td><span class="pill">Full</span></td></tr>
+<tr><td>Accounting journal</td><td>Balanced journal CSV with your chart of accounts; reversal journal for a cancelled approved run.</td><td>Finance</td><td>Account codes in Statutory Config.</td></tr>
+<tr><td>Gratuity &amp; final settlement</td><td>Gratuity, leave encashment, notice pay and pending salary at separation; approval and payment.</td><td>Payroll, HR</td><td><span class="pill">Full</span></td></tr>
+<tr><td>Parallel run</td><td>Compares a month with your old payroll from a CSV and lists differences.</td><td>Payroll</td><td><span class="pill">Full</span> Used before go-live.</td></tr>
+</table>
+<figure><img src="../user-guide/shots/52k-import-preview.png"><figcaption><b>Import preview</b> for bonus, reward and commission lines.</figcaption></figure>
+<figure><img src="../user-guide/shots/52m-bank-advice-cash.png"><figcaption><b>Bank advice</b> with the cash / cheque line.</figcaption></figure>
+
+<h2 id="f-reports"><span class="num">B6</span>Dashboard, search and reports</h2>
+<table class="feat">
+<tr><th>Feature</th><th>What it does</th><th>For whom</th><th>Limits / requirements</th></tr>
+<tr><td>Operations Dashboard</td><td>12-step progress bar, live payroll readiness checks, compliance alerts, HR KPIs (headcount, attrition, attendance rate, vacancies, wage bill), pending approvals.</td><td>All staff</td><td>Readiness checklist in Full edition.</td></tr>
+<tr><td>Global search (Ctrl+K)</td><td>Find a person, payslip, page or setting from anywhere.</td><td>All staff</td><td>—</td></tr>
+<tr><td>Notifications</td><td>Bell and Notifications Center for approvals, disbursements and alerts.</td><td>All users</td><td>—</td></tr>
+<tr><td>Urdu interface</td><td>اردو button switches menus and labels to Urdu.</td><td>All users</td><td>—</td></tr>
+<tr><td>Reports (35 reports in 8 groups)</td><td>Employees (directory, headcount, joiners and leavers, missing data, expiries); Attendance (daily, muster roll, summary, late, overtime, absentees, missing punch-out, detailed log, mobile duty); Payroll (register, payslip history, bank transfer sheet, cost by group, loans, revisions, settlements); Statutory (tax per employee and per month, EOBI, social security); Leave (register, taken, balances); Devices (kiosks, punches by method, enrolment); Audit (audit log, sign-ins, import runs); CyberAP archive.</td><td>HR, payroll, auditors</td><td>CSV (Excel) or print / PDF. Every CSV download is audited.</td></tr>
+</table>
+<figure><img src="../user-guide/shots/94b-payroll-reports.png"><figcaption><b>Payroll reports.</b></figcaption></figure>
+
+<h2 id="f-mobile"><span class="num">B7</span>Employee mobile app</h2>
+<table class="feat">
+<tr><th>Feature</th><th>What it does</th><th>For whom</th><th>Limits / requirements</th></tr>
+<tr><td>Attendance</td><td>Punch in and out with a face check and GPS inside the branch area (or anywhere with mobile duty).</td><td>Employees</td><td>Android phone; location and camera permission; linked employee login.</td></tr>
+<tr><td>Corrections</td><td>Ask to regularise a missed or wrong punch.</td><td>Employees</td><td>Approved by HR.</td></tr>
+<tr><td>Leave</td><td>Apply for leave and see balances and status.</td><td>Employees</td><td>—</td></tr>
+<tr><td>Payslips</td><td>Disbursed payslips in English or Urdu.</td><td>Employees</td><td>Shown after the run is Disbursed.</td></tr>
+<tr><td>Tablet kiosk mode</td><td>A tablet signed in with a Kiosk Terminal account works as a shared kiosk.</td><td>Branches</td><td>Kiosk Terminal login.</td></tr>
+</table>
+<figure class="pair"><div><img src="../user-guide/shots/71-mobile-home.png" style="max-height:78mm"></div><div><img src="../user-guide/shots/74-mobile-leave.png" style="max-height:78mm"></div><div><img src="../user-guide/shots/75-mobile-payslip.png" style="max-height:78mm"></div><figcaption><b>Mobile app</b> — home dashboard, leave and payslip.</figcaption></figure>
+
+<h2 id="f-kiosk"><span class="num">B8</span>Attendance kiosk</h2>
+<table class="feat">
+<tr><th>Feature</th><th>What it does</th><th>For whom</th><th>Limits / requirements</th></tr>
+<tr><td>Face and fingerprint punching</td><td>Recognises enrolled faces (one or several people in view) and fingerprints; shows the name and status.</td><td>Employees at the entrance</td><td>Windows 10/11 PC with webcam and / or USB reader, or Android tablet.</td></tr>
+<tr><td>Offline working</td><td>Keeps punches when the internet is down and sends them later (up to 8 days old).</td><td>Branches</td><td>—</td></tr>
+<tr><td>Locked kiosk window</td><td>No menus, shortcuts or other web pages; exits only with the admin PIN.</td><td>IT</td><td>PIN of 6–12 digits; lock-out after wrong PINs.</td></tr>
+<tr><td>Setup-code registration</td><td>Registers a kiosk with a one-time code, no password typed on the kiosk.</td><td>Administrators</td><td>Code shown once; expires.</td></tr>
+<tr><td>Code-only fallback</td><td>Punch by typing an employee code.</td><td>Emergency only</td><td>High risk; off by default; recorded as code punches.</td></tr>
+</table>
+<figure><img src="../user-guide/shots/80-kiosk-fingerprint.png"><figcaption><b>Kiosk</b> recording a fingerprint punch.</figcaption></figure>
+
+<h2 id="f-admin"><span class="num">B9</span>Administration, data and installation</h2>
+<table class="feat">
+<tr><th>Feature</th><th>What it does</th><th>For whom</th><th>Limits / requirements</th></tr>
+<tr><td>Data Backup</td><td>Download all or selected lists; restore or merge; clean-up of test data with safety backup.</td><td>Administrators</td><td>Payroll runs and payslips can never be deleted.</td></tr>
+<tr><td>Server backups</td><td>Encrypted database backups: aaPanel Cron command or Windows nightly task.</td><td>IT</td><td>Backup key kept off the server.</td></tr>
+<tr><td>CyberAP data import</td><td>Moves employees, attendance and payroll history from the legacy CyberAP (SQL Server) system; archive reports.</td><td>Administrators</td><td>Switched on by OneNet for the migration only.</td></tr>
+<tr><td>Editions</td><td>Full compliance or Lite (small business), plus single feature switches, set by OneNet.</td><td>OneNet</td><td>Vendor console password per server.</td></tr>
+<tr><td>Licence</td><td>Plan, expiry, staff limit, grace days, suspension (kiosks keep recording).</td><td>OneNet</td><td>—</td></tr>
+<tr><td>Installation options</td><td>Linux with aaPanel (one script), Windows Server package with embedded PostgreSQL, or hosted by OneNet (Provider Console).</td><td>IT, OneNet</td><td>See the hosting guides.</td></tr>
+<tr><td>Guides and video tutorials</td><td>User, admin, features, use-case and test-case guides; narrated English and Urdu video chapters.</td><td>Everyone</td><td>—</td></tr>
+</table>

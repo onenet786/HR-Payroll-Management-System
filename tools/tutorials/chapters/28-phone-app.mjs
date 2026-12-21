@@ -169,6 +169,7 @@ export default {
         ur: 'پھر ثابت کریں کہ یہ آپ ہی ہیں: سامنے والے کیمرے سے چہرے کی تصدیق کریں، یا فون کا فنگر پرنٹ استعمال کریں۔ آپ کی جی پی ایس لوکیشن (100 میٹر کے اندر) بھی ساتھ بھیجی جاتی ہے۔',
       },
       do: async h => {
+        await h.click(inApp(f => f.getByRole('button', { name: /Continue to verification/ })), { after: 900 });
         await h.point(inApp(f => f.getByRole('button', { name: /Verify Face/ })), { hold: 1200 });
         await h.point(inApp(f => f.getByRole('button', { name: /Biometric/ })), { hold: 1000 });
       },
@@ -193,7 +194,7 @@ export default {
       do: async h => {
         await h.click(inApp(f => f.getByRole('button', { name: 'Record Next Action' })), { after: 1200 });
         await scrollApp(h, 4000);
-        await h.point(inApp(f => f.getByText(/MISSED PUNCH\? REGULARIZE/i)), { hold: 1200 });
+        await h.click(inApp(f => f.getByRole('button', { name: /Missed Punch\? Regularize/i })), { after: 900 });
         await h.point(inApp(f => f.getByRole('button', { name: 'File Regularization' })), { hold: 1200 });
       },
     },
@@ -213,8 +214,8 @@ export default {
         ur: 'درخواست دینے کے لیے چھٹی کی قسم، پہلا اور آخری دن منتخب کریں اور وجہ لکھیں۔ پھر "Submit Leave Request" پر ٹیپ کریں، ایچ آر کو اطلاع ہو جاتی ہے۔',
       },
       do: async h => {
-        await scrollApp(h, 330);
-        await h.select(inApp(f => f.locator('select').first()), 'Casual Leave (Paid)');
+        await h.click(inApp(f => f.getByRole('button', { name: 'Apply for leave' })), { after: 900 });
+        await h.select(inApp(f => f.getByLabel('Leave type')), 'Casual Leave (Paid)');
         await h.fill(inApp(f => f.getByPlaceholder(/Describe your reason/)), 'Family wedding in Faisalabad', { delay: 30 });
         await h.point(inApp(f => f.getByRole('button', { name: 'Submit Leave Request' })), { hold: 1200 });
       },
@@ -230,7 +231,7 @@ export default {
       },
       do: async h => {
         await h.click(inApp(f => f.getByText('Payslip', { exact: true })), { after: 1200 });
-        await h.point(inApp(f => f.locator('select').first()), { hold: 900 });
+        await h.point(inApp(f => f.getByRole('region', { name: 'Choose pay period' })), { hold: 900 });
         await h.point(inApp(f => f.getByText('Net Take-Home')), { hold: 1500 });
       },
     },

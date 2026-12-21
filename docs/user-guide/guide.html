@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HR, Payroll &amp; Attendance System — Complete User Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink: #1f2937; --muted: #5b6574; --line: #d9dee5; --brand: #047857; --brand-soft: #ecfdf5; --warn: #b45309; --warn-soft: #fffbeb; --bad: #b91c1c; --bad-soft: #fef2f2; --info: #1d4ed8; --info-soft: #eff6ff; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Segoe UI", "Noto Sans", Arial, sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.55; background: #fff; }
+  h1, h2, h3, h4 { color: #0f172a; line-height: 1.25; }
+  h2 { font-size: 19pt; margin: 0 0 10pt; padding-bottom: 6pt; border-bottom: 3px solid var(--brand); break-before: page; }
+  h2 .num { color: var(--brand); margin-right: 6pt; }
+  h3 { font-size: 13.5pt; margin: 18pt 0 6pt; break-after: avoid; }
+  h4 { font-size: 11.2pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 20pt; }
+  li { margin: 0 0 3pt; }
+  ol.steps { counter-reset: step; list-style: none; padding-left: 0; }
+  ol.steps > li { counter-increment: step; position: relative; padding-left: 27pt; margin-bottom: 5pt; }
+  ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18pt; height: 18pt; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
+  .ui { font-weight: 700; color: #0b3b2e; background: #eef6f2; border: 1px solid #cfe6db; border-radius: 3pt; padding: 0 3pt; white-space: nowrap; }
+  .msg { font-style: italic; color: #374151; }
+  .box { border-radius: 5pt; padding: 8pt 11pt; margin: 9pt 0; border-left: 4pt solid; break-inside: avoid; }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+  .box .t { font-weight: 800; display: block; margin-bottom: 2pt; }
+  .tip { background: var(--brand-soft); border-color: var(--brand); }
+  .tip .t { color: var(--brand); }
+  .important { background: var(--warn-soft); border-color: #d97706; }
+  .important .t { color: var(--warn); }
+  .danger { background: var(--bad-soft); border-color: var(--bad); }
+  .danger .t { color: var(--bad); }
+  .note { background: var(--info-soft); border-color: var(--info); }
+  .note .t { color: var(--info); }
+  figure { margin: 10pt 0 12pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 96mm; border: 1px solid var(--line); border-radius: 4pt; box-shadow: 0 1pt 4pt rgba(0,0,0,.08); }
+  figure.phone img { max-height: 104mm; }
+  figure.pair { display: flex; flex-wrap: wrap; gap: 10pt; justify-content: center; }
+  figure.pair > div { flex: 0 0 auto; }
+  figcaption { font-size: 9pt; color: var(--muted); margin-top: 4pt; }
+  figcaption b { color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.6pt; break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; }
+  tr { break-inside: avoid; }
+  .part { break-before: page; height: 240mm; display: flex; flex-direction: column; justify-content: center; padding: 0 10mm; }
+  .part .label { color: var(--brand); font-weight: 800; letter-spacing: 2pt; font-size: 12pt; }
+  .part .title { font-size: 32pt; font-weight: 800; margin: 6pt 0 10pt; color: #0f172a; }
+  .part .lead { font-size: 12pt; color: var(--muted); max-width: 140mm; }
+  .part ul { font-size: 11pt; color: var(--ink); margin-top: 12pt; }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; padding: 12mm 6mm; background: linear-gradient(160deg, #052e25 0%, #064e3b 55%, #047857 100%); color: #fff; border-radius: 6pt; }
+  .cover h1 { color: #fff; font-size: 34pt; margin: 0; line-height: 1.1; }
+  .cover .sub { font-size: 14pt; color: #a7f3d0; margin-top: 10pt; }
+  .cover .meta { font-size: 10.5pt; color: #d1fae5; }
+  .cover .badge { display: inline-block; border: 1px solid #6ee7b7; color: #6ee7b7; border-radius: 20pt; padding: 3pt 10pt; font-size: 9pt; letter-spacing: 1.5pt; font-weight: 700; }
+  .cover .apps { display: flex; gap: 8pt; margin-top: 14pt; }
+  .cover .apps div { flex: 1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 6pt; padding: 8pt 10pt; font-size: 9.5pt; }
+  .cover .apps b { display: block; font-size: 11pt; color: #fff; margin-bottom: 2pt; }
+  .toc { break-before: page; }
+  .toc h1 { font-size: 22pt; border-bottom: 3px solid var(--brand); padding-bottom: 6pt; }
+  .toc ol { list-style: none; padding: 0; columns: 2; column-gap: 12mm; font-size: 10pt; }
+  .toc li { margin: 0 0 2.5pt; break-inside: avoid; }
+  .toc li.part-row { font-weight: 800; color: var(--brand); margin-top: 7pt; }
+  .toc li.sub { padding-left: 10pt; color: #374151; display: flex; justify-content: space-between; gap: 6pt; }
+  .toc .pg { color: var(--brand); font-weight: 700; white-space: nowrap; }
+  .toc a { color: inherit; text-decoration: none; }
+  .kbd { font-family: Consolas, monospace; border: 1px solid #b6bec9; border-bottom-width: 2px; border-radius: 3pt; padding: 0 3pt; font-size: 9pt; background: #f8fafc; }
+  .flow { display: flex; flex-wrap: wrap; gap: 4pt; align-items: center; margin: 8pt 0 10pt; font-size: 9.3pt; }
+  .flow span.s { background: #f1f5f9; border: 1px solid var(--line); border-radius: 4pt; padding: 4pt 7pt; font-weight: 700; }
+  .flow span.a { color: var(--brand); font-weight: 800; }
+  .checklist li { list-style: none; position: relative; padding-left: 16pt; }
+  .checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--brand); font-weight: 800; }
+  .small { font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <span class="badge">COMPLETE USER GUIDE · A TO Z</span>
+    <h1 style="margin-top:14pt">HR, Payroll &amp;<br>Attendance System</h1>
+    <div class="sub">Step-by-step instructions for everyone who uses it — written in plain language, with pictures of every screen.</div>
+    <div class="apps">
+      <div><b>Web portal</b>For HR, payroll and administrators, in any web browser.</div>
+      <div><b>Mobile app</b>For employees on Android phones: attendance, leave and payslips.</div>
+      <div><b>Attendance kiosk</b>For the entrance: Windows PC or tablet with face and fingerprint.</div>
+    </div>
+  </div>
+  <div class="meta">
+    Guide edition: 22-Dec-2026 · Kiosk app version 1.0.2 and later<br>
+    All names, codes and amounts in the pictures belong to an imaginary company ("Demo Textiles") and are examples only.
+  </div>
+</section>
+
+<section class="toc">
+  <h1>Contents</h1>
+  <ol><li class="part-row">PART A — Getting started</li><li class="sub"><a href="#how-to-use">A1 &nbsp;How to use this guide</a><span class="pg">4</span></li><li class="sub"><a href="#what-it-does">A2 &nbsp;What the system does</a><span class="pg">5</span></li><li class="sub"><a href="#who-does-what">A3 &nbsp;Who does what (roles)</a><span class="pg">7</span></li><li class="sub"><a href="#first-setup">A4 &nbsp;First-time setup of a brand-new system</a><span class="pg">9</span></li><li class="sub"><a href="#sign-in">A5 &nbsp;Signing in and signing out</a><span class="pg">10</span></li><li class="sub"><a href="#mfa">A6 &nbsp;Protecting your account (two-step verification / MFA)</a><span class="pg">13</span></li><li class="sub"><a href="#find-your-way">A7 &nbsp;Finding your way around the web portal</a><span class="pg">15</span></li><li class="sub"><a href="#dashboard">A8 &nbsp;The Operations Dashboard — your daily starting point</a><span class="pg">19</span></li><li class="part-row">PART B — One-time setup</li><li class="sub"><a href="#statutory">B1 &nbsp;Legal rates and company rules — 1. Statutory Config</a><span class="pg">23</span></li><li class="sub"><a href="#company">B2 &nbsp;Your company — 2. Company &amp; Master Data</a><span class="pg">28</span></li><li class="sub"><a href="#master-data">B3 &nbsp;Branches, departments, designations and wage types — Master Data</a><span class="pg">29</span></li><li class="sub"><a href="#holidays">B4 &nbsp;Public holidays — 4. Holiday Calendar</a><span class="pg">31</span></li><li class="sub"><a href="#users">B5 &nbsp;Logins, roles and kiosks — User Management</a><span class="pg">33</span></li><li class="sub"><a href="#company-options">B6 &nbsp;Employee and salary rules — Company Options</a><span class="pg">37</span></li><li class="part-row">PART C — People</li><li class="sub"><a href="#employees">C1 &nbsp;Employee records — 3. Employee Directory</a><span class="pg">45</span></li><li class="sub"><a href="#lifecycle">C2 &nbsp;Career changes — 12. Employee Lifecycle</a><span class="pg">51</span></li><li class="sub"><a href="#recruitment">C3 &nbsp;Recruitment</a><span class="pg">53</span></li><li class="sub"><a href="#performance">C4 &nbsp;Performance reviews</a><span class="pg">55</span></li><li class="sub"><a href="#assets">C5 &nbsp;Company assets</a><span class="pg">56</span></li><li class="part-row">PART D — Time &amp; attendance</li><li class="sub"><a href="#attendance-flow">D1 &nbsp;How attendance becomes pay</a><span class="pg">58</span></li><li class="sub"><a href="#biometric">D2 &nbsp;Enrolling fingerprints and faces — 6. Biometric Devices</a><span class="pg">59</span></li><li class="sub"><a href="#attendance">D3 &nbsp;Checking attendance — 7. Attendance</a><span class="pg">62</span></li><li class="sub"><a href="#leave">D4 &nbsp;Leave — 5. Leave Management</a><span class="pg">65</span></li><li class="part-row">PART E — Payroll</li><li class="sub"><a href="#payroll-checklist">E1 &nbsp;Month-end checklist</a><span class="pg">68</span></li><li class="sub"><a href="#loans">E2 &nbsp;Loans and salary advances — 8. Loans &amp; Advances</a><span class="pg">69</span></li><li class="sub"><a href="#revisions">E3 &nbsp;Salary increases — 9. Salary Revisions</a><span class="pg">71</span></li><li class="sub"><a href="#payroll">E4 &nbsp;Running payroll — 10. Payroll Processing</a><span class="pg">72</span></li><li class="sub"><a href="#gratuity">E5 &nbsp;Final settlements — 11. Gratuity &amp; Settlement</a><span class="pg">79</span></li><li class="part-row">PART F — The employee mobile app</li><li class="sub"><a href="#mobile-install">F1 &nbsp;Installing and signing in</a><span class="pg">81</span></li><li class="sub"><a href="#mobile-home">F2 &nbsp;The Home screen</a><span class="pg">83</span></li><li class="sub"><a href="#mobile-attend">F3 &nbsp;Marking attendance from your phone</a><span class="pg">84</span></li><li class="sub"><a href="#mobile-leave">F4 &nbsp;Asking for leave</a><span class="pg">87</span></li><li class="sub"><a href="#mobile-payslip">F5 &nbsp;Your payslips</a><span class="pg">88</span></li><li class="part-row">PART G — Attendance kiosks</li><li class="sub"><a href="#kiosk-install">G1 &nbsp;Installing the Windows kiosk</a><span class="pg">90</span></li><li class="sub"><a href="#kiosk-screen">G2 &nbsp;The kiosk screen</a><span class="pg">91</span></li><li class="sub"><a href="#kiosk-register">G3 &nbsp;First start: register the kiosk and choose its branch</a><span class="pg">93</span></li><li class="sub"><a href="#kiosk-punch">G4 &nbsp;Punching in and out at the kiosk</a><span class="pg">96</span></li><li class="sub"><a href="#kiosk-sync">G5 &nbsp;Internet problems, syncing and exiting</a><span class="pg">99</span></li><li class="sub"><a href="#kiosk-problems">G6 &nbsp;Kiosk problems and messages</a><span class="pg">100</span></li><li class="sub"><a href="#tablet-kiosk">G7 &nbsp;Using an Android tablet or phone as a kiosk</a><span class="pg">101</span></li><li class="part-row">PART H — Looking after your data</li><li class="sub"><a href="#backup">H1 &nbsp;Data Backup</a><span class="pg">103</span></li><li class="part-row">PART I — Help &amp; answers</li><li class="sub"><a href="#faq">I1 &nbsp;Frequently asked questions</a><span class="pg">106</span></li><li class="sub"><a href="#troubleshooting">I2 &nbsp;Common messages and what to do</a><span class="pg">108</span></li><li class="sub"><a href="#routines">I3 &nbsp;Routines at a glance</a><span class="pg">109</span></li><li class="sub"><a href="#glossary">I4 &nbsp;Words used in this guide</a><span class="pg">110</span></li></ol>
+</section>
+
+
+<div class="part"><div class="label">PART A</div><div class="title">Getting started</div>
+<div class="lead">What the system is, who does what, how to sign in safely, and how to find your way around. Everyone should read this part.</div></div>
+
+<h2 id="how-to-use"><span class="num">A1</span>How to use this guide</h2>
+<p>This guide explains every screen of the system, one step at a time. You do not need any technical knowledge. Follow the numbered steps in order.</p>
+<ul>
+  <li><b>Words in a green box</b> like <span class="ui">Save Settings</span> are exactly what you will see on screen — a button, a menu item or a field name. Look for those words and click (or tap) them.</li>
+  <li>Text in <span class="msg">italics</span> is a message the system shows you.</li>
+  <li>Pictures show the screen you should see. Your company name, people and amounts will be different.</li>
+</ul>
+<div class="box tip"><span class="t">Tip — read only what you need</span>
+<p>Find your job in the table <a href="#who-does-what">"Who does what"</a> (section A3), then read Part A and the parts listed for your job.</p></div>
+<div class="box note"><span class="t">Coloured boxes</span>
+<p><b style="color:var(--brand)">Green (Tip)</b> — a helpful shortcut. <b style="color:var(--warn)">Amber (Important)</b> — read this before you continue. <b style="color:var(--bad)">Red (Warning)</b> — mistakes here can affect salaries or delete data. <b style="color:var(--info)">Blue (Good to know)</b> — background information.</p></div>
+
+<h2 id="what-it-does"><span class="num">A2</span>What the system does</h2>
+<p>The system keeps all your staff information in one safe place and uses it to pay people correctly under Pakistani law. In simple words:</p>
+<ol class="steps">
+  <li><b>You record your company and your rules once</b> — tax slabs, EOBI, provincial social security (PESSI / SESSI etc.), minimum wage, leave days, holidays.</li>
+  <li><b>You add your employees</b> — personal details, CNIC, job, shift, salary and bank account.</li>
+  <li><b>Employees mark attendance</b> — at a kiosk with their face or fingerprint, or on their phone with face check and GPS when working outside the office.</li>
+  <li><b>HR checks attendance and leave</b> and approves anything unusual.</li>
+  <li><b>Each month the attendance register is locked</b>, so nobody can change it after payroll uses it.</li>
+  <li><b>Payroll is calculated</b> (tax, EOBI, social security, provident fund, loans), <b>checked by a second person</b>, and a <b>bank file</b> is produced for salary transfer.</li>
+  <li><b>Employees see their payslips</b> in the mobile app (in English or Urdu), and you produce the FBR, EOBI and social-security files.</li>
+</ol>
+<div class="flow"><span class="s">Punch</span><span class="a">→</span><span class="s">Attendance register</span><span class="a">→</span><span class="s">Lock month</span><span class="a">→</span><span class="s">Payroll run</span><span class="a">→</span><span class="s">Second-person approval</span><span class="a">→</span><span class="s">Bank file &amp; payment</span><span class="a">→</span><span class="s">Payslips &amp; returns</span></div>
+
+<h3>Two-person checking ("maker-checker")</h3>
+<p>Many important actions need <b>two different people</b>: one person prepares the change (the <i>maker</i>) and another person checks and approves it (the <i>checker</i>). The system will not let you approve your own work — the approve button is greyed out for you. This protects the company and you from mistakes and fraud.</p>
+<table>
+<tr><th>What needs a second person</th><th>Where</th></tr>
+<tr><td>Changes to tax, EOBI, minimum wage and other legal rates</td><td>1. Statutory Config</td></tr>
+<tr><td>Salary increases and promotions (whoever prepared the draft cannot approve it — also for drafts created from a performance review). An existing employee's salary cannot be typed in on the Edit Record form.</td><td>9. Salary Revisions, 12. Employee Lifecycle</td></tr>
+<tr><td>Leave requests (nobody can approve or reject their own leave)</td><td>5. Leave Management</td></tr>
+<tr><td>Loans and salary advances (whoever entered the application cannot approve or reject it, and nobody can decide their own loan)</td><td>8. Loans &amp; Advances</td></tr>
+<tr><td>Transfers, probation, resignations and terminations</td><td>12. Employee Lifecycle</td></tr>
+<tr><td>Attendance corrections and manual attendance entries</td><td>7. Attendance</td></tr>
+<tr><td>Bonuses, arrears and other one-time payroll items</td><td>10. Payroll Processing</td></tr>
+<tr><td>Approving a payroll run (the preparer cannot approve) and paying it (the approver cannot mark it paid)</td><td>10. Payroll Processing</td></tr>
+<tr><td>Final settlements (a third person marks them paid)</td><td>11. Gratuity &amp; Settlement</td></tr>
+<tr><td>Resetting someone's two-step verification (MFA)</td><td>User Management</td></tr>
+</table>
+<p class="small">In the <b>Lite edition</b> (for small companies run by one owner, where two-person checking is switched off) the same person may prepare and approve these items.</p>
+
+<h3>The three ways to use the system</h3>
+<table>
+<tr><th>App</th><th>Who uses it</th><th>Where to read</th></tr>
+<tr><td><b>Web portal</b> — opened in Chrome, Edge or another browser</td><td>Administrators, HR, payroll, managers. Employees who sign in here get their own self-service screens (the same as the phone app).</td><td>Parts A–E, H–J (employees: Part F)</td></tr>
+<tr><td><b>Mobile app</b> — "Bin Ishaq HR Suite" on Android</td><td>Employees (and phones/tablets used as a kiosk)</td><td>Part F</td></tr>
+<tr><td><b>Attendance kiosk</b> — Windows program "Bin Ishaq Attendance Kiosk"</td><td>Placed at the entrance; employees use it to punch in and out</td><td>Part G</td></tr>
+</table>
+
+<h2 id="who-does-what"><span class="num">A3</span>Who does what (roles)</h2>
+<p>Every login has a <b>role</b>. The role decides which menu items a person sees. An administrator sets roles in <span class="ui">User Management</span> (see section B5).</p>
+<table>
+<tr><th style="width:21%">Role</th><th>What this person can do</th><th style="width:22%">Read these parts</th></tr>
+<tr><td><b>Super Admin</b></td><td>Everything, including users, roles and legal rates. Keep this role for one or two trusted people.</td><td>All</td></tr>
+<tr><td><b>HR Manager</b></td><td>Employees, recruitment, performance, assets, holidays, leave, attendance, biometric devices, loans, salary revisions, employee lifecycle.</td><td>A, C, D, H, J</td></tr>
+<tr><td><b>Payroll Specialist</b></td><td>Payroll runs, payslips, bank files, statutory returns, loans, salary revisions, gratuity and settlements.</td><td>A, E, H, J</td></tr>
+<tr><td><b>Employee</b></td><td>Only their own information: today's status, own attendance punch (when allowed), leave requests, own payslips and notices — in the mobile app, or in a web browser, which shows the same self-service screens instead of the HR portal.</td><td>F</td></tr>
+<tr><td><b>Kiosk Terminal</b></td><td>A special account used only to switch on an attendance kiosk. It cannot see any other data.</td><td>G</td></tr>
+</table>
+<p>The menu each permission opens:</p>
+<table>
+<tr><th>Menu item</th><th>Permission needed (as shown in the Roles &amp; permissions table)</th></tr>
+<tr><td>Operations Dashboard</td><td>Dashboard</td></tr>
+<tr><td>1. Statutory Config · 2. Company &amp; Master Data · Master Data</td><td>Settings</td></tr>
+<tr><td>3. Employee Directory · Recruitment · 12. Employee Lifecycle</td><td>Employees</td></tr>
+<tr><td>Performance</td><td>Employees (managers) — others see only their own approved reviews</td></tr>
+<tr><td>Asset Management</td><td>Employees or Settings</td></tr>
+<tr><td>4. Holiday Calendar</td><td>Attendance or Settings</td></tr>
+<tr><td>5. Leave Management</td><td>Leaves</td></tr>
+<tr><td>6. Biometric Devices</td><td>Attendance or Employees</td></tr>
+<tr><td>7. Attendance</td><td>Attendance (the mobile-duty panel also needs Mobile duty)</td></tr>
+<tr><td>8. Loans &amp; Advances · 9. Salary Revisions</td><td>Payroll or Employees</td></tr>
+<tr><td>10. Payroll Processing · 11. Gratuity &amp; Settlement</td><td>Payroll</td></tr>
+<tr><td>Data Backup</td><td>Users &amp; roles or Settings</td></tr>
+<tr><td>User Management</td><td>Users &amp; roles</td></tr>
+</table>
+<div class="box important"><span class="t">Important — use separate people for payroll</span>
+<p>To pay salaries you need at least <b>two</b> people with payroll permission: one prepares the run, another approves it. The system recommends <b>three</b> (prepare, approve, mark paid). The dashboard check "Three separate payroll users" stays red until you have them.</p></div>
+
+<h2 id="first-setup"><span class="num">A4</span>First-time setup of a brand-new system</h2>
+<p>This happens <b>only once</b>, the very first time the system is opened and no accounts exist yet. If your company already uses the system, skip this section.</p>
+<ol class="steps">
+  <li>Open the web address of your system. Because there are no accounts yet, the <span class="ui">DATABASE SETUP WIZARD</span> appears instead of the sign-in page.</li>
+  <li>Fill in <span class="ui">Company Name</span>, <span class="ui">Super Admin Full Name</span>, <span class="ui">Super Admin Email</span> and <span class="ui">Super Admin Password</span>. The boxes contain sample text — replace all of it.</li>
+  <li>Choose a strong password of <b>at least 12 characters</b>. Write it down and keep it somewhere safe.</li>
+  <li>Click <span class="ui">Initialize Database &amp; Sign In</span>. You are signed in as the first Super Admin.</li>
+  <li>Now work through the numbered menu items in order, starting with <span class="ui">1. Statutory Config</span> (Part B), and set up two-step verification (section A6).</li>
+</ol>
+<div class="box note"><span class="t">Good to know</span>
+<p>Once any account exists, the setup wizard can never be used again — this stops anyone from taking over your system. If the wizard says <span class="msg">This system is already set up. Sign in with an existing account.</span>, use the normal sign-in page.</p></div>
+
+<h2 id="sign-in"><span class="num">A5</span>Signing in and signing out</h2>
+<figure><img src="shots/01-signin.png"><figcaption><b>The sign-in page.</b> Your company name appears on the left.</figcaption></figure>
+<ol class="steps">
+  <li>In <span class="ui">EMAIL</span>, type your email address.</li>
+  <li>In <span class="ui">PASSWORD</span>, type your password. Click the eye symbol to see what you typed. If you see <span class="msg">Caps Lock is ON</span>, press the Caps Lock key once.</li>
+  <li>Tick <span class="ui">Remember me for 5 days</span> only on your <b>own</b> computer or phone (never on a shared one).</li>
+  <li>Click <span class="ui">Sign In to System</span>.</li>
+  <li>If your account uses two-step verification, the <span class="ui">TWO-FACTOR VERIFICATION</span> box appears:
+    <ul>
+      <li><b>Authenticator app:</b> open the app on your phone (for example Google or Microsoft Authenticator), read the 6-digit code and type it, then click <span class="ui">Verify Authenticator Code</span>.</li>
+      <li><b>Email code:</b> click <span class="ui">Send email code</span>, open your email, type the 6-digit code and click <span class="ui">Verify Email Code</span>. Wait one minute before asking for another code.</li>
+    </ul></li>
+</ol>
+<h3>How long you stay signed in</h3>
+<ul>
+  <li>Normally you are signed out after <b>30 minutes without activity</b>, and after <b>12 hours</b> in any case.</li>
+  <li>With <span class="ui">Remember me for 5 days</span> ticked, you stay signed in for up to <b>5 days</b> on that device. After you enter a verification code once, that device will not ask for a code again for 5 days — even after you sign out.</li>
+  <li>When your time runs out you see <span class="msg">Your secure session expired. Please sign in again.</span> Just sign in again; nothing is lost.</li>
+</ul>
+<h3>Forgot your password?</h3>
+<figure><img src="shots/02-forgot.png"><figcaption><b>Forgot Password?</b> explains that passwords are reset by your HR or system administrator.</figcaption></figure>
+<p>For security, passwords are <b>not</b> reset by email. Contact your HR or system administrator. After confirming who you are, they set a new password for you in <span class="ui">User Management</span> → <span class="ui">Edit</span> → <span class="ui">Reset password</span> (see section B5). Then sign in with the new password.</p>
+<h3>Changing your own password</h3>
+<p>Every user — staff and employees — can change their own password at any time.</p>
+<ol class="steps">
+  <li>In the web portal, open <span class="ui">My Security</span> at the top of the page and click <span class="ui">Change password</span>. (Employees using the self-service screens click the <span class="ui">Change password</span> button there.)</li>
+  <li>Type your <span class="ui">Current password</span>, then the <span class="ui">New password</span> (at least <b>12 characters</b>) and type it again in <span class="ui">Repeat new password</span>.</li>
+  <li>Click <span class="ui">Save new password</span>. You see <span class="msg">Password changed.</span></li>
+</ol>
+<div class="box note"><span class="t">Good to know</span><p>You stay signed in on the device you used, but your other signed-in computers and phones are signed out and must sign in with the new password. Remembered devices also ask for your two-step verification code again at the next sign-in.</p></div>
+<h3>Signing out</h3>
+<p>Click <span class="ui">Logout</span> at the top right of the screen. Always sign out on shared computers. After you sign out the page reloads completely, so the next person who uses the same browser sees none of your data.</p>
+<h3>Problems signing in</h3>
+<table>
+<tr><th>You see</th><th>What to do</th></tr>
+<tr><td><span class="msg">Invalid email or password.</span></td><td>Check spelling and Caps Lock. Ask your administrator to reset the password if needed.</td></tr>
+<tr><td><span class="msg">Account is suspended. Contact your administrator.</span></td><td>Your account has been switched off. Ask your administrator.</td></tr>
+<tr><td><span class="msg">Too many authentication attempts.</span></td><td>Wait one minute and try again.</td></tr>
+<tr><td><span class="msg">Invalid, expired, or already used verification code.</span></td><td>Use the newest code. Phone codes change every 30 seconds; email codes last 10 minutes.</td></tr>
+<tr><td><span class="msg">MFA challenge is invalid or expired.</span></td><td>You took more than 5 minutes or entered 5 wrong codes. Sign in again from the start.</td></tr>
+<tr><td><span class="msg">The server can't be reached right now…</span></td><td>Check your internet connection. If it continues, tell your IT person.</td></tr>
+</table>
+
+<h2 id="mfa"><span class="num">A6</span>Protecting your account (two-step verification / MFA)</h2>
+<p>Two-step verification means signing in needs your password <b>and</b> a 6-digit code from your phone or email. Even if someone learns your password, they cannot get in. Everyone who can see salaries or change settings <b>must</b> set it up — the box <span class="ui">My Security</span> at the top of every page shows <span class="ui">ACTION NEEDED</span> until you do.</p>
+<figure><img src="shots/03-mfa-choose.png"><figcaption><b>My Security → Set up MFA.</b> Choose one method.</figcaption></figure>
+<h3>Set up with an authenticator app (recommended)</h3>
+<ol class="steps">
+  <li>Install <b>Google Authenticator</b> or <b>Microsoft Authenticator</b> on your phone (free, from the Play Store).</li>
+  <li>In the portal, click <span class="ui">Set up MFA</span> and then <span class="ui">Authenticator app</span>. A square QR code appears under <span class="ui">Connect your authenticator app</span>.</li>
+  <li>In the phone app, tap <b>+</b> / <b>Scan a QR code</b> and point the camera at the code. (If you cannot scan, type the <b>Secret</b> shown under the code into the app instead.)</li>
+  <li>Type the 6-digit code the phone shows into <span class="ui">Authenticator code</span> and click <span class="ui">Confirm MFA</span>. Do this within 10 minutes.</li>
+  <li>You see <span class="msg">Authenticator MFA is enabled.</span> The badge changes to <span class="ui">Protected</span>.</li>
+</ol>
+<h3>Set up with email codes</h3>
+<ol class="steps">
+  <li>Click <span class="ui">Set up MFA</span> → <span class="ui">Email verification</span>. A 6-digit code is emailed to you.</li>
+  <li>Type it into <span class="ui">Email verification code</span> and click <span class="ui">Confirm email MFA</span>.</li>
+</ol>
+<p class="small">You use the method you set up. If your account uses an authenticator app, you cannot switch to an email code at sign-in instead — if the phone is lost, ask for an MFA reset (below).</p>
+<div class="box important"><span class="t">Important — never share your codes</span><p>No one from HR or IT will ever ask for your 6-digit code. Do not tell it to anyone.</p></div>
+<h3>Lost or changed your phone?</h3>
+<ul>
+  <li><b>If you can still sign in</b> (for example on a remembered device): in <span class="ui">My Security</span> click <span class="ui">Lost or replacing your authenticator device? Request a controlled MFA reset.</span>, explain how your identity can be checked, and click <span class="ui">Submit recovery request</span>.</li>
+  <li><b>If you cannot sign in at all:</b> contact your administrator. They raise the reset request for you (section B5).</li>
+  <li>Two different administrators are needed: one raises the request, another approves it. After approval, you sign in with your password only — then set up MFA again straight away.</li>
+  <li>If a phone was lost or a device was shared, click <span class="ui">Stop trusting my devices (lost phone or shared device)</span> in <span class="ui">My Security</span>. Every device will ask for a code again at the next sign-in.</li>
+</ul>
+
+
+<h2 id="find-your-way"><span class="num">A7</span>Finding your way around the web portal</h2>
+<figure><img src="shots/10-dashboard.png"><figcaption><b>The main screen after signing in.</b> Menu on the left, top bar above, step bar and page content in the middle.</figcaption></figure>
+<h3>The parts of the screen</h3>
+<table>
+<tr><th style="width:28%">Part</th><th>What it does</th></tr>
+<tr><td><b>Menu (left side)</b></td><td>All pages, grouped as SET UP (DO ONCE), PEOPLE, TIME, PAYROLL, SYSTEM and HELP. Numbers 1–12 show the normal order of work. A small red number next to an item (for example <b>2</b> next to Leave Management) means that many items are waiting for you.</td></tr>
+<tr><td><b>Step bar (top of each page)</b></td><td>Twelve boxes from <span class="ui">1. Statutory</span> to <span class="ui">12. Dashboard</span>. Under each step you see its status: <i>ready</i>, <i>2 pending</i>, <i>1 need review</i>, <i>you are here</i>. Click a box to go to that step.</td></tr>
+<tr><td><b>Company name chip</b></td><td>Shows your company and city. Clicking it opens <span class="ui">2. Company &amp; Master Data</span>.</td></tr>
+<tr><td><b>Search box</b> "Find anything…"</td><td>Jump to any page or employee (see below).</td></tr>
+<tr><td><b>Server Synced</b></td><td>Green means everything is saved and up to date. <i>Sync Warning</i> means something could not load — refresh the page, and tell your administrator if it continues.</td></tr>
+<tr><td><b>Bell</b></td><td>Notifications. The red number is how many need your attention.</td></tr>
+<tr><td><b>Your name and role</b>, <span class="ui">Logout</span></td><td>Who is signed in, and the sign-out button.</td></tr>
+<tr><td><b>Compliance tab</b> (green, right edge)</td><td>Opens a short summary of Pakistani payroll rules and your minimum wage. Click <span class="ui">Hide</span> to close it.</td></tr>
+<tr><td><span class="ui">❓ Guide for this page</span> (bottom of the menu)</td><td>Short help for the page you are on. Click <span class="ui">Got it</span> to close.</td></tr>
+</table>
+
+<h3>Search for anything (Ctrl + K)</h3>
+<figure><img src="shots/11-search.png"><figcaption><b>Find Anything</b> — typing "Ahmed" finds the employee and matching pages.</figcaption></figure>
+<ol class="steps">
+  <li>Press <span class="kbd">Ctrl</span> + <span class="kbd">K</span> on the keyboard, or click the search box at the top.</li>
+  <li>Type part of a page name ("payroll", "holiday") or a person's name, employee code or CNIC.</li>
+  <li>Click a result. Press <span class="kbd">Esc</span> to close the search.</li>
+</ol>
+<p class="small">Choosing an employee ("Jump to record") opens that employee in the Employee Directory — the list is filtered to them, and if you are allowed to edit employees their record opens ready to edit. The pages "User Guide &amp; Labor Laws" and "Notification Center" are also easiest to open from this search.</p>
+
+<h3>Urdu screens (اردو)</h3>
+<figure><img src="shots/12-urdu.png"><figcaption><b>Urdu menu.</b> Click <b>اردو</b> at the top of the menu; click <b>English</b> to switch back.</figcaption></figure>
+<p>The menu, page help and common buttons change to Urdu, and payslips show English and Urdu side by side. Names, amounts and codes stay as they are. The official record is always the English version. Your choice is remembered on this computer.</p>
+
+<h3>Notifications</h3>
+<figure><img src="shots/13-notifications.png"><figcaption><b>Notification Center.</b> Filter by type or priority; tick <i>Unread only</i> to see new items.</figcaption></figure>
+<ul>
+  <li>Click the bell (or search "Notification") to open the <span class="ui">Notification Center</span>. Click an item or <span class="ui">Mark read</span> when you have dealt with it.</li>
+  <li>HR and payroll staff can click <span class="ui">Send Notification</span> to send a message to one employee or to everyone (leave <i>Target</i> empty). You may add an Urdu title and message. Employees see it in their mobile app (or self-service screens).</li>
+  <li>HR also sees the notices sent to <b>individual employees</b>, so you can follow them up. Each one is marked <span class="ui">Seen by employee</span> or <span class="ui">Not yet seen by employee</span>. The <b>Unread</b> count is only for your own inbox — notices to other people do not add to it.</li>
+</ul>
+<div class="box note"><span class="t">Good to know</span><p>"Mark All Read" and deleting a notification currently only change your screen; after refreshing the page the items may return.</p></div>
+
+<h3>Typing dates</h3>
+<p>All dates are shown as <b>DD-MMM-YYYY</b>, for example <b>05-Nov-2026</b>. In any date box you can type <b>05-Nov-2026</b>, <b>5 Nov 2026</b>, <b>05/11/2026</b> or <b>05-11-2026</b> (day first), then press <span class="kbd">Enter</span> — or click the small calendar symbol and pick a day. A date box turns red if the date is not valid.</p>
+<p class="small">Wherever the system fills in "today" (for example a new record's date), it uses your computer's own date. (Earlier versions could show yesterday's date before 5 AM in Pakistan.)</p>
+
+<h3>Messages and buttons that are greyed out</h3>
+<ul>
+  <li>If a button is grey, move the mouse over it: a short note explains why (for example <span class="msg">Prepared by you; another authorized user must approve.</span>).</li>
+  <li>If you see <span class="ui">Access Denied</span>, your role does not include that page. Ask your administrator.</li>
+  <li>Nothing is ever deleted without a confirmation, and every change is recorded with your name and the time.</li>
+  <li><b>When saving fails, the screen says so.</b> If the server refuses a change or the connection drops — for example when creating, approving or paying a payroll run, adding or editing an employee, adding an attendance entry, deciding a correction request, rejecting leave or deleting a holiday — a message tells you why and the screen does <b>not</b> pretend it was saved. Forms stay open with what you typed, so you can correct it and try again.</li>
+  <li>Clicking a save button twice does no harm: the button waits for the first click to finish (for example, a double click cannot create two payroll runs).</li>
+</ul>
+
+<h2 id="dashboard"><span class="num">A8</span>The Operations Dashboard — your daily starting point</h2>
+<p>The dashboard opens after you sign in. It shows what needs attention today. Everything on it comes from the same records that payroll uses, so if it looks right here, it is right in payroll.</p>
+<h3>Live payroll readiness</h3>
+<p>Shown to administrators and payroll staff. It lists the checks that must pass before you pay salaries from this system alone. Each check has a green tick (done), a red mark (action needed) or a dotted circle (optional), and tells you which page fixes it.</p>
+<table>
+<tr><th>Check</th><th>How to make it green</th></tr>
+<tr><td>Statutory rates approved by a second user</td><td>Propose rates in 1. Statutory Config; a colleague approves them (section B1).</td></tr>
+<tr><td>Official notification recorded and attached</td><td>Enter the FBR / EOBI / provincial notice number and attach the PDF in 1. Statutory Config.</td></tr>
+<tr><td>Tax year configuration in force</td><td>Set the tax year and effective date (changes every July).</td></tr>
+<tr><td>Company policy settings confirmed</td><td>Review the gratuity, leave, medical exemption and absence rules in 1. Statutory Config.</td></tr>
+<tr><td>Branches fully configured</td><td>Each branch needs a province, establishment type and a location area (geofence) — Master Data.</td></tr>
+<tr><td>Bank upload file verified with your bank</td><td>Set up your bank's file layout and tick "verified" after the bank accepts a test file.</td></tr>
+<tr><td>Three separate payroll users</td><td>Create logins for preparer, approver and payer (User Management).</td></tr>
+<tr><td>Multi-factor authentication on privileged accounts</td><td>Every admin and payroll user sets up MFA (section A6).</td></tr>
+<tr><td>Employee records free of critical issues</td><td>Fix missing or wrong CNIC, IBAN, bank details or below-minimum wages (Employee Directory).</td></tr>
+<tr><td>Parallel run reconciled against current payroll</td><td>Compare one month with your old payroll (section E4).</td></tr>
+<tr><td>Payslip email / SMS / WhatsApp configured (optional)</td><td>Set up by your IT person on the server.</td></tr>
+</table>
+<h3>Compliance alerts</h3>
+<figure><img src="shots/10b-dashboard-alerts.png"><figcaption><b>Compliance alerts, summary cards and the Manager Approval Inbox.</b></figcaption></figure>
+<p>A list of problems found in the last 45 days. Each alert shows a severity — <b>CRITICAL</b> (fix now), <b>WARNING</b> (fix soon) or INFO — a category and the employee. Use the category list to filter, tick <span class="ui">Show info</span> to include minor items, click <span class="ui">CSV</span> to download the list, or <span class="ui">Fix records</span> to open the Employee Directory.</p>
+<table>
+<tr><th>Category</th><th>What it means</th></tr>
+<tr><td>Overtime</td><td>More overtime in a week than your limit (default 12 hours).</td></tr>
+<tr><td>Weekly rest</td><td>Worked more days in a row than allowed (default 6).</td></tr>
+<tr><td>Location</td><td>Impossible travel between two phone punches, or the same GPS position on many days (possible fake-location app).</td></tr>
+<tr><td>Biometric</td><td>A weak face or fingerprint match that a supervisor has not checked yet.</td></tr>
+<tr><td>Manual attendance</td><td>Attendance typed in by hand that a second person has not approved.</td></tr>
+<tr><td>Documents</td><td>CNIC, contract, driving licence, certificate or work permit expired or expiring within 60 days; probation review due.</td></tr>
+<tr><td>Registration</td><td>Missing or wrongly formatted CNIC, EOBI number, social-security number or NTN.</td></tr>
+<tr><td>Bank</td><td>Bank account missing or IBAN not a valid 24-character Pakistani IBAN.</td></tr>
+<tr><td>Minimum wage</td><td>Pay below the minimum wage for that province.</td></tr>
+</table>
+<h3>Summary cards and approval inbox</h3>
+<ul>
+  <li><b>Active Headcount</b> — active employees out of all employees.</li>
+  <li><b>Daily Attendance</b> — percentage of staff who punched in today.</li>
+  <li><b>Pending Tasks</b> — leave requests, attendance corrections and payroll items waiting, and how many are overdue.</li>
+  <li><b>Payroll Disbursals</b> — an estimate of the monthly basic salary bill.</li>
+  <li><b>Multi-Branch Locations</b> — each branch with its city, province and staff count.</li>
+  <li><b>Manager Approval Inbox</b> — the five oldest items waiting for a decision. Items waiting two days or more are red. Click <span class="ui">Review</span> to open the right page.</li>
+</ul>
+<div class="box tip"><span class="t">Tip — a 2-minute daily routine for managers</span>
+<ol style="margin:0">
+<li>Clear red items in the <b>Manager Approval Inbox</b>.</li>
+<li>Look at <b>Compliance alerts</b>, starting with CRITICAL.</li>
+<li>Check <b>Daily Attendance</b> for missing staff.</li>
+<li>Look for red badges in the menu and the step bar.</li>
+</ol></div>
+
+
+<div class="part"><div class="label">PART B</div><div class="title">One-time setup</div>
+<div class="lead">For administrators. Do these steps once, in this order, before adding employees or running payroll. Afterwards you only come back when a law, a rate or your company changes.</div>
+<ul><li>1. Statutory Config — legal rates and company rules (B1)</li><li>2. Company &amp; Master Data — your company (B2)</li><li>Master Data — branches, departments, designations, wage types (B3)</li><li>4. Holiday Calendar — public holidays (B4)</li><li>User Management — logins, roles and kiosks (B5)</li><li>Company Options — employee and salary rules, if your company needs them (B6)</li></ul></div>
+
+<h2 id="statutory"><span class="num">B1</span>Legal rates and company rules — 1. Statutory Config</h2>
+<p>This page holds everything payroll needs from the law and from your company policy: income-tax slabs, EOBI, provincial social security, minimum wage, leave days, gratuity rules, alert limits, bank file layouts and accounting codes.</p>
+<figure><img src="shots/20-statutory.png"><figcaption><b>Top of 1. Statutory Config</b> — the change-control box, the rate source and the salary tax rules.</figcaption></figure>
+<h3>How changes work here (very important)</h3>
+<ul>
+  <li><b>There is no Save button.</b> Every number you type is kept as you type, and a moment after you stop typing it is saved on the server as a <b>proposal</b>. (A few quick changes therefore make one entry in the change history, not one per key.) Wait a second after your last change before leaving the page.</li>
+  <li>Payroll keeps using the old (live) rates until a <b>different</b> authorised person approves your proposal.</li>
+  <li>While a proposal is waiting, the page shows the proposed values, and the box at the top shows <span class="msg">Pending proposal by … since … — changed: …</span>.</li>
+  <li>Only one proposal can be open at a time.</li>
+  <li>The <span class="ui">Company Options &amp; Attendance Policy</span> page works the same way.</li>
+</ul>
+<h3>To change a rate (the person making the change)</h3>
+<ol class="steps">
+  <li>Open <span class="ui">1. Statutory Config</span>.</li>
+  <li>In <span class="ui">Source of these rates</span>, type the official notification number or web link (for example "Finance Act 2026, FBR withholding card TY2027"). <b>This is required before approval.</b></li>
+  <li>Click <span class="ui">Attach notification (PDF/image)</span> and choose the official document (PDF, JPEG or PNG).</li>
+  <li>Change the values you need (the sections are explained below).</li>
+  <li>Ask a colleague with the Settings permission to approve.</li>
+</ol>
+<h3>To approve or reject (the second person)</h3>
+<ol class="steps">
+  <li>Open <span class="ui">1. Statutory Config</span>. The amber box shows the waiting proposal and what changed.</li>
+  <li>Compare the values with the official notice.</li>
+  <li>Click <span class="ui">Approve &amp; apply</span> and type a short comment (at least 5 characters), for example the notice number you checked. The new rates now apply to payroll.</li>
+  <li>Or click <span class="ui">Reject</span> and give a reason. (If you made the proposal yourself, your button says <span class="ui">Withdraw</span> instead.)</li>
+</ol>
+
+<h3>The sections on this page</h3>
+<table>
+<tr><th style="width:27%">Section</th><th>What to enter</th></tr>
+<tr><td><b>Salary tax rules</b></td><td><span class="ui">Medical allowance exempt (% of basic)</span>, <span class="ui">Surcharge rate (% of tax)</span> and the income above which the surcharge applies. Take these from the Finance Act for the tax year. The surcharge starts at <b>0</b> (none); it is added only if you enter a rate here.</td></tr>
+<tr><td><b>Provincial social security coverage</b></td><td>Who pays social security (everyone up to the wage ceiling, or only people earning below it), which worker categories are excluded (Supervisory, Managerial, Contract, Apprentice), and the wage ceiling for each province.</td></tr>
+<tr><td><b>Leave entitlements</b></td><td>Days per calendar year for Annual, Casual, Sick, Maternity, Paternity and Hajj leave. <b>Paternity and Hajj start at 0</b> — enter your policy, otherwise these leaves cannot be approved as paid.</td></tr>
+<tr><td><b>Factories vs shops &amp; establishments</b></td><td>Different overtime rate, weekly overtime limit, consecutive-day limit or minimum wage for factories, shops and other sites. Leave a box empty ("global") to use the normal setting.</td></tr>
+<tr><td><b>Gratuity, settlement &amp; leave rules</b></td><td>Daily rate (monthly ÷ 30 or ÷ 26), minimum service for gratuity, % paid on resignation within 5 years, counting part-years over 6 months, annual leave days and maximum leave days that can be encashed.</td></tr>
+<tr><td><b>Compliance alert limits &amp; settlement tax</b></td><td>Maximum weekly overtime (default 12 hours) and consecutive work days (default 6) before an alert, the <b>low-confidence biometric</b> level (default 25%) and the tax-free part of gratuity (0 = all taxable; ask your tax adviser).</td></tr>
+<tr><td><b>Bank &amp; statutory upload file templates</b></td><td>The exact file layout your bank, EOBI or social-security office wants (see below).</td></tr>
+<tr><td><b>Chart of accounts mapping</b></td><td>Your general-ledger account code and name for each payroll posting (salaries, EOBI, tax payable, net salary, etc.). Ask your accountant.</td></tr>
+<tr><td><b>FBR Individual Tax Slabs</b></td><td>The income-tax table (see below).</td></tr>
+<tr><td><b>Regional Contribution Configurations</b></td><td>Tax year and effective date, government minimum wage, social-security employer % per province, how absences are deducted, overtime multiplier, social-security wage ceiling and gratuity days per year.</td></tr>
+</table>
+<figure><img src="shots/20f-leave-gratuity.png"><figcaption><b>Leave entitlements, factory/shop rules, gratuity rules and alert limits.</b></figcaption></figure>
+
+<h3>Income-tax slabs</h3>
+<figure><img src="shots/20d-tax-slabs.png"><figcaption><b>FBR Individual Tax Slabs</b> (left) and <b>Regional Contribution Configurations</b> (right).</figcaption></figure>
+<p>Each slab row has: <span class="ui">Min Annual (PKR)</span>, <span class="ui">Max Annual (PKR)</span>, the fixed <b>Base Tax</b> and the <b>Rate</b>.</p>
+<div class="box important"><span class="t">Important — type the rate as a percentage</span>
+<p>Type <b>11</b> for 11%, <b>1</b> for 1%, <b>35</b> for 35%. (Older screens suggested typing 0.11; the system now reads such small numbers correctly as well, but whole percentages are clearer.)</p></div>
+<ul>
+  <li><span class="ui">Download CSV</span> saves the table for your records.</li>
+  <li><span class="ui">Update from FBR</span> does <b>not</b> go online. It proposes the table built into the program (shown below) in place of your slabs; a second person must approve it like any other rate change. Always compare with the current Finance Act before approving.</li>
+  <li>The high-income surcharge is added only when you have set a <span class="ui">Surcharge rate</span> above 0 in <b>Salary tax rules</b> (default 0). It then applies to yearly taxable income above the threshold you set.</li>
+</ul>
+<h4>The built-in table: Finance Act 2026, Tax Year 2027 (from 1 July 2026)</h4>
+<table>
+<tr><th>Yearly taxable salary (PKR)</th><th>Tax</th></tr>
+<tr><td>Up to 600,000</td><td>Nil</td></tr>
+<tr><td>600,001 – 1,200,000</td><td>1% of the amount above 600,000</td></tr>
+<tr><td>1,200,001 – 2,200,000</td><td>6,000 + 11% of the amount above 1,200,000</td></tr>
+<tr><td>2,200,001 – 3,200,000</td><td>116,000 + 20% of the amount above 2,200,000</td></tr>
+<tr><td>3,200,001 – 4,100,000</td><td>316,000 + 25% of the amount above 3,200,000</td></tr>
+<tr><td>4,100,001 – 5,600,000</td><td>541,000 + 29% of the amount above 4,100,000</td></tr>
+<tr><td>5,600,001 – 7,000,000</td><td>976,000 + 32% of the amount above 5,600,000</td></tr>
+<tr><td>Above 7,000,000</td><td>1,424,000 + 35% of the amount above 7,000,000</td></tr>
+</table>
+<div class="box note"><span class="t">Good to know — your company keeps its own slabs</span><p>New installations start with this table. A company that already has slabs keeps them unchanged until someone clicks <span class="ui">Update from FBR</span> and a second person approves. Tax rates change with each year's Finance Act — check your slabs against FBR every year.</p></div>
+<div class="box important"><span class="t">Important — every July</span><p>The tax year changes on 1 July. Before the first July payroll, update the tax year, effective date and slabs, and have them approved. Otherwise payroll refuses to run with <span class="msg">Payroll refused: statutory configuration is not valid for this period.</span></p></div>
+
+<h3>Bank, EOBI and social-security file templates</h3>
+<figure><img src="shots/20c-file-templates.png"><figcaption><b>File templates.</b> Choose a template, edit its columns and check the preview.</figcaption></figure>
+<ol class="steps">
+  <li>Choose a template in the list. ✓ means verified with the bank; ⚠ means not yet verified. Templates exist for HBL, UBL, Meezan, MCB, Bank Alfalah, Allied and Standard Chartered, plus EOBI and social-security schedules.</li>
+  <li>Click <span class="ui">Copy</span> to start from an existing one, or <span class="ui">New</span> for an empty one.</li>
+  <li>Using your bank's official file specification, fill <span class="ui">Name</span>, <span class="ui">Purpose</span>, <span class="ui">Layout</span> (Delimited or Fixed Width), <span class="ui">Delimiter</span>, <span class="ui">Debit (payroll funding) account</span> and <span class="ui">Specification reference</span>.</li>
+  <li>Edit the columns (title, value, format, required). Use <span class="ui">+ Add column</span> to add one.</li>
+  <li>Look at <span class="ui">Preview (one sample employee)</span>. Fix any red errors.</li>
+  <li>Send a small test file to your bank. Only after the bank accepts it, tick <span class="ui">Verified with a bank-accepted test batch</span>.</li>
+</ol>
+<div class="box note"><span class="t">Good to know</span><p>The "Generic bank advice CSV" is for internal checking only — it is not a bank upload format. Any change to a template removes its "verified" tick, and template changes need approval like rates.</p></div>
+<h3>Watch panels further down the page</h3>
+<p>Read-only lists that warn you early: <b>CNIC Compliance Watch</b> (CNICs expiring within 90 days), <b>Contract &amp; Probation Watch</b>, <b>Identity &amp; Payment Collision Watch</b> (two employees with the same CNIC or bank account — this blocks payroll), <b>Attendance Compliance Alerts</b>, <b>Payroll Release Control</b> and <b>Today's Attendance Exceptions</b>.</p>
+
+<h2 id="company"><span class="num">B2</span>Your company — 2. Company &amp; Master Data</h2>
+<p>A five-step form that creates (or updates) your company, its main branch, starting departments and designations, and the basic payroll settings.</p>
+<figure><img src="shots/21-company.png"><figcaption><b>Step 1 of 5 — Company identity.</b> Fields marked * are required.</figcaption></figure>
+<ol class="steps">
+  <li><b>Company identity:</b> <span class="ui">Legal name</span>, <span class="ui">Display / trading name</span>, <span class="ui">Company code</span>, <span class="ui">Industry</span>, <span class="ui">NTN</span> (all required), plus legal type, fiscal year start (July), payroll frequency, currency and time zone. Click <span class="ui">Continue</span>.</li>
+  <li><b>Office &amp; branch:</b> the registered office address, city and province. The main branch is "Head Office" at the same address unless you untick <span class="ui">Same as registered office</span>.</li>
+  <li><b>Organization:</b> at least one department (name and short code, for example "Production" / <b>PRD</b>) and, optionally, designations with their department and grade. Use <span class="ui">Add row</span>.</li>
+  <li><b>Payroll compliance:</b> tax year, effective date, minimum wage, EOBI employee and employer %, social security %, wage ceiling, gratuity days, provident-fund maximum, overtime multiplier, monthly hours, and whether you are registered with EOBI and social security (enter the registration numbers).</li>
+  <li><b>Review:</b> check the summary, tick <span class="ui">I reviewed these details and statutory settings.</span> and click <span class="ui">Create primary company</span> (or <span class="ui">Update primary company</span>).</li>
+</ol>
+<div class="box important"><span class="t">Important</span>
+<ul><li>The payroll values entered in step 4 become live straight away. Later changes should be made in 1. Statutory Config, where they need approval.</li>
+<li>The short department codes you type (PRD, HR, FIN) become part of every employee code, so keep them short.</li></ul></div>
+
+<h2 id="master-data"><span class="num">B3</span>Branches, departments, designations and wage types — Master Data</h2>
+<p>Use <span class="ui">Master Data</span> (under SYSTEM in the menu) to add or change lists after the first setup. The tabs are <span class="ui">Branches</span>, <span class="ui">Departments</span>, <span class="ui">Designations</span>, <span class="ui">Zones</span>, <span class="ui">UC/Towns</span> and <span class="ui">Wage Types</span>.</p>
+<figure><img src="shots/23b-masterdata-add.png"><figcaption><b>Adding a branch.</b> The geofence fields define where mobile punches are accepted.</figcaption></figure>
+<ol class="steps">
+  <li>Choose a tab and click <span class="ui">Add …</span> (for example <span class="ui">Add Branch</span>), or <span class="ui">Edit</span> next to an existing record.</li>
+  <li>Fill the form and click <span class="ui">Save record</span>.</li>
+</ol>
+<table>
+<tr><th style="width:18%">Tab</th><th>What to enter</th></tr>
+<tr><td>Branch</td><td>Name, code, city, province (Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan or Islamabad/ICT), address, <b>geofence</b> (latitude, longitude and radius in metres — the area in which phone punches count as "on site"; 50–200 m is recommended) and <b>establishment type</b> (Factory / Shop / Industrial / Other).</td></tr>
+<tr><td>Department</td><td>Branch, department name, code.</td></tr>
+<tr><td>Designation</td><td>Department, title, code, grade.</td></tr>
+<tr><td>Zone, UC/Town</td><td>Optional geographic groupings used for reports.</td></tr>
+<tr><td>Wage Type</td><td>Name, code and calculation basis: <b>Monthly</b> (salaried) or <b>Daily</b> (daily wagers). Every employee needs one.</td></tr>
+</table>
+<div class="box tip"><span class="t">Tip — finding a branch's latitude and longitude</span>
+<p>Open Google Maps, right-click the middle of the branch building and click the two numbers shown at the top (for example 31.4504, 73.1350). The first is latitude, the second longitude.</p></div>
+<div class="box note"><span class="t">Good to know</span><p>Codes are created automatically (tick off <span class="ui">Auto-generate code</span> to type your own: capital letters, numbers and single hyphens). Records cannot be deleted, and a record already used by employees cannot be moved to another branch or department.</p></div>
+
+<h2 id="holidays"><span class="num">B4</span>Public holidays — 4. Holiday Calendar</h2>
+<p><b>Public</b> and <b>Company</b> holidays are paid days off for everyone and are not counted as absences. <b>Optional</b> holidays are different — see the box below.</p>
+<figure><img src="shots/22b-holiday-add.png"><figcaption><b>Add New Holiday.</b></figcaption></figure>
+<ol class="steps">
+  <li>Open <span class="ui">4. Holiday Calendar</span> and click <span class="ui">Add Holiday</span>.</li>
+  <li>Type the <span class="ui">HOLIDAY NAME</span> and the <span class="ui">DATE</span>, and choose the <span class="ui">TYPE</span>: Public, Company or Optional.</li>
+  <li>Tick <span class="ui">Recurring annually</span> only for holidays on the same date every year (14 August, 23 March, 25 December…). A recurring holiday counts every year <b>from the year of the date you entered</b> onwards — it is not added to earlier years.</li>
+  <li>Click <span class="ui">Add Holiday</span>.</li>
+</ol>
+<p>To change or remove a holiday, move the mouse over it and click the pencil or the bin. Use the year list and the All / Public / Company / Optional buttons to filter.</p>
+<div class="box note"><span class="t">Good to know — Optional holidays</span><p>An Optional holiday is <b>not</b> a day off for everyone. Staff who want to take it apply for leave for that day as usual. Everyone else works that day as normal and is paid normally.</p></div>
+<div class="box important"><span class="t">Important — Eid and other moon-based holidays</span><p>Do <b>not</b> mark Eid ul-Fitr, Eid ul-Adha, Ashura or 12 Rabi-ul-Awwal as recurring. Add them each year once the official dates are announced.</p></div>
+<div class="box note"><span class="t">Good to know — shifts, Ramadan and Fridays</span><p>There is no separate shift page. Each employee's shift times, grace minutes, Ramadan timings and Friday timings are set on the employee's own record (section C1).</p></div>
+
+
+<h2 id="users"><span class="num">B5</span>Logins, roles and kiosks — User Management</h2>
+<p>Here you create a login for each person, decide what each role may do, reset passwords, approve two-step-verification resets and manage attendance kiosks. Only people with the "Users &amp; roles" permission can open this page.</p>
+
+<h3>Create a login for a person</h3>
+<figure><img src="shots/61b-kiosk-terminals.png"><figcaption><b>User Management.</b> Kiosk terminals at the top, the Roles &amp; permissions table, the user list, and <b>Onboard System User</b> on the right.</figcaption></figure>
+<ol class="steps">
+  <li>In <span class="ui">ONBOARD SYSTEM USER</span> fill <span class="ui">USERNAME</span> (for example <i>ayesha.hr</i>), <span class="ui">EMAIL</span> and <span class="ui">PASSWORD</span> (at least 12 characters).</li>
+  <li>Choose the role in <span class="ui">ASSIGN INITIAL ROLE</span>.</li>
+  <li>For an <b>employee who will use the mobile app</b>, choose their name in <span class="ui">LINK EMPLOYEE (REQUIRED FOR MOBILE)</span>. Each employee can be linked to only one login. (Add the employee in 3. Employee Directory first.)</li>
+  <li>Click <span class="ui">Create Account</span>. Give the person their email and password privately and ask them to set up two-step verification after their first sign-in.</li>
+</ol>
+<div class="box note"><span class="t">Good to know</span><p>Passwords are stored in scrambled (encrypted) form. Nobody — not even the administrator — can read a person's password. If it is forgotten, set a new one as shown below. After the first sign-in, people can choose their own new password in <span class="ui">My Security</span> → <span class="ui">Change password</span> (section A5).</p></div>
+
+<h3>Change a login or reset a password</h3>
+<figure><img src="shots/61e-edit-user.png"><figcaption><b>Edit User Account</b> — change role, switch the account off, link an employee or reset the password.</figcaption></figure>
+<ol class="steps">
+  <li>In the user list, click <span class="ui">Edit</span> next to the person.</li>
+  <li>Change <span class="ui">Username</span>, <span class="ui">Role</span>, <span class="ui">Account Status</span> (Inactive stops the person signing in) or <span class="ui">Linked Employee</span>. The email cannot be changed.</li>
+  <li><b>To reset a forgotten password:</b> first confirm the person's identity (in person or by a call to their known number). Then type a new password of at least 12 characters in <span class="ui">Reset password (optional)</span>. Leave it empty to keep the current password.</li>
+  <li>Click <span class="ui">Save User</span>. After a password reset the person is signed out everywhere and must sign in with the new password.</li>
+</ol>
+<div class="box danger"><span class="t">Warning — Delete data</span><p><span class="ui">Delete data</span> permanently removes the login <b>and</b> the linked employee's personal records (attendance, leave, loans, reviews, settlements, profile, fingerprints). Payslips are kept but names, CNIC and bank details are replaced by "[REDACTED]". Use it only when the law or the person requires their data to be erased. To stop someone signing in, set <b>Account Status</b> to <b>Inactive</b> instead.</p></div>
+
+<h3>Roles &amp; permissions</h3>
+<figure><img src="shots/61c-roles.png"><figcaption><b>Roles &amp; permissions.</b> Tick what each role may do. Grey rows are fixed.</figcaption></figure>
+<ul>
+  <li>Each row is a role; each column is a permission: Dashboard, Employees, Attendance, Mobile duty, Leaves, Payroll, Settings, Users &amp; roles, Use kiosk. Under each role you see how many users have it.</li>
+  <li>Tick or untick a box to change what <b>every</b> user with that role may do. People see the change the next time their page loads.</li>
+  <li><b>Super Admin</b>, <b>Employee</b> and <b>Kiosk Terminal</b> are fixed and cannot be changed.</li>
+  <li>You cannot remove "Users &amp; roles" from your own role (you would lock yourself out), and "Use kiosk" cannot be given to a staff role.</li>
+</ul>
+<p><b>Create a new role:</b> in <span class="ui">CREATE CUSTOM ROLE</span> type a name (for example "Auditor") and description, tick the permissions and click <span class="ui">Create Custom Role</span>. You can adjust it later in the table.</p>
+
+<h3>Attendance kiosks</h3>
+<p>Each kiosk PC or tablet signs in with its own <b>Kiosk Terminal</b> account. This account can only record attendance — it cannot open any other data.</p>
+<p>There are two ways to register a new kiosk PC:</p>
+<ul>
+  <li><b>With a setup code (easiest):</b> under <span class="ui">Kiosk terminals</span> on this page, type a name for the kiosk (for example "Gate 1 entrance") and click <span class="ui">Create setup code</span>. Copy the code straight away — it is shown only once. On the kiosk PC open <b>Settings → Server Registration → Setup code</b>, paste it and click <b>Register this kiosk</b>. Nobody has to type a password on the kiosk. Cancelling a code later does not disconnect kiosks already registered with it. On a Windows server running on plain http, the code already contains the server's IP address. The kiosk asks for its admin PIN before registering (section G3).</li>
+  <li><b>With a Kiosk Terminal login</b>, as in the steps below. Android tablets always use this way.</li>
+</ul>
+<ol class="steps">
+  <li>Create a login with role <span class="ui">Kiosk Terminal</span> (for example username <i>kiosk.gate1</i>, email <i>kiosk.gate1@yourcompany.com</i>). Do not link an employee.</li>
+  <li>On the kiosk PC, open <b>Settings → Server Registration</b> and sign in once with that account (section G3). For a tablet, sign in to the mobile app with it (section G7).</li>
+  <li>The kiosk now appears under <span class="ui">KIOSK TERMINALS</span> with its account name and last sync time. (Kiosks registered with a setup code show the name of the code's kiosk account; older versions wrongly showed "deleted account".)</li>
+  <li>If a kiosk is lost, stolen or replaced, click <span class="ui">Disconnect</span> next to it. It stops syncing immediately and must be registered again. Switching the kiosk account to Inactive disconnects every kiosk using it.</li>
+</ol>
+<h3>Security notes for administrators</h3>
+<ul>
+  <li><b>Link employees to their logins.</b> A login that is not linked to an employee record sees only what its role allows — it has no "own records" (no own payslips, leave or attendance).</li>
+  <li><b>Two-step verification uses the method that was set up.</b> A person who enrolled an authenticator app cannot switch to an email code at sign-in. If they lose the phone, use an MFA reset (below).</li>
+  <li><b>Employee photos</b> must be JPEG, PNG, WebP or GIF pictures; other files (for example SVG drawings) are not shown.</li>
+</ul>
+<div class="box important"><span class="t">Important</span><p>Never sign in to a kiosk with an administrator or HR account — the system refuses, because kiosks are shared machines.</p></div>
+
+<h3>Two-step verification (MFA) resets</h3>
+<p>Under <span class="ui">MFA recovery requests</span>:</p>
+<ol class="steps">
+  <li><b>To raise a request for someone who lost their phone:</b> choose them in <span class="ui">Select user for recovery</span>, type how you verified their identity (at least 10 characters) in <span class="ui">Identity-verification reason</span> and click <span class="ui">Request reset</span>.</li>
+  <li><b>A second administrator</b> reads the reason and clicks <span class="ui">Approve</span> or <span class="ui">Reject</span>. (The person who raised a request cannot decide it.)</li>
+  <li>After approval, the user's two-step verification is switched off, they are signed out everywhere, and they sign in with their password only. Ask them to set up MFA again immediately.</li>
+</ol>
+<div class="box tip"><span class="t">Tip — verify identity outside the system</span><p>Approve only after checking identity through another channel: a video call, meeting in person, or calling the phone number on their employee record.</p></div>
+
+
+<h2 id="company-options"><span class="num">B6</span>Employee and salary rules — Company Options</h2>
+<p>Some companies work differently from the standard set-up: they number staff by a <b>Folio No.</b>, pay medical allowance as a percentage of basic salary, pay some workers in cash, or receive sales commission from a spreadsheet. The box <b>Employee and salary rules</b> switches these on for your company.</p>
+<p>Open it from <span class="ui">Setup &amp; Administration</span> → <span class="ui">Company Options &amp; Attendance Policy</span>. Every option is <b>off</b> until you switch it on, so nothing changes for a company that never opens this box.</p>
+<figure><img src="shots/21e-company-options-rules.png"><figcaption><b>Employee and salary rules</b> — here Folio No. codes (4 digits), medical 12% of basic and "Bank account not mandatory" are switched on.</figcaption></figure>
+
+<h3>How a change takes effect</h3>
+<p>This page works like 1. Statutory Config (section B1): there is no Save button, and every change becomes a <b>proposal</b> that a second authorised person must approve.</p>
+<ol class="steps">
+  <li>Tick or fill the options you need. Wait a second after the last change. The page shows <span class="msg">A settings change is waiting for approval: you are editing the proposed version.</span></li>
+  <li>Open <span class="ui">1. Statutory Config</span> and make sure <span class="ui">Source of these rates</span> is filled (for example your HR policy memo number). Approval is refused without it.</li>
+  <li>Ask a colleague with the Settings permission to open <span class="ui">1. Statutory Config</span> and click <span class="ui">Approve &amp; apply</span>, with a short comment. Until then payroll uses the old rules.</li>
+</ol>
+<figure><img src="shots/21d-company-options-pending.png"><figcaption><b>Company Options &amp; Attendance Policy</b> with a proposal waiting for approval (amber line at the top right).</figcaption></figure>
+
+<h3>1. Employee code = Folio No.</h3>
+<p>Tick <span class="ui">Employee code = Folio No. (numbers, typed by hand)</span> if your company gives each worker a number such as <b>1015</b> instead of the automatic code <b>DTE-PRD-00001</b>.</p>
+<ul>
+  <li>In <span class="ui">Folio No. digits</span>, type how many digits every code must have (for example <b>4</b>), or leave it empty for any length.</li>
+  <li>On the employee form the field is now called <span class="ui">Employee Code (Folio No.)</span>. It is required, takes digits only, and the <span class="ui">Auto</span> tick box next to it is hidden: you type the number yourself.</li>
+  <li>The code must still be unique. The server checks it again when you save.</li>
+  <li>Existing employees keep the codes they already have.</li>
+</ul>
+<figure><img src="shots/30h-folio-code.png"><figcaption><b>Onboarding form</b> with the Folio No. option on — the code 1015 is typed by hand.</figcaption></figure>
+<table>
+<tr><th style="width:42%">Message when saving</th><th>What to do</th></tr>
+<tr><td><span class="msg">Enter the employee code (Folio No.).</span></td><td>The code box is empty. Type the worker's Folio No.</td></tr>
+<tr><td><span class="msg">Employee code (Folio No.) must contain digits only.</span></td><td>Remove letters, spaces and dashes (for example type 1015, not F-1015).</td></tr>
+<tr><td><span class="msg">Employee code (Folio No.) must be exactly 4 digits, e.g. 0001.</span></td><td>Add leading zeros or check the number. The digit count is set in Company Options.</td></tr>
+</table>
+
+<h3>2. Medical allowance as a percentage of basic</h3>
+<p>Normally a gross salary is split <b>Basic 50% / House Rent 30% / Conveyance 10% / Medical 10%</b>. If your policy pays medical as a share of <b>basic</b>, type that percentage in <span class="ui">Medical allowance, % of basic</span> (for example <b>12</b>). Leave it empty for the standard split.</p>
+<p>Then choose what happens to the other allowances with <span class="ui">Keep house rent 30% and conveyance 10% as they are</span>:</p>
+<table>
+<tr><th style="width:22%">Tick</th><th>Result for a gross of PKR 85,000 and medical 12% of basic</th></tr>
+<tr><td><b>Off</b> (default)</td><td>The gross stays 85,000. Basic 42,500 · Medical 5,100 (12% of 42,500) · House rent and conveyance share the rest 3 : 1 → House Rent 28,050 · Conveyance 9,350.</td></tr>
+<tr><td><b>On</b></td><td>House Rent 25,500 (30%) and Conveyance 8,500 (10%) stay as usual and Medical is 5,100, so the package grows by the medical amount.</td></tr>
+</table>
+<figure><img src="shots/30i-payment-method.png"><figcaption><b>Wage section of the employee form</b> — the green box now reads "medical 12% of basic, same gross", and the Salary Payment Method is Cash.</figcaption></figure>
+<div class="box important"><span class="t">Important</span><p>The new split is used for <b>new</b> salary splits (new employees, or when you click <span class="ui">Auto-fill FBR Allowances</span>). Existing employees keep their current allowances; change them through a salary revision (section E3). The tax-exempt part of medical allowance is still set in 1. Statutory Config.</p></div>
+
+<h3>3. Bank account not mandatory (cash and cheque salaries)</h3>
+<p>Tick <span class="ui">Bank account not mandatory</span> if some workers are paid in cash or by cheque.</p>
+<ul>
+  <li>The employee form gets a new box, <span class="ui">Salary Payment Method</span>, with <b>Bank</b>, <b>Cash</b> or <b>Cheque</b>. New employees start as <b>Cash</b>.</li>
+  <li>Only <b>Bank</b> employees need the disbursal bank and account number. For Cash and Cheque the bank boxes say <i>(not needed for cash / cheque)</i>.</li>
+  <li>Employees saved before you switched the option on count as Bank when they have bank details, otherwise as Cash. Open each one and check the payment method.</li>
+  <li>If a Bank employee has no account you see <span class="msg">Enter the bank account number, or choose Cash or Cheque as the payment method.</span></li>
+</ul>
+<h4>What changes in payroll</h4>
+<ul>
+  <li>Each payslip remembers how that salary is paid (from the employee's payment method when the run is made).</li>
+  <li>The <span class="ui">Bank Advice File</span> holds <b>bank-paid staff only</b>. Below the list a blue line says how many employees are paid by cash or cheque and their total.</li>
+  <li>Click <span class="ui">Download cash / cheque list</span> to get a CSV with Employee Code, Employee, Payment Method, Net Salary and an empty <b>Received By (signature)</b> column. Print it and have each worker sign when paid.</li>
+  <li>If <b>nobody</b> in the run is paid by bank, no bank file is needed: the approved run can be marked <b>Disbursed</b> straight away. When asked for the reference, type the cash voucher or cheque register number. If you click <span class="ui">Download bank file</span> for such a run you see <span class="msg">No salary in this run is paid by bank. Use the cash / cheque list instead.</span></li>
+</ul>
+<figure><img src="shots/52m-bank-advice-cash.png"><figcaption><b>Bank advice</b> for November: 11 bank-paid staff are in the file; the blue line shows 3 employees paid by cash or cheque (PKR 174,625) with the <b>Download cash / cheque list</b> button.</figcaption></figure>
+
+<h3>4. Importing bonus, reward, commission and tips from Excel or CSV</h3>
+<p>In <span class="ui">10. Payroll Processing</span> → <span class="ui">One-time payroll adjustments</span> you can load many items at once instead of typing them one by one. This is always available; the two Company Options only change how the import behaves.</p>
+<figure><img src="shots/52j-import-buttons.png"><figcaption>The import line under One-time payroll adjustments: <b>Import from Excel / CSV</b> and <b>Download template</b>.</figcaption></figure>
+<ol class="steps">
+  <li>Click <span class="ui">Download template</span>. You get <i>bonus-reward-commission-template.csv</i> with the columns <b>Employee Code, Type, Amount, Month, Remarks</b> and three example lines. Delete the examples.</li>
+  <li>Fill one line per item. <b>Type</b> must be Bonus, Reward, Commission or Tip. <b>Amount</b> must be more than zero. <b>Month</b> may be empty (the payroll month on screen is used) or written as 2026-03 or Mar 2026.</li>
+  <li>Save the file as <b>.xlsx</b> or <b>.csv</b>. Old <b>.xls</b> files cannot be read: in Excel use File → Save As → Excel Workbook (.xlsx).</li>
+  <li>Click <span class="ui">Import from Excel / CSV</span> and choose the file. Nothing is saved yet — you see a <b>preview</b> with the line numbers, employee, type, month, amount and remarks, and the total.</li>
+  <li>If the preview is correct, click <span class="ui">Submit N for approval</span>. Each line becomes a normal adjustment that another payroll user approves or rejects, as in section E4. Click <span class="ui">Cancel</span> to drop the file.</li>
+</ol>
+<figure><img src="shots/52k-import-preview.png"><figcaption><b>Import preview</b> — 4 rows, PKR 31,500. Lines 3 and 5 were for the same employee, type and month, so they were added together (amber line).</figcaption></figure>
+<p>If any line is wrong, the whole file is held back. Fix the lines listed in red and import the file again.</p>
+<figure><img src="shots/52l-import-errors.png"><figcaption><b>Import with errors</b> — "Fix these lines in the file and import it again (nothing was saved)". The Submit button stays grey.</figcaption></figure>
+<table>
+<tr><th style="width:45%">Message</th><th>Meaning</th></tr>
+<tr><td><span class="msg">Line 3: employee code 9999 was not found (or the employee has left).</span></td><td>Check the code against the Employee Directory. Codes of employees who have left are refused.</td></tr>
+<tr><td><span class="msg">Line 4: type "Overtime" is not allowed (use Bonus, Reward, Commission, Tip).</span></td><td>Only these four types can be imported. Overtime comes from attendance.</td></tr>
+<tr><td><span class="msg">Line 5: amount "abc" must be a number greater than zero.</span></td><td>Type the amount as a plain number (12500 or 12500.50).</td></tr>
+<tr><td><span class="msg">Line 6: month "Smarch 2026" is not understood…</span></td><td>Use 2026-03 or Mar 2026, or leave the month empty.</td></tr>
+<tr><td><span class="msg">The file has no rows to import.</span></td><td>The file has only a heading line.</td></tr>
+</table>
+<h4>The two import options in Company Options</h4>
+<table>
+<tr><th style="width:42%">Option</th><th>Off (standard)</th><th>On</th></tr>
+<tr><td><span class="ui">Imported bonus / reward / commission is not taxable</span></td><td>Imported amounts are taxable salary. The import line says <span class="msg">Imported amounts are taxable.</span></td><td>Imported amounts are not added to taxable income. The line says <span class="msg">Imported amounts are not taxable.</span></td></tr>
+<tr><td><span class="ui">Refuse an import with duplicate rows</span></td><td>Rows for the same employee, type and month are added together and listed in an amber note.</td><td>The file is refused; each repeat is listed with <span class="msg">Duplicate rows are not allowed (Company Options).</span></td></tr>
+</table>
+<div class="box tip"><span class="t">Tip</span><p>Keep the imported file with the month's payroll papers. The line numbers in the preview match the lines in your file, so an auditor can trace every amount.</p></div>
+
+
+<div class="part"><div class="label">PART C</div><div class="title">People</div>
+<div class="lead">Adding and looking after employee records, their documents and their career changes, plus recruitment, performance reviews and company assets. For HR staff.</div></div>
+
+<h2 id="employees"><span class="num">C1</span>Employee records — 3. Employee Directory</h2>
+<figure><img src="shots/30-employees.png"><figcaption><b>Central Employee Master.</b> Each row has <b>Documents</b>, <b>Edit Record</b> and <b>Trigger Exit</b> buttons on the right.</figcaption></figure>
+<div class="box important"><span class="t">Before you start</span><p>Branches, departments, designations and wage types must already exist (sections B2 and B3). The employee form can only choose from those lists.</p></div>
+
+<h3>Add a new employee</h3>
+<ol class="steps">
+  <li>Click <span class="ui">Onboard Employee</span> (top right). The <span class="ui">ONBOARD NEW EMPLOYEE WORKSPACE</span> opens. It has four sections; scroll down through all of them.</li>
+  <li>Fill <b>Personal &amp; Core Details</b> (see below).</li>
+  <li>Fill <b>Organization &amp; Regional Assignment</b>: <span class="ui">Assigned Branch</span>, then <span class="ui">Department</span>, then <span class="ui">Designation</span> (each list depends on the one before).</li>
+  <li>Fill <b>Wage &amp; Custom Allowance Configuration</b>: wage type, salary, bank, account number and IBAN.</li>
+  <li>Fill <b>Statutory &amp; Trust Compliance</b>: EOBI, FBR tax, social security, provident fund and gratuity.</li>
+  <li>Click <span class="ui">Complete Onboarding</span>. The new employee appears in the list as Active, from the <span class="ui">Date of Joining</span> you entered.</li>
+</ol>
+<div class="box danger"><span class="t">Warning — the form starts with sample values</span><p>Some boxes already contain example data (CNIC 42101-1234567-3, mobile +923001234567, an HBL account, IBAN, EOBI and social-security numbers and a salary of 85,000). <b>Replace every one</b> with the real employee's details. Wrong bank details mean the salary goes to the wrong account.</p></div>
+<figure><img src="shots/30b-onboard-personal.png"><figcaption><b>Personal &amp; Core Details.</b></figcaption></figure>
+<h4>Personal &amp; Core Details</h4>
+<table>
+<tr><th style="width:30%">Field</th><th>What to enter</th></tr>
+<tr><td>Full Name, Official Email ID</td><td>Required. Use the name as on the CNIC.</td></tr>
+<tr><td>Date of Joining</td><td>Required. Starts with today's date — change it if the person joined earlier or will join later. Payroll (part-month pay), leave entitlement, gratuity and length of service are all counted from this date.</td></tr>
+<tr><td>Employee Code</td><td>Tick <span class="ui">Auto</span> to create it automatically (see below), or leave it empty and it is created when you save.</td></tr>
+<tr><td>Pakistan CNIC</td><td>Required. Type the 13 digits; dashes are added for you (42101-1234567-3).</td></tr>
+<tr><td>CNIC Expiry (NADRA), Contract End, Probation Review Due, Driving Licence Expiry, Certification Expiry, Work Permit / Visa Expiry</td><td>Fill these if they apply. The system warns you 60–90 days before they expire.</td></tr>
+<tr><td>Worker Category</td><td>Worker, Supervisory, Managerial, Contract or Apprentice (affects social-security coverage).</td></tr>
+<tr><td>Vehicle / Accommodation / Other Perquisite</td><td>Monthly value of taxable benefits, if any.</td></tr>
+<tr><td>Shift Start, Shift End, Grace Minutes, Break Minutes</td><td>Normal working hours (default 09:00–17:00), minutes allowed late before "Late" (default 15) and unpaid break minutes.</td></tr>
+<tr><td>Ramadan shift override</td><td>Ramadan start and end dates and timings. Enter the dates every year.</td></tr>
+<tr><td>Friday / Jumu'ah override</td><td>Different start and end time on Fridays, if any.</td></tr>
+<tr><td>Prior Employer Taxable Income / Tax Deducted</td><td>For staff who joined during the tax year: income and tax from their previous job this year (from their previous employer's tax certificate).</td></tr>
+<tr><td>Mobile Contact</td><td>Required. Type the number in any usual way — <b>+92 321 4444444</b>, <b>0321-4444444</b> or <b>3214444444</b>. When you leave the box it is tidied to <b>+923XXXXXXXXX</b> (for example +923214444444). Needed for SMS alerts.</td></tr>
+<tr><td>Gender, Marital Status, Date of Birth</td><td>Date of birth is required.</td></tr>
+<tr><td>Picture URL / Upload</td><td>Click <span class="ui">Browse...</span> to add a photo (JPEG, PNG or WebP, up to 512 KB). Other kinds of file are refused.</td></tr>
+</table>
+<h4>Wage and bank details</h4>
+<figure><img src="shots/30d-onboard-wage.png"><figcaption><b>Wage &amp; Custom Allowance Configuration</b> and <b>Statutory &amp; Trust Compliance.</b></figcaption></figure>
+<ul>
+  <li><span class="ui">Wage Type</span> — Monthly salaried or Daily wager.</li>
+  <li><span class="ui">Basic Monthly Wage / Daily Rate (PKR)</span> — the gross monthly salary (or daily rate). The green box shows how it is split: Basic 50%, House Rent 30%, Conveyance 10%, Medical 10%, with estimated tax and take-home pay. Click <span class="ui">Auto-fill FBR Allowances</span> to fill the allowance boxes, or type your own amounts in <span class="ui">Allowance Overrides</span>.</li>
+  <li>Tick <span class="ui">Take Home (FBR Auto)</span> if you know the agreed <b>take-home</b> amount instead; the system works out the gross for you.</li>
+  <li><span class="ui">Disbursal Bank</span>, <span class="ui">Account Number</span> and <span class="ui">PKR IBAN Number</span> are required. Click <span class="ui">+</span> to add a bank that is not listed.</li>
+  <li>If your company has switched on <b>Bank account not mandatory</b> (section B6), choose the <span class="ui">Salary Payment Method</span> first: Bank, Cash or Cheque. Only Bank needs the bank boxes. If medical allowance is set as a % of basic, the green box shows that split instead of 50/30/10/10.</li>
+</ul>
+<div class="box important"><span class="t">Important — always check the IBAN</span><p>When you pick a bank and type the account number, the system builds a <i>suggested</i> IBAN. It may not be correct. Copy the real 24-character IBAN (it starts with PK) from the employee's bank letter or cheque book.</p><p>You may type it with spaces or in small letters (for example <i>pk36 scbl 0000 …</i>); it is saved in capitals without spaces. The system also checks the IBAN's built-in check digits, so a single mistyped character is caught: you see <span class="msg">This IBAN is not valid: its check digits do not match…</span> — compare it with the bank letter again.</p></div>
+<h4>Statutory &amp; Trust Compliance</h4>
+<ul>
+  <li><span class="ui">Enable EOBI</span> — type the EOBI number. If the employee is exempt, untick it and type the reason.</li>
+  <li><span class="ui">Enable FBR Tax</span> — deduct income tax. Type the employee's NTN if they have one, and their provincial social-security number (for example the PESSI number). If they are not registered, type the reason.</li>
+  <li><span class="ui">Opt In PF Fund</span> and <span class="ui">Opt In Gratuity</span> — tick if the employee is in your provident fund or gratuity scheme.</li>
+</ul>
+
+<h3>Employee codes</h3>
+<div class="box note"><span class="t">Folio No. codes</span><p>If your company has switched on <b>Employee code = Folio No.</b> (section B6), you type a number such as <b>1015</b> in <span class="ui">Employee Code (Folio No.)</span> yourself; the Auto box is hidden. The rest of this part describes the standard automatic codes.</p></div>
+<p>Codes look like <b>DTE-PRD-00001</b>:</p>
+<ul>
+  <li><b>DTE</b> — the first three initials of your company's <i>name</i> (for example "OneNet Solutions" → <b>ONS</b>, "Demo Textiles" → <b>DTE</b>, "Bin Ishaq" → <b>BIS</b>). Words like (Pvt), Ltd, Limited and Pakistan are ignored.</li>
+  <li><b>PRD</b> — the short code of the department.</li>
+  <li><b>00001</b> — a running number. Numbers are never reused.</li>
+</ul>
+<p>If you type a code yourself it must start with your company prefix and must not already be in use. Existing codes are never changed automatically.</p>
+
+<h3>Change an employee's details</h3>
+<ol class="steps">
+  <li>Find the person in the list (or press <span class="kbd">Ctrl</span>+<span class="kbd">K</span> and type their name).</li>
+  <li>Click <span class="ui">Edit Record</span>, change what you need and click <span class="ui">Save Changes</span>. The edit form also has the <span class="ui">Date of Joining</span>, so a wrong joining date can be corrected here.</li>
+</ol>
+<ul>
+  <li><b>Salary cannot be changed here</b> (full edition). The salary box is read-only with the note <span class="msg">Change salary through Salary Revisions (needs a second approver).</span> Use 9. Salary Revisions (section E3). A <b>new</b> employee still gets their salary on the Onboard Employee form. In the Lite edition the salary can still be edited here.</li>
+  <li>The edit form checks the CNIC as well: if another employee already has it you see <span class="msg">CNIC … already belongs to …</span> and nothing is saved.</li>
+  <li>If the save is refused or the connection fails, the message is shown and the form stays open with your changes.</li>
+</ul>
+<div class="box note"><span class="t">Good to know</span><p>Salary increases, promotions and transfers are <b>not</b> typed here — use 9. Salary Revisions and 12. Employee Lifecycle, so a second person approves them and arrears are calculated. The list has no search box of its own; use <span class="kbd">Ctrl</span>+<span class="kbd">K</span>. There is no bulk import from Excel; employees are added one by one.</p></div>
+
+<h3>Employee documents</h3>
+<figure><img src="shots/30f-document-vault.png"><figcaption><b>Employee Document Vault</b> — private storage for each employee's papers.</figcaption></figure>
+<ol class="steps">
+  <li>Click <span class="ui">Documents</span> on the employee's row.</li>
+  <li>Choose the document type: CNIC, Contract, Appointment letter, Certificate, Resume or Other.</li>
+  <li>Click <span class="ui">Upload document</span> and choose the file (PDF, JPEG or PNG, up to 10 MB).</li>
+  <li>Use the download symbol to open a document, or the bin to delete it (you are asked to confirm).</li>
+</ol>
+
+<h3>When an employee leaves (Trigger Exit)</h3>
+<figure><img src="shots/30g-trigger-exit.png"><figcaption><b>Employee Exit Clearance &amp; Settlement</b> — shows an estimate of gratuity, leave encashment and notice pay.</figcaption></figure>
+<ol class="steps">
+  <li>Click <span class="ui">Trigger Exit</span> on the employee's row.</li>
+  <li>Choose the <span class="ui">Separation type</span> (Resignation, Termination, Retirement, Death or Redundancy) and the last working date.</li>
+  <li>Type the reason, notice-pay days and leave days to be encashed (filled in from the earned leave balance).</li>
+  <li>Click <span class="ui">Finalize Exit &amp; Disbursal</span>.</li>
+</ol>
+<div class="box important"><span class="t">Important — this sends the exit for approval</span><p>The employee stays Active until <b>another</b> person approves the request in <span class="ui">12. Employee Lifecycle</span>. Approval marks them as left and creates their final settlement in <span class="ui">11. Gratuity &amp; Settlement</span>. The amounts on this screen are an estimate; the settlement uses your gratuity rules exactly. The settlement cannot be processed or paid until all company assets are returned (section C5).</p></div>
+
+<h2 id="lifecycle"><span class="num">C2</span>Career changes — 12. Employee Lifecycle</h2>
+<p>Probation, transfers, promotions, resignations and terminations all go through this page so that a second person approves them before the employee record changes.</p>
+<figure><img src="shots/34-lifecycle.png"><figcaption><b>Employee Lifecycle — Requests tab.</b> Raise a request on the left; requests waiting for approval appear on the right.</figcaption></figure>
+<h3>Raise a request</h3>
+<ol class="steps">
+  <li>On the <span class="ui">Requests</span> tab, choose the <span class="ui">Employee</span> and <span class="ui">Request type</span>.</li>
+  <li>Set the <span class="ui">Effective date</span> and write the <span class="ui">Reason / justification</span> (at least 10 characters).</li>
+  <li>Fill the extra boxes for the request type:
+    <table>
+    <tr><th style="width:30%">Request type</th><th>Extra information</th></tr>
+    <tr><td>Probation Confirmation</td><td>None — approval marks probation as confirmed.</td></tr>
+    <tr><td>Probation Extension</td><td>New probation review date.</td></tr>
+    <tr><td>Transfer</td><td>Destination branch, department and designation.</td></tr>
+    <tr><td>Promotion</td><td>New designation and, optionally, the proposed new salary.</td></tr>
+    <tr><td>Resignation / Termination</td><td>Notice-pay days and leave days to encash (click "use it" to copy the earned leave balance).</td></tr>
+    </table></li>
+  <li>Click <span class="ui">Submit for approval</span>.</li>
+</ol>
+<h3>Approve or reject (a different person)</h3>
+<ol class="steps">
+  <li>Requests appear under <span class="ui">Awaiting approval</span> with who raised them.</li>
+  <li>Click <span class="ui">Approve</span> (type a short comment) or <span class="ui">Reject</span> (type the reason).</li>
+</ol>
+<table>
+<tr><th style="width:30%">When approved</th><th>What happens</th></tr>
+<tr><td>Probation extension / confirmation</td><td>The probation date or status on the employee record is updated.</td></tr>
+<tr><td>Transfer</td><td>Branch, department and designation change.</td></tr>
+<tr><td>Promotion</td><td>Designation changes. A higher salary becomes a <b>draft salary revision</b> that must be approved separately in 9. Salary Revisions.</td></tr>
+<tr><td>Resignation / Termination</td><td>The employee is marked as left, and a final settlement (gratuity, leave encashment, notice pay) is created in 11. Gratuity &amp; Settlement for payroll to process.</td></tr>
+</table>
+<h3>Onboarding checklist</h3>
+<figure><img src="shots/34b-onboarding-checklist.png"><figcaption><b>Onboarding tab</b> — what is still missing for each new employee.</figcaption></figure>
+<p>The <span class="ui">Onboarding</span> tab lists active employees whose joining paperwork is not complete. Tick by hand: CNIC copy on file, signed appointment letter, bank account verified, HR policies acknowledged. Items marked <b>(auto)</b> tick themselves when the employee record is complete: EOBI registered, social security registered, NTN captured, fingerprint or face enrolled.</p>
+<h3>Employment letters and experience certificates</h3>
+<p>On the <span class="ui">Letters</span> tab, click <span class="ui">Employment letter</span> (current staff) or <span class="ui">Experience certificate</span> (staff who have left). A ready-to-print letter opens in a new browser tab; print it with <span class="kbd">Ctrl</span>+<span class="kbd">P</span>, sign and stamp it. If nothing opens, allow pop-ups for this site in your browser.</p>
+
+<h2 id="recruitment"><span class="num">C3</span>Recruitment</h2>
+<figure><img src="shots/31c-pipeline.png"><figcaption><b>Recruitment — Applicant Pipeline.</b> Each column is a hiring stage.</figcaption></figure>
+<h3>Post a job</h3>
+<ol class="steps">
+  <li>Click <span class="ui">Post Job</span>.</li>
+  <li>Fill <span class="ui">Job Title</span>, department, <span class="ui">Designation (post)</span> (optional — the post being filled, chosen from the department's designations), branch, job type, number of vacancies, salary range, experience and qualification, <span class="ui">Posted Date</span>, <span class="ui">Closing Date</span> and the description.</li>
+  <li>Click <span class="ui">Post Job</span>. (Nothing happens if the title or closing date is empty.)</li>
+</ol>
+<p>On the <span class="ui">Job Postings</span> tab, use <span class="ui">Hold</span> or <span class="ui">Filled</span> to change a job's status, and <span class="ui">View Pipeline</span> to see its applicants. An open job whose closing date has passed shows <b>Closed (expired)</b> by itself and is no longer counted as an open job — you do not need to edit it.</p>
+<h3>Track applicants</h3>
+<ol class="steps">
+  <li>Click <span class="ui">Add Applicant</span>, choose the job, type the name, email, phone and other details, and save.</li>
+  <li>On <span class="ui">Applicant Pipeline</span>, move each applicant with the → and ← buttons through: Applied, Shortlisted, Interview Scheduled, Interviewed, Offer Extended, Hired or Rejected.</li>
+  <li>Click an applicant card to see all details or jump to any stage.</li>
+</ol>
+<div class="box note"><span class="t">Good to know</span><p>Moving an applicant to <b>Hired</b> does not create the employee record by itself. Click <span class="ui">Onboard as employee</span> on the hired applicant's card: the onboarding form (section C1) opens already filled with the name, email, phone, CNIC, department, branch, offered salary and the job's <b>Designation (post)</b> (if the job has none, the department's first designation). Check and complete the rest, then click <span class="ui">Complete Onboarding</span>.</p></div>
+
+<h2 id="performance"><span class="num">C4</span>Performance reviews</h2>
+<figure><img src="shots/32-performance-new.png"><figcaption><b>New Performance Review</b> — score each KPI from 1 (poor) to 5 (excellent).</figcaption></figure>
+<ol class="steps">
+  <li>Open <span class="ui">Performance</span> and click <span class="ui">New Review</span>.</li>
+  <li>Choose the employee, review period and review date. The period list follows the current year: Annual, H1, H2 and Q1–Q4 for last year, this year and next year (for example H2-2026); it starts on the current half-year.</li>
+  <li>For each KPI (Technical Delivery, Quality of Work, Team Collaboration, Communication, Attendance &amp; Punctuality — you can add or remove KPIs), give the weight and the self and manager star ratings. The weights should add up to 100%.</li>
+  <li>Write strengths, areas for improvement and manager comments. Tick <span class="ui">Recommend Salary Increment</span> (with %), promotion, training or improvement plan if needed.</li>
+  <li>Click <span class="ui">Submit Review</span>. It shows <b>Pending HR Approval</b>.</li>
+  <li>HR clicks <span class="ui">Approve Outcomes</span> or <span class="ui">Reject Outcomes</span>. An approved increment becomes a <b>draft</b> salary revision. The draft records who prepared it, and that person cannot approve it: pay changes only after a <b>different</b> person approves the draft in 9. Salary Revisions.</li>
+</ol>
+<p>Employees can see their own approved reviews.</p>
+
+<h2 id="assets"><span class="num">C5</span>Company assets</h2>
+<figure><img src="shots/33-assets.png"><figcaption><b>Asset Management</b> — laptops, phones, SIM cards, vehicles and other company property.</figcaption></figure>
+<ol class="steps">
+  <li><b>Add:</b> click <span class="ui">Add Asset</span>, type the asset tag (for example ASSET-LPT-004), name, serial number, cost, category, condition and purchase date, and click <span class="ui">Add Asset</span>.</li>
+  <li><b>Give to an employee:</b> click <span class="ui">Assign</span> on an available asset, choose the employee and click <span class="ui">Assign</span>.</li>
+  <li><b>Take back:</b> click <span class="ui">Return</span> and then <span class="ui">Confirm Return</span>. The asset becomes Available.</li>
+  <li><b>Repairs:</b> click <span class="ui">Repair</span> while it is away and <span class="ui">Fixed</span> when it is back.</li>
+</ol>
+<div class="box important"><span class="t">Important — before a final settlement</span><p>While any asset is still assigned to a leaving employee, their final settlement <b>cannot be processed or paid</b>. Collect everything and click <span class="ui">Return</span> → <span class="ui">Confirm Return</span> for each item first.</p></div>
+
+
+<div class="part"><div class="label">PART D</div><div class="title">Time &amp; attendance</div>
+<div class="lead">How attendance is recorded and checked, how faces and fingerprints are enrolled, how staff are allowed to punch from their phones, and how leave is handled. For HR and attendance staff.</div></div>
+
+<h2 id="attendance-flow"><span class="num">D1</span>How attendance becomes pay</h2>
+<div class="flow"><span class="s">1. Punch</span><span class="a">→</span><span class="s">2. Status worked out</span><span class="a">→</span><span class="s">3. Problems flagged</span><span class="a">→</span><span class="s">4. Leave &amp; holidays added</span><span class="a">→</span><span class="s">5. Month locked</span><span class="a">→</span><span class="s">6. Payroll</span></div>
+<ol class="steps">
+  <li><b>Punch.</b> Employees punch at a kiosk (face or fingerprint), on their phone (face check and GPS, only when allowed), or HR types an entry by hand. A kiosk keeps punches even when the internet is down and sends them later (up to 8 days old).</li>
+  <li><b>Status.</b> The system compares the punch with the employee's shift:
+    <table>
+    <tr><th>Status</th><th>Rule</th></tr>
+    <tr><td>Present</td><td>Arrived within the grace minutes (default 15 minutes).</td></tr>
+    <tr><td>Late</td><td>Arrived after the grace minutes but less than 2 hours late.</td></tr>
+    <tr><td>Half Day</td><td>Arrived 2 hours or more late.</td></tr>
+    <tr><td>Absent</td><td>No punch on a working day, with no leave and no holiday.</td></tr>
+    </table>
+    Overtime is time worked beyond 8 hours (after breaks). Friday and Ramadan timings are used when set — also for punches made at the kiosk.<br><b>Night shifts:</b> a punch-out after midnight closes the shift that started the evening before, and punches made between midnight and 5 AM are given the correct date.</li>
+  <li><b>Problems are flagged</b> for a person to check: weak face or fingerprint matches, phone punches outside the branch area, impossible travel, hand-typed entries and employee correction requests.</li>
+  <li><b>Leave and holidays.</b> Approved leave becomes paid (or unpaid) leave days; holidays and weekly days off are added from the calendar.</li>
+  <li><b>Lock.</b> At month end, payroll staff lock ("certify") the register in 10. Payroll Processing. It cannot be locked while any item is waiting for review.</li>
+  <li><b>Pay.</b> Payroll counts present, late, half and leave days from the locked register. Absent and unpaid days are deducted; overtime is paid.</li>
+</ol>
+
+<h2 id="biometric"><span class="num">D2</span>Enrolling fingerprints and faces — 6. Biometric Devices</h2>
+<p>Before an employee can use a kiosk, their fingerprints and/or face must be enrolled here — usually on the HR office computer.</p>
+<figure><img src="shots/41b-enroll.png"><figcaption><b>Enroll Biometrics.</b> Choose the employee; the list on the right shows who is enrolled.</figcaption></figure>
+<h3>Connect the fingerprint reader (one time per computer)</h3>
+<ol class="steps">
+  <li>Install the reader software (DigitalPersona U.are.U SDK or SecuGen FDx SDK Pro) supplied by your IT person, and plug the reader (U.are.U 4500 or SecuGen Hamster Pro) into a USB port.</li>
+  <li><b>Only if you enroll in a web browser (Chrome or Edge):</b> the bridge refuses web pages it does not know. Create a text file named <b>allowed-origins.txt</b> in the same folder as <b>URU4500Bridge.exe</b>. Type the portal address exactly as it appears in the browser's address bar but without any path — for example <b>https://headoffice</b> or <b>https://hr.company.com</b> — one address per line. Save it and restart the bridge (or the PC). The Windows desktop app needs nothing.</li>
+  <li>Open <span class="ui">6. Biometric Devices</span> and click <span class="ui">Connect Bridge</span>. The status changes from <i>Disconnected</i> to <i>Native Bridge</i>.</li>
+  <li>On the <span class="ui">TEST DEVICE</span> tab, click <span class="ui">Scan Fingerprint</span> and place a finger to check the reader works.</li>
+</ol>
+<p class="small">If you see <i>Bridge connected, but no fingerprint reader was detected</i>, unplug and reconnect the reader and restart the bridge program. If the browser cannot connect at all, check allowed-origins.txt (step 2). <span class="ui">Simulate</span> is only for practice without a reader.</p>
+<h3>Enroll fingerprints</h3>
+<ol class="steps">
+  <li>On <span class="ui">ENROLL BIOMETRICS</span>, choose the <span class="ui">EMPLOYEE</span>.</li>
+  <li>Click <span class="ui">Scan Sample 1/3</span> and ask the employee to press the finger flat on the reader. Repeat for samples 2 and 3 (same finger). A sample below 60% quality is refused — clean the reader and try again.</li>
+  <li>Click <span class="ui">Save to Database</span>.</li>
+</ol>
+<h3>Enroll a face</h3>
+<figure><img src="shots/41c-face-enroll.png"><figcaption><b>Enroll Camera Face.</b> Start the camera, then click <b>Save 5 Faces</b> and follow the head-turn instructions.</figcaption></figure>
+<ol class="steps">
+  <li>Choose the employee at the top of the tab.</li>
+  <li>Make sure the room is evenly lit (no bright window behind the person) and <b>only this employee</b> is in front of the camera. Glasses normally worn can stay on.</li>
+  <li>Click <span class="ui">Start Camera</span> and allow the camera if the browser asks. The face should fill the oval.</li>
+  <li>Click <span class="ui">Save 5 Faces</span>. Follow the prompts: <i>Center your face</i>, <i>Turn your head LEFT</i> (or RIGHT), <i>Return to center</i>, then the other side. This "liveness" check proves a real person is present, not a photo.</li>
+  <li>Keep still while 5 pictures are taken. You see <span class="msg">5 face samples saved for … Click Verify Face to test this enrollment.</span></li>
+  <li>Click <span class="ui">Verify Face</span>. The card <b>Recognized Employee</b> should show the right person.</li>
+  <li>Press <b>Sync</b> on each kiosk (or wait a few minutes) so it receives the new face.</li>
+</ol>
+<table>
+<tr><th>Status next to an employee</th><th>Meaning</th></tr>
+<tr><td>Secure face enrolled</td><td>Ready to use at kiosks and on the phone.</td></tr>
+<tr><td>Re-enrollment required</td><td>An old-style face record exists but is no longer used. Enroll the face again.</td></tr>
+<tr><td>No face</td><td>Not enrolled yet.</td></tr>
+</table>
+<div class="box important"><span class="t">Important — after the face-recognition upgrade (October 2026)</span><p>The face recognition was replaced by a much more accurate method. Face records made before the upgrade no longer work — <b>every employee's face must be enrolled again once</b>. Fingerprints are not affected.</p></div>
+<table>
+<tr><th>Message</th><th>What to do</th></tr>
+<tr><td><span class="msg">The 5 samples did not agree…</span></td><td>Someone moved or another face came into view. Only the employee in front of the camera; keep still; try again.</td></tr>
+<tr><td><span class="msg">This face matches already enrolled employee …</span></td><td>This face is already enrolled for someone else. Check you chose the right employee.</td></tr>
+<tr><td><span class="msg">Face area is too dark / overexposed</span></td><td>Improve the lighting; avoid strong light behind the person.</td></tr>
+<tr><td><span class="msg">Required head-turn sequence was not completed…</span></td><td>Turn only the head, slowly, and do not move the camera.</td></tr>
+<tr><td><span class="msg">Camera access failed…</span></td><td>Allow the camera in the browser, and close other programs using it (Teams, Zoom, the kiosk app).</td></tr>
+</table>
+<p>To remove saved samples use <span class="ui">Remove Face</span>, <span class="ui">Remove Fingerprints</span> or <span class="ui">Remove All</span>.</p>
+<div class="box note"><span class="t">Good to know</span><p>The <span class="ui">MARK ATTENDANCE</span> tab on this page is for testing the reader only. Real attendance should be recorded on the Windows kiosk (Part G), which checks the fingerprint against the saved templates.</p></div>
+
+<h2 id="attendance"><span class="num">D3</span>Checking attendance — 7. Attendance</h2>
+<figure><img src="shots/42c-mobile-duty.png"><figcaption><b>7. Attendance</b> — mobile duty at the top, items waiting for review, then the live list of punches.</figcaption></figure>
+<h3>The live list of punches</h3>
+<p>The <span class="ui">Digital Attendance Stream</span> shows every punch with the date, in and out times, method (Camera, Biometric, Mobile GPS…), location evidence for phone punches (with a map link and accuracy), overtime and status.</p>
+<h3>Review corrections and flagged punches</h3>
+<p>When anything needs a decision, an amber box <span class="ui">Pending Attendance Regularization Requests</span> appears. Each card shows the employee, date, reason, any evidence files (gate pass, client sign-off) and, for flagged biometric punches, the match strength.</p>
+<ol class="steps">
+  <li>Read the reason and open the evidence.</li>
+  <li>Click <span class="ui">Approve</span> and type what you checked (for example "gate log confirms 09:05 entry"), or click <span class="ui">Decline</span> and give a reason.</li>
+</ol>
+<ul>
+  <li><b>Who decides:</b> the employee's line manager first. HR may decide only after <b>3 working days</b>; after that the request shows <span class="msg">OVERDUE — escalate to department head</span> and the manager is reminded.</li>
+  <li>Approving re-checks the time against the shift — a late arrival stays <b>Late</b>. Declining a flagged punch marks the day <b>Absent</b>.</li>
+  <li>Nobody can decide their own request, and decisions cannot be changed afterwards.</li>
+  <li>If the server refuses a decision — for example the month is locked, it is still within the line manager's 3-day window, or you do not have permission — a message tells you why and <b>nothing changes on screen</b>: the request stays waiting.</li>
+</ul>
+<h3>Add an attendance entry by hand</h3>
+<ol class="steps">
+  <li>Click <span class="ui">Add Attendance Log</span>.</li>
+  <li>Choose the employee, date, status, in and out times and method, and click <span class="ui">Save Punch Log</span>.</li>
+  <li>The entry goes into the review box — <b>another person must approve it</b> before the month can be locked.</li>
+</ol>
+<h3>Allow an employee to punch from their phone (mobile duty)</h3>
+<p>Phone attendance is switched off for everyone by default. Allow it only for people working away from the office on given days.</p>
+<ol class="steps">
+  <li>In <span class="ui">Mobile Duty Authorizations</span>, choose the employee and the duty type: Work from home, Out of station, Client visit, Market / field duty, Official travel, Direct reporting to worksite or Emergency duty.</li>
+  <li>Set the <b>from</b> and <b>to</b> dates, optionally the client or location, and type the instructions or approval reason.</li>
+  <li>Tick <span class="ui">Allow multiple field visits</span> if they will check in at several clients in a day.</li>
+  <li>Click <span class="ui">Assign Mobile Duty</span>. The employee's app now shows the <b>Attend</b> tab on those dates. Click <span class="ui">Cancel authorization</span> to withdraw it.</li>
+</ol>
+<p class="small">Phone punches outside the branch area are still saved but sent to the manager for review.</p>
+<h3>Registers (reports)</h3>
+<figure><img src="shots/42e-registers.png"><figcaption><b>Daily / Weekly / Monthly / Yearly Registers.</b></figcaption></figure>
+<p>Click <span class="ui">DAILY / WEEKLY / MONTHLY / YEARLY REGISTERS</span>. Choose daily, weekly, monthly or yearly, pick the date and (optionally) one employee, and see counts of Present, Late, Half Day, On Leave and Absent with each person's punches.</p>
+<div class="box note"><span class="t">Good to know</span><p>The weekly and yearly registers currently show fixed example periods; use the daily and monthly registers for real checks.</p></div>
+
+<h2 id="leave"><span class="num">D4</span>Leave — 5. Leave Management</h2>
+<figure><img src="shots/40-leaves.png"><figcaption><b>Leave Applications List.</b> The remaining balance is shown under each leave type.</figcaption></figure>
+<h3>Leave types and yearly days (default)</h3>
+<table>
+<tr><th>Type</th><th>Days per year</th><th>Notes</th></tr>
+<tr><td>Annual</td><td>14</td><td>Reduced pro-rata for people who joined during the year.</td></tr>
+<tr><td>Casual</td><td>10</td><td>Reduced pro-rata for joiners.</td></tr>
+<tr><td>Sick</td><td>16</td><td></td></tr>
+<tr><td>Maternity</td><td>90</td><td>Paper documents to HR.</td></tr>
+<tr><td>Paternity, Hajj</td><td>0</td><td>Set your policy in 1. Statutory Config first; paper documents to HR.</td></tr>
+<tr><td>Unpaid</td><td>No limit</td><td>Deducted from pay.</td></tr>
+</table>
+<p>Balances run January to December. <b>Remaining = entitlement − approved − pending</b>, so waiting requests already reduce the balance.</p>
+<h3>Approve or reject a request</h3>
+<ol class="steps">
+  <li>Employees apply in the mobile app. Requests appear in <span class="ui">LEAVE APPLICATIONS LIST</span> with the dates, days, reason and remaining balance (red if it is not enough).</li>
+  <li>Click <span class="ui">Approve</span> or <span class="ui">Reject</span>. The employee is notified, and approved days are added to the attendance register automatically.</li>
+</ol>
+<ul>
+  <li><b>Nobody can decide their own leave</b> (full edition). On your own request both buttons are grey — another approver must decide it.</li>
+  <li>If a rejection is refused by the server or the connection fails, a message is shown and the request stays as it was.</li>
+</ul>
+<h3>Record leave yourself</h3>
+<ol class="steps">
+  <li>Click <span class="ui">Add Leave Record</span>.</li>
+  <li>Choose the employee, leave type, start and end dates and reason.</li>
+  <li>Click <span class="ui">Approve &amp; Log Leave</span>. The leave balance is checked first, just as for an approval. If it is accepted, the leave is saved as approved and those days are marked <b>On Leave</b> in the attendance register, exactly like an approved request.</li>
+  <li>If it is refused (for example not enough balance), a message explains why and the form <b>stays open</b> with what you typed, so you can correct it (for example change the type to Unpaid) and try again.</li>
+</ol>
+<div class="box important"><span class="t">Important</span><ul><li>Leave days are counted as calendar days from start to end, including weekends and holidays. (For pay, when the absence deduction basis in 1. Statutory Config is "Scheduled Working Days", weekly days off and holidays inside a leave count as days off, not as leave days — so they are never deducted as unpaid.)</li><li>If the balance is not enough, approval is blocked with <span class="msg">Approval blocked: … Apply the excess as Unpaid leave.</span> Record the extra days as Unpaid leave.</li></ul></div>
+<p>The <span class="ui">DAILY / WEEKLY / MONTHLY / YEARLY REPORTS</span> tab shows who is on approved leave on a date, and monthly and yearly summaries.</p>
+
+
+<div class="part"><div class="label">PART E</div><div class="title">Payroll</div>
+<div class="lead">The monthly salary cycle from locking attendance to paying staff and filing returns, plus loans, salary increases and final settlements. For payroll staff.</div></div>
+
+<h2 id="payroll-checklist"><span class="num">E1</span>Month-end checklist</h2>
+<p>Follow this list every month. Each step is explained in the sections that follow.</p>
+<table>
+<tr><th style="width:6%">#</th><th>Step</th><th style="width:22%">Who</th><th style="width:20%">Where</th></tr>
+<tr><td>1</td><td>Approve or reject all leave requests for the month.</td><td>HR / managers</td><td>5. Leave Management</td></tr>
+<tr><td>2</td><td>Clear every item in "Pending Attendance Regularization Requests" (corrections, hand entries, flagged punches).</td><td>Managers / HR</td><td>7. Attendance</td></tr>
+<tr><td>3</td><td>Approve loans, salary revisions and lifecycle changes that should apply this month.</td><td>A second person</td><td>8, 9, 12</td></tr>
+<tr><td>4</td><td>Enter one-time items (bonus, commission, arrears, reimbursements, deductions) and have them approved.</td><td>Payroll + a second payroll user</td><td>10. Payroll Processing</td></tr>
+<tr><td>5</td><td>Choose the month and click <b>Lock Register</b>.</td><td>Payroll</td><td>10. Payroll Processing</td></tr>
+<tr><td>6</td><td>Click <b>Run New Payroll Cycle</b> and review the draft and payslips.</td><td>Payroll (preparer)</td><td>10. Payroll Processing</td></tr>
+<tr><td>7</td><td>Click <b>Approve</b>.</td><td>A <b>different</b> payroll user</td><td>10. Payroll Processing</td></tr>
+<tr><td>8</td><td>Download the <b>Bank Advice File</b> and upload it in your bank's portal.</td><td>Payroll</td><td>10. Payroll Processing</td></tr>
+<tr><td>9</td><td>After the bank pays, click <b>Mark Disbursed</b> and enter the bank reference.</td><td>Not the approver</td><td>10. Payroll Processing</td></tr>
+<tr><td>10</td><td>Send payslips (email / SMS / WhatsApp), download FBR, EOBI and social-security files, export the accounting journal.</td><td>Payroll</td><td>10. Payroll Processing</td></tr>
+<tr><td>11</td><td>When tax is deposited with FBR, record the CPR number.</td><td>Payroll / finance</td><td>10. Payroll Processing</td></tr>
+</table>
+
+<h2 id="loans"><span class="num">E2</span>Loans and salary advances — 8. Loans &amp; Advances</h2>
+<figure><img src="shots/50b-loan-apply.png"><figcaption><b>Apply for Loan / Advance.</b> The monthly deduction is shown before you submit.</figcaption></figure>
+<ol class="steps">
+  <li>Click <span class="ui">Apply for Loan/Advance</span>.</li>
+  <li>Choose the <span class="ui">Employee</span> and the <span class="ui">Type</span> (Salary Advance or Loan), type the <span class="ui">Amount (PKR)</span>, and move the slider to choose the number of monthly instalments (1–24).</li>
+  <li>Type the <span class="ui">Reason</span> and click <span class="ui">Submit Application</span>. It is saved as <b>Pending</b>.</li>
+  <li>The system records who entered the application. A <b>different</b> authorised person clicks <span class="ui">Approve &amp; Disburse</span> (or <span class="ui">Reject</span>). The loan becomes <b>Active</b>.</li>
+</ol>
+<ul>
+  <li>The person who entered the application cannot approve or reject it, and an employee cannot decide their own loan — they see <span class="msg">You entered this application. Another authorized user must approve or reject it.</span> (or <span class="msg">This is your own application…</span>).</li>
+  <li>Approving cannot change the amount or the number of instalments. If these are wrong, reject the application and enter a new one.</li>
+  <li>In the Lite edition (two-person checking switched off) one owner may enter and approve the same loan.</li>
+</ul>
+<ul>
+  <li>Each month the instalment is deducted in payroll. The balance goes down only when that month's payroll is marked <b>Disbursed</b>. When nothing remains, the loan becomes <b>Closed</b>.</li>
+  <li><b>After approval the loan's terms are fixed</b> — amount, instalments and monthly deduction cannot be edited. Repayment only moves forward when salary is disbursed; it is never wound back by editing the loan.</li>
+  <li>Each payslip records exactly <b>which loans</b> it deducted and how much. An instalment is never more than what is still owed (the last one is smaller if needed).</li>
+  <li>A loan approved <b>after</b> the end of a payroll month is not deducted in that month's payroll; the first instalment comes in the next month.</li>
+  <li>The cards show Repaid, Remaining instalments and a progress bar. Filter with the employee list and the Pending / Active / Closed / Rejected buttons.</li>
+</ul>
+<div class="box important"><span class="t">Important</span><p>Keep your company's own paperwork too (for example a signed loan form) before approving. If Submit does nothing, choose the employee again in the list and resubmit.</p></div>
+
+<h2 id="revisions"><span class="num">E3</span>Salary increases — 9. Salary Revisions</h2>
+<figure><img src="shots/51b-revision-new.png"><figcaption><b>Process Salary Revision.</b> The preview shows the increase in rupees and percent.</figcaption></figure>
+<ol class="steps">
+  <li>Click <span class="ui">Process Increment</span>.</li>
+  <li>Choose the <span class="ui">Employee</span> and <span class="ui">Revision Type</span> (Annual Increment, Promotion, Adjustment or Market Correction).</li>
+  <li>Type the <span class="ui">New Salary (PKR)</span> and the <span class="ui">Effective Date</span>, and the reason.</li>
+  <li>Click <span class="ui">Submit Revision for Approval</span>. It shows <b>DRAFT — NOT APPLIED</b>; pay has not changed yet.</li>
+  <li>A <b>different</b> person clicks <span class="ui">Approve &amp; Apply</span>. The salary now changes.</li>
+</ol>
+<p class="small">Every draft records who prepared it, and that person cannot approve it — this also applies to drafts created from performance reviews (section C4) and promotions (section C2). In the Lite edition one owner may do both.</p>
+<div class="box note"><span class="t">Good to know — back-dated increases</span><p>If the effective date is in a month already paid, the system works out the difference and creates an <b>Arrears</b> item for the current month. Each paid month is counted <b>once</b>. It appears in 10. Payroll Processing → One-time payroll adjustments and must be approved there before the next payroll.</p></div>
+<p class="small">To change an existing employee's salary, always use this page: the salary box on the employee's Edit Record form is read-only (full edition).</p>
+
+<h2 id="payroll"><span class="num">E4</span>Running payroll — 10. Payroll Processing</h2>
+<p>Payroll runs move through these stages:</p>
+<div class="flow"><span class="s">Draft</span><span class="a">→ approved by a second person →</span><span class="s">Approved</span><span class="a">→ bank file, then paid →</span><span class="s">Disbursed</span></div>
+<p>A Draft or Approved run can be <b>Cancelled</b> (with a reason). A Disbursed run can never be cancelled or deleted — corrections go into a later month.</p>
+
+<h3>Step 1 — Lock the attendance register</h3>
+<figure><img src="shots/52a-register-locked.png"><figcaption><b>September is locked</b> — the button now reads <b>Reopen Register (v1)</b>.</figcaption></figure>
+<ol class="steps">
+  <li>At the top right, choose the <b>month</b> and <b>year</b>.</li>
+  <li>Click <span class="ui">Lock Register</span>. You see <span class="msg">Attendance register locked. Integrity reference: …</span></li>
+</ol>
+<table>
+<tr><th>If you see</th><th>Do this</th></tr>
+<tr><td><span class="msg">Attendance period cannot be locked: N exception(s) require review.</span></td><td>Clear the waiting items in 7. Attendance (missing punch-outs, corrections, hand entries, weak matches).</td></tr>
+<tr><td><span class="msg">…because it contains no attendance records.</span></td><td>You chose the wrong month, or no punches were recorded.</td></tr>
+</table>
+<p><b>Need to correct a locked month?</b> Click <span class="ui">Reopen Register (vN)</span>, type the reason (at least 10 characters), make the corrections, then click <span class="ui">Lock Corrected Register</span>. A month cannot be reopened while a payroll run uses it (cancel the run first), and never after it has been paid.</p>
+
+<h3>Step 2 — One-time items (bonus, arrears, deductions)</h3>
+<ol class="steps">
+  <li>In <span class="ui">ONE-TIME PAYROLL ADJUSTMENTS</span>, choose the employee and type: Bonus, Commission, Arrears, Reimbursement, Deduction or Tax Adjustment.</li>
+  <li>Type the amount and reason. For bonus, commission and arrears, tick <span class="ui">Include in taxable salary</span> if it is taxable.</li>
+  <li>Click <span class="ui">Submit for approval</span>. Another payroll user clicks <span class="ui">Approve</span> or <span class="ui">Reject</span>.</li>
+</ol>
+<p>Many bonus, reward, commission or tip lines (for example a sales sheet) can be loaded in one go with <span class="ui">Import from Excel / CSV</span> — see section B6, part 4.</p>
+<p class="small">Each item is paid by one payroll run only. Items approved after the month's run are paid with a supplementary run (below). A one-off taxable bonus is taxed in the month it is paid — it is not treated as if it were repeated every month. A <b>Tax Adjustment</b> item counts towards the tax already deducted for the year.</p>
+
+<h3>Step 3 — Create the payroll run</h3>
+<figure><img src="shots/52b-runs-draft.png"><figcaption><b>A Draft run</b> under Historical Runs (left) and the Payroll Preview with each employee's figures (right).</figcaption></figure>
+<ol class="steps">
+  <li>Click <span class="ui">Run New Payroll Cycle</span>. The system first checks everything; if a check fails you get a clear message (see the table below). The button is disabled while it works, so a double click cannot create two runs. If the server refuses or the connection fails, the message is shown and no run appears on screen — the same applies to <span class="ui">Approve</span> and <span class="ui">Mark Disbursed</span>.</li>
+  <li>When it succeeds you see <span class="msg">Draft payroll created for N employees…</span> with total gross and net pay. Only Active and On-Leave employees are included.</li>
+  <li>Check the <b>Payroll Preview</b> table: gross, FBR tax, EOBI, social security, provident fund and net pay per person. Read any <b>material pay variance warning</b> (pay changed by 25% or more since last month).</li>
+  <li>Once the month has a payroll run (that is not cancelled), the Payroll Preview shows the <b>payslips saved by that run</b> — the same amounts that go into the bank file. Only staff who are not in that run are calculated live. (Earlier versions recalculated the preview, so it could disagree with the run.)</li>
+  <li>Click <span class="ui">View Slip</span> to open any employee's payslip.</li>
+</ol>
+<table>
+<tr><th>Payroll refused because…</th><th>Fix</th></tr>
+<tr><td><span class="msg">A payroll run already exists for this period.</span></td><td>Open the existing run instead (or cancel it first).</td></tr>
+<tr><td><span class="msg">statutory configuration is not valid for this period</span></td><td>Update the tax year and effective date in 1. Statutory Config (every July).</td></tr>
+<tr><td><span class="msg">lock the attendance register first</span></td><td>Do step 1 (again, if data changed after locking).</td></tr>
+<tr><td><span class="msg">There are N pending item(s) in "Needs Review"</span></td><td>Clear the review box in 7. Attendance.</td></tr>
+<tr><td><span class="msg">Payroll preflight failed with N critical issue(s)</span></td><td>Fix employee records: missing/invalid CNIC, duplicate CNIC, missing bank details, invalid IBAN, zero net pay, or pay below minimum wage.</td></tr>
+</table>
+
+<h3>Reading a payslip</h3>
+<figure><img src="shots/52e-payslip-urdu.png"><figcaption><b>Payslip</b> with <b>English + اردو</b> switched on.</figcaption></figure>
+<ul>
+  <li><b>Earnings components:</b> basic pay, house rent, medical, conveyance, overtime and any bonus or arrears.</li>
+  <li><b>Statutory deductions:</b> FBR income tax (with tax year, taxable income so far, tax already deducted and projected yearly income), EOBI, provident fund, loan recovery, absence and other deductions.</li>
+  <li><b>Net Take-home pay</b> at the bottom.</li>
+  <li>For an absence, or for someone who joins or leaves during the month, house rent, conveyance, medical and other allowances are reduced <b>in the same proportion as basic pay</b>.</li>
+  <li>Buttons: <span class="ui">English + اردو</span> (adds Urdu labels), <span class="ui">PDF</span> (downloads the payslip), <span class="ui">Print / Save as PDF</span>, <span class="ui">Close</span>.</li>
+</ul>
+
+<h3>Step 4 — Approval by a second person</h3>
+<ol class="steps">
+  <li>A different payroll user signs in, opens the month and checks the draft and a few payslips.</li>
+  <li>They click <span class="ui">Approve</span> on the run. (For the person who prepared it, the button is grey: <span class="msg">Prepared by you; another payroll officer must approve.</span>)</li>
+</ol>
+
+<h3>Step 5 — Bank file</h3>
+<figure><img src="shots/52h-bank-advice.png"><figcaption><b>Bank Advice Bulk Disbursal Document</b> — choose your bank's template and the value date.</figcaption></figure>
+<ol class="steps">
+  <li>On the approved run, click <span class="ui">Bank Advice File</span>.</li>
+  <li>Choose the <span class="ui">Bank file template</span> (✓ verified, ⚠ not yet verified) and the <span class="ui">Value date</span>.</li>
+  <li>Check the beneficiary list (name, IBAN, bank, amount) and the total.</li>
+  <li>Click <span class="ui">Download bank file</span>, then upload it in your bank's corporate portal and authorise it there.</li>
+</ol>
+<div class="box note"><span class="t">Cash and cheque salaries</span><p>If <b>Bank account not mandatory</b> is on (section B6), the bank file holds only bank-paid staff. Employees paid by cash or cheque are listed under the table; click <span class="ui">Download cash / cheque list</span> for a signature sheet.</p></div>
+<div class="box danger"><span class="t">Warning</span><p>The bank file is not a payment by itself — money moves only when you upload and authorise it in your bank's portal. Use only a template your bank has accepted. If any IBAN is invalid or an amount is zero, the file is blocked until you fix the employee record.</p></div>
+
+<h3>Step 6 — Mark as paid</h3>
+<ol class="steps">
+  <li>When the bank has paid, click <span class="ui">Mark Disbursed</span> and type the bank's transaction / reference number.</li>
+  <li>The run becomes <b>Disbursed</b>. Each employee gets a "Salary has been disbursed" notification, loan balances are reduced, and payslips appear in the mobile app.</li>
+</ol>
+<p class="small">The person who approved the run cannot mark it paid, and the bank file must be downloaded first.</p>
+<figure><img src="shots/52i-run-disbursed.png"><figcaption><b>A Disbursed run</b> with all the files and delivery buttons.</figcaption></figure>
+
+<h3>Step 7 — Payslips, returns and accounts</h3>
+<table>
+<tr><th style="width:30%">Button on the run</th><th>What it does</th></tr>
+<tr><td><span class="ui">Email payslips</span></td><td>Emails each employee a PDF payslip (bank account partly hidden). Already-sent payslips are skipped. Needs email to be set up on the server.</td></tr>
+<tr><td><span class="ui">SMS alert</span> / <span class="ui">WhatsApp alert</span></td><td>Sends a short English and Urdu message "your salary has been processed" (no amounts). Grey if not set up on the server; needs a mobile number like +923XXXXXXXXX.</td></tr>
+<tr><td><span class="ui">FBR withholding CSV</span></td><td>Monthly income-tax withholding file for FBR.</td></tr>
+<tr><td><span class="ui">EOBI return CSV</span> / <span class="ui">EOBI upload file</span></td><td>EOBI contributions (the upload file uses your EOBI template).</td></tr>
+<tr><td><span class="ui">Provincial social-security CSV</span> / <span class="ui">Social-security upload file</span></td><td>PESSI / SESSI etc. contributions.</td></tr>
+<tr><td><span class="ui">Accounting journal CSV</span></td><td>A balanced journal entry for your accounting software, using your chart of accounts (it also balances when there are late-arrival fines).</td></tr>
+<tr><td><span class="ui">Payment exceptions</span></td><td>Handle payments the bank returned (below).</td></tr>
+</table>
+<p class="small">Files show warnings for missing CNIC, EOBI or social-security numbers — fix those records before filing. Negative amounts in CSV files stay as numbers (for example -1500), so Excel can add them up.</p>
+
+<h3>Yearly and statutory reports</h3>
+<p>In <span class="ui">Statutory, finance &amp; off-cycle payroll</span>, set the <b>Tax year</b> and download: <span class="ui">PF ledger</span>, <span class="ui">Gratuity provision</span>, <span class="ui">Tax deposit reconciliation</span>, <span class="ui">Annual tax summary</span>, <span class="ui">Missing registrations</span> and <span class="ui">Tax vs annual liability</span>. To give an employee their yearly <b>salary tax certificate (section 149)</b>, choose them and click <span class="ui">Open certificate</span>, then print. Only approved and paid runs are counted.</p>
+<h3>Recording the FBR tax deposit (CPR)</h3>
+<ol class="steps">
+  <li>After paying the withheld tax to FBR, find the run under <span class="ui">FBR deposits pending reconciliation</span> and click <span class="ui">Record CPR</span>.</li>
+  <li>Type the CPR / PSID number, the amount deposited and the deposit date (YYYY-MM-DD).</li>
+</ol>
+
+<h3>Corrections after a month is paid</h3>
+<p>Paid months stay locked. Use <span class="ui">Retroactive attendance correction</span>: choose the paid payslip, type + or − days and the reason, and click <span class="ui">Raise</span>; or fix the employee record and click <span class="ui">Recalculate month &amp; raise difference</span>. This creates an arrears or deduction item in the current month for another payroll user to approve.</p>
+
+<h3>Bonuses after the month's run — supplementary payroll</h3>
+<p>Click <span class="ui">Run supplementary payroll for M/YYYY</span>. It pays one-time items approved after the regular run, taxed at the employee's top rate. Then approve, download the bank file and mark it paid as usual.</p>
+
+<h3>Final settlement payroll</h3>
+<p>Settlements processed in 11. Gratuity &amp; Settlement appear under <span class="ui">Approved settlements awaiting payroll</span>. Click <span class="ui">Create final settlement run</span> to pay one, with the year's tax recalculated and outstanding loans recovered. Then approve, bank file and mark paid as usual.</p>
+
+<h3>When the bank returns a payment</h3>
+<ol class="steps">
+  <li>On the paid run, click <span class="ui">Payment exceptions</span>.</li>
+  <li>Click <span class="ui">Mark failed</span> next to the employee and type the bank's reason.</li>
+  <li>Correct the employee's bank details in 3. Employee Directory.</li>
+  <li>Tick the failed rows and click <span class="ui">Download retry advice</span>; upload it to the bank.</li>
+  <li>After the bank pays, click <span class="ui">Record retry paid</span> and type the bank reference.</li>
+</ol>
+
+<h3>Cancelling a run</h3>
+<p>On a Draft or Approved run click <span class="ui">Cancel Run</span> and type the reason (at least 10 characters). Payslips are kept for audit; one-time items are released for the next run, and the register can be reopened. If the run had been approved, a <b>Reversal journal CSV</b> is offered for your accounts.</p>
+
+<h3>Checking against your old payroll (parallel run)</h3>
+<p>Before relying on the system alone, compare one month with your previous payroll: in <span class="ui">Parallel run against your current payroll</span> choose an approved run, upload your old payroll for the same month as a CSV file (employee code or CNIC, plus gross, tax, EOBI, PF, loan, deductions and net), review the Matched / Differences counts, download the <span class="ui">Difference report</span>, explain any differences and click <span class="ui">Record result on this run</span>.</p>
+
+<h2 id="gratuity"><span class="num">E5</span>Final settlements — 11. Gratuity &amp; Settlement</h2>
+<figure><img src="shots/53b-settlement-calc.png"><figcaption><b>Terminal Settlement Calculator.</b> Gratuity, leave encashment, notice pay and pending salary.</figcaption></figure>
+<p>Settlements are created automatically when a resignation or termination is approved in 12. Employee Lifecycle. You can also create one here:</p>
+<ol class="steps">
+  <li>Click <span class="ui">New Settlement</span>.</li>
+  <li>Choose the employee, <span class="ui">SEPARATION TYPE</span> and <span class="ui">LAST WORKING DATE</span>. Joining date, basic salary and years of service are shown.</li>
+  <li>Type <span class="ui">ENCASHABLE LEAVE DAYS</span>, <span class="ui">NOTICE PAY DAYS (OWED)</span> and <span class="ui">PENDING SALARY DAYS</span>.</li>
+  <li>Check the <b>Settlement Breakdown</b> and total, then click <span class="ui">Save Settlement</span>. It is <b>Pending</b>.</li>
+  <li>A second payroll user clicks <span class="ui">Process</span>.</li>
+  <li>Pay it either with a final settlement payroll run (section E4) or, after paying outside payroll, a third person clicks <span class="ui">Mark Paid</span>.</li>
+</ol>
+<p class="small">Gratuity follows your rules in 1. Statutory Config (minimum service, part-years, resignation percentage). Employees with less than the minimum service get no gratuity. A settlement <b>cannot be processed or paid while any company asset is still assigned</b> to the employee — mark the assets returned first (section C5). Years of service are counted from the employee's Date of Joining up to <b>and including</b> the last working day — someone who worked exactly 5 years gets 5 full years.</p>
+
+
+<div class="part"><div class="label">PART F</div><div class="title">The employee mobile app</div>
+<div class="lead">For employees. How to install the app, sign in, mark attendance when working away from the office, ask for leave and see your payslips. Managers can photocopy this part for staff.</div></div>
+
+<h2 id="mobile-install"><span class="num">F1</span>Installing and signing in</h2>
+<figure class="pair"><div><img src="shots/70-mobile-signin.png" style="max-height:105mm"></div><div><img src="shots/71-mobile-home.png" style="max-height:105mm"></div><figcaption style="flex-basis:100%"><b>Left:</b> sign-in. <b>Right:</b> the Home screen after signing in.</figcaption></figure>
+<ol class="steps">
+  <li>Your HR department gives you the app file (<b>Bin Ishaq HR Suite</b>). Open it on your Android phone and tap <b>Install</b>. If the phone warns about installing from this source, allow it for this file only (Settings → "Install unknown apps").</li>
+  <li>When asked, allow <b>Camera</b> and <b>Location</b> — they are needed for attendance.</li>
+  <li>Open the app. Type the <b>email</b> and <b>password</b> HR gave you and tap <span class="ui">Sign In to System</span>.</li>
+  <li>Tick <span class="ui">Remember me for 5 days</span> on your own phone so you do not have to sign in every time.</li>
+</ol>
+<p class="small">For your security, the app's data is not included in phone backups and is not copied when you move to a new phone. On a new phone, install the app and sign in again.</p>
+<div class="box important"><span class="t">Important</span><p>Your login must be <b>linked to your employee record</b>. If you see <span class="msg">Employee account is not linked</span>, ask HR to link it in User Management.</p></div>
+<div class="box tip"><span class="t">Tip — no Android phone? Use a web browser</span><p>You can also sign in at your company's web address in Chrome, Edge or another browser with the same email and password. Employees get the same self-service screens as in the app — today's status, attendance punch (when allowed), leave, payslips and notices — not the HR portal. There is also a <span class="ui">Change password</span> button (see "Changing your password" below).</p></div>
+<p>At the bottom are four tabs: <span class="ui">Home</span>, <span class="ui">Attend</span> (only on days you are allowed to punch from your phone), <span class="ui">Leave</span> and <span class="ui">Payslip</span>. <span class="ui">Logout</span> is at the top right. On Home, the <b>Today's Status</b> card shows a ring of the hours worked today, a live clock and one big button for your next action (<span class="ui">Start Day</span> or <span class="ui">Finish Day</span>); below it are this month's Present / Late / Absent / Leave tiles, your leave days left, your latest payslip and notices.</p>
+
+<h3>Changing your password</h3>
+<p>On the self-service screens, click <span class="ui">Change password</span>, type your current password, then your new password (at least 12 characters) twice, and save. Your other signed-in phones and computers are signed out and must sign in again with the new password; a remembered device also asks for your verification code again.</p>
+
+<h2 id="mobile-home"><span class="num">F2</span>The Home screen</h2>
+<ul>
+  <li><b>Today's Status:</b> <i>Not Started</i>, <i>Day Active</i> or <i>Day Finished</i>.</li>
+  <li><b>Geofence:</b> <i>Verified in range</i> (your punch was inside the branch area), <i>Manager review</i> (outside the area, your manager will check), or <i>Verified when punching</i> (nothing checked yet today).</li>
+  <li><b>Leave Used</b> and <b>Leave Pending</b> this year.</li>
+  <li>If you are allowed to work outside today, a card shows your <b>Assigned Mobile Duty</b>, dates, location and instructions, and the big button on the Today's Status card marks your attendance.</li>
+</ul>
+
+<h2 id="mobile-attend"><span class="num">F3</span>Marking attendance from your phone</h2>
+<p>You can punch from your phone <b>only on days your manager or HR has assigned you mobile duty</b> (for example a client visit or work from home). On normal office days, use the kiosk at the entrance.</p>
+<figure class="pair"><div><img src="shots/72-mobile-attend.png" style="max-height:105mm"></div><div><img src="shots/72b-mobile-verify.png" style="max-height:105mm"></div><figcaption style="flex-basis:100%"><b>Left:</b> step 1, choose the action and type the reason. <b>Right:</b> step 2, verify your face; the GPS pill shows how accurate your location is. (Taken on a computer with a test camera; on your phone you will see yourself.)</figcaption></figure>
+<ol class="steps">
+  <li>Tap <span class="ui">Attend</span> (or the big <span class="ui">Start Day</span> / <span class="ui">Finish Day</span> button on Home). The steps at the top show where you are.</li>
+  <li>Choose what you are doing:
+    <ul>
+      <li><span class="ui">Start Day</span> and <span class="ui">Finish Day</span> — once each per day.</li>
+      <li><span class="ui">Check In</span> and <span class="ui">Check Out</span> — for each client or site you visit (if your duty allows visits). For Check In, type the client or location name.</li>
+    </ul></li>
+  <li>Type the reason or details in the box marked <b>*</b> (for example "Started HR audit at client office").</li>
+  <li>Tap <span class="ui">Continue to verification</span> at the bottom. The front camera starts only now.</li>
+  <li>Hold the phone at face height with your whole face inside the oval, in good light. Tap <span class="ui">Verify Face &amp; …</span> (or simply hold still — it starts by itself). You can use the phone's fingerprint instead with <span class="ui">Biometric</span>.</li>
+  <li>Follow the instructions: <i>Turn your head LEFT</i> / <i>RIGHT</i>, <i>Return to center</i>. Move only your head, not the phone.</li>
+  <li>The phone then takes your GPS location (it must be accurate to within 100 metres — stand near a window or outdoors if needed).</li>
+  <li>You see <b>Attendance Recorded!</b> with the time, method and location. Tap <span class="ui">Record Next Action</span> or <span class="ui">Back to Home</span>.</li>
+</ol>
+<h3>Forgot to punch? Ask for a correction</h3>
+<figure class="phone"><img src="shots/73-mobile-regularize.png"><figcaption><b>Missed Punch? Regularize</b> — opens from the Attend tab.</figcaption></figure>
+<ol class="steps">
+  <li>On the Attend tab, tap <span class="ui">Missed Punch? Regularize</span>. A form slides up from the bottom.</li>
+  <li>Choose the date and describe what happened (at least 10 characters).</li>
+  <li>Optionally attach proof — a gate pass, client sign-off or ticket (photo or PDF, up to 10 MB).</li>
+  <li>Tap <span class="ui">File Regularization</span>. Your line manager reviews it.</li>
+</ol>
+<p class="small">If you do not have the Attend tab, ask your manager or HR to raise the correction for you.</p>
+<h3>Problems marking attendance</h3>
+<table>
+<tr><th>Message</th><th>What to do</th></tr>
+<tr><td><span class="msg">Mobile attendance is not authorized for today.</span></td><td>You have no mobile duty today — use the office kiosk, or ask your manager.</td></tr>
+<tr><td><span class="msg">Face does not match the signed-in employee.</span></td><td>Only you can punch on your own account. Good light, face fully inside the oval.</td></tr>
+<tr><td><span class="msg">Secure face enrollment is required…</span></td><td>HR must enroll your face first (section D2).</td></tr>
+<tr><td><span class="msg">GPS accuracy is … m. Move to an open area…</span></td><td>Turn on location, go near a window or outdoors, try again.</td></tr>
+<tr><td><span class="msg">Camera access denied…</span></td><td>Allow the camera for the app in your phone settings.</td></tr>
+<tr><td><span class="msg">The phone or face moved too far…</span></td><td>Hold the phone still; turn only your head.</td></tr>
+<tr><td><span class="msg">Duplicate punch ignored…</span></td><td>You punched less than 2 minutes ago — nothing more to do.</td></tr>
+<tr><td><span class="msg">Check out from the active visit before…</span></td><td>Tap Check Out for your current client first.</td></tr>
+</table>
+
+<h2 id="mobile-leave"><span class="num">F4</span>Asking for leave</h2>
+<figure class="phone"><img src="shots/74-mobile-leave.png"><figcaption><b>Leave</b> — a ring per leave type shows the days left; your requests are listed below with their status.</figcaption></figure>
+<ol class="steps">
+  <li>Tap <span class="ui">Leave</span>. <b>My leave summary</b> shows days left for Casual, Sick and Annual leave.</li>
+  <li>Tap <span class="ui">Apply for leave</span>. A form slides up. Choose the <span class="ui">Leave type</span>: Casual, Sick / Medical, Annual or Unpaid.</li>
+  <li>Choose the <span class="ui">FROM</span> and <span class="ui">TO</span> dates and type the reason.</li>
+  <li>Tap <span class="ui">Submit Leave Request</span>. HR or your manager will approve or reject it, and you will be notified.</li>
+</ol>
+<p class="small">If you do not have enough days left, apply for the extra days as Unpaid leave. Hajj, maternity and paternity leave are arranged with HR using paper forms.</p>
+
+<h2 id="mobile-payslip"><span class="num">F5</span>Your payslips</h2>
+<figure class="pair"><div><img src="shots/75-mobile-payslip.png" style="max-height:105mm"></div><div><img src="shots/76-mobile-payslip-urdu.png" style="max-height:105mm"></div><figcaption style="flex-basis:100%"><b>My Payslips</b> in English (left) and Urdu (right).</figcaption></figure>
+<ol class="steps">
+  <li>Tap <span class="ui">Payslip</span>. Your latest payslip appears after the company has paid salaries for that month.</li>
+  <li>If there are several, tap the month in <b>Choose pay period</b>. Net pay is shown large at the top, then earnings and deductions.</li>
+  <li>Tap <span class="ui">اردو</span> to read it in Urdu (tap <span class="ui">English</span> to switch back).</li>
+  <li>Tap <span class="ui">Download PDF</span> to save it (the PDF is in English), or <span class="ui">Share PDF</span> to send it, where your phone supports it.</li>
+</ol>
+
+
+<div class="part"><div class="label">PART G</div><div class="title">Attendance kiosks</div>
+<div class="lead">Setting up the Windows attendance kiosk at your entrance, using it every day, and using an Android tablet or phone as a kiosk. For administrators and the staff who look after the kiosk.</div></div>
+
+<h2 id="kiosk-install"><span class="num">G1</span>Installing the Windows kiosk</h2>
+<p>You need a Windows 10 or 11 PC with a webcam and/or a USB fingerprint reader (DigitalPersona U.are.U 4500 or SecuGen Hamster Pro), and an internet connection.</p>
+<ol class="steps">
+  <li>Run the installer <b>Bin Ishaq Attendance Kiosk Setup 1.0.x.exe</b> given by your IT person. Choose the install folder and finish. Desktop and Start-menu shortcuts are created.</li>
+  <li>The kiosk starts by itself every time Windows starts. Only one copy runs at a time.</li>
+  <li>Set the PC's <b>date, time and time zone</b> correctly: Windows Settings → Time &amp; language → time zone <b>(UTC+05:00) Islamabad, Karachi</b>, with <b>Set time automatically</b> on. The server checks the kiosk's clock (section G5).</li>
+  <li>To <b>update</b> to a newer version, just run the newer installer. It closes the running kiosk automatically; punches waiting to be sent are kept. (Version numbers go up with every release — 1.0.1, 1.0.2…; the current version is shown in Settings.)</li>
+</ol>
+<div class="box tip"><span class="t">Tip — first update from version 0.0.0</span><p>If updating from the very first version (0.0.0) fails, uninstall "Bin Ishaq Attendance Kiosk 0.0.0" from Windows Settings → Apps, then run the new installer. Your kiosk settings and waiting punches are kept.</p></div>
+
+<h2 id="kiosk-screen"><span class="num">G2</span>The kiosk screen</h2>
+<figure><img src="shots/80-kiosk-fingerprint.png"><figcaption><b>The kiosk main screen</b> on the Fingerprint tab.</figcaption></figure>
+<table>
+<tr><th style="width:27%">Area</th><th>What it shows</th></tr>
+<tr><td>Top bar</td><td>Branch, location and terminal ID; the punch method tabs (<span class="ui">Fingerprint</span>, <span class="ui">Camera</span>, and <span class="ui">Employee Code</span> only if enabled); status lights; clock; Settings (gear) and <span class="ui">Exit</span>.</td></tr>
+<tr><td>Status lights</td><td><b>FP Bridge</b> — green when the fingerprint reader program runs. <b>Online</b> — green after a successful sync, red when the server cannot be reached. <b>Synced</b> — amber when punches are waiting to be sent.</td></tr>
+<tr><td>Numbers bar</td><td>Punched in, punched out, active employees, pending sync, last sync time and the <span class="ui">Sync</span> button.</td></tr>
+<tr><td>Left panel</td><td>Employee code box (optional) with keypad, and the punch button.</td></tr>
+<tr><td>Centre</td><td>Camera view or result card; below it the last 10 punches.</td></tr>
+<tr><td>Right panel</td><td>Employee directory with search (tap a person to fill their code) and recent events.</td></tr>
+</table>
+<p>Keyboard shortcuts: <span class="kbd">F2</span> Fingerprint, <span class="kbd">F3</span> Camera, <span class="kbd">F5</span> Sync, <span class="kbd">Esc</span> closes Settings.</p>
+<div class="box note"><span class="t">Good to know — the kiosk window is locked</span><p>The kiosk has no menu, and reload, developer tools, <span class="kbd">Alt</span>+<span class="kbd">F4</span> and other Windows shortcuts do nothing. It cannot go to other web pages or open new windows. It closes only through <span class="ui">Exit</span> (with the admin PIN) or when Windows shuts down or logs off. (For your IT person: developer tools can be switched on only by starting the kiosk with <b>KIOSK_DEVTOOLS=1</b>.)</p></div>
+
+<h3>The admin PIN</h3>
+<ol class="steps">
+  <li>The first time anyone opens <b>Settings</b> (the gear), the kiosk asks you to <b>Set the admin PIN</b>: type 6 to 12 digits twice. A simple pattern such as 111111 or 123456 is refused.</li>
+  <li>Write the PIN down and keep it safe, away from employees. Only the people who look after the kiosk should know it.</li>
+  <li>From then on the PIN is asked for before you can open or save <b>Settings</b>, <b>Exit</b> the kiosk, <b>Clear Local Cache</b>, register the kiosk or <b>Remove device key</b>, and test an IP camera.</li>
+  <li>To change it, open Settings and click <span class="ui">Change PIN</span> (under <b>Admin PIN</b>), then type the new PIN twice.</li>
+</ol>
+<ul>
+  <li>After <b>5 wrong PINs</b> the kiosk refuses PINs for 30 seconds; each further failure doubles the wait, up to 15 minutes. Restarting the PC does not remove the wait.</li>
+  <li>The admin session ends after <b>5 minutes without activity</b> or when Settings is closed. You then see <span class="msg">ADMIN PIN REQUIRED</span> and enter the PIN again.</li>
+  <li>If the PIN is forgotten, ask your IT person — it cannot be read back from the kiosk.</li>
+</ul>
+
+<h2 id="kiosk-register"><span class="num">G3</span>First start: register the kiosk and choose its branch</h2>
+<figure><img src="shots/87-kiosk-register.png"><figcaption><b>Kiosk Settings — not registered yet.</b> Sign in once with the Kiosk Terminal account.</figcaption></figure>
+<ol class="steps">
+  <li>An administrator creates a login with role <b>Kiosk Terminal</b> (section B5).</li>
+  <li>On the kiosk, click the <b>gear</b> (Settings). The first time, set the admin PIN (see above); after that, enter it.</li>
+  <li>Under <span class="ui">SERVER REGISTRATION</span>, type the kiosk account's email (or username) and password, and click <span class="ui">Register this kiosk</span>. The password is used once and not stored; the PC receives its own secret key.</li>
+  <li>The line turns green: <span class="msg">Registered as "…" on … with …</span>, and the kiosk downloads employees.</li>
+  <li>Under <span class="ui">TERMINAL CONFIGURATION</span>, set the <span class="ui">TERMINAL ID</span> (for example KIOSK-WIN-01), <span class="ui">LOCATION / DESCRIPTION</span> (for example Main Gate) and — required — the <span class="ui">ASSIGNED BRANCH</span>. The kiosk keeps only that branch's employees.</li>
+  <li>Click <span class="ui">Save Settings</span>.</li>
+</ol>
+<figure><img src="shots/83-kiosk-settings.png"><figcaption><b>Kiosk Settings — registered.</b> <b>Remove device key</b> disconnects this PC from the server.</figcaption></figure>
+<h3>Punch options</h3>
+<figure><img src="shots/84-kiosk-settings-options.png"><figcaption><b>Punch options.</b></figcaption></figure>
+<table>
+<tr><th style="width:40%">Option</th><th>Meaning</th></tr>
+<tr><td>Enable code-only attendance tab <b>HIGH RISK</b></td><td>Lets people punch by typing an employee code with no face or fingerprint. Anyone could punch for someone else — keep it <b>off</b> except as a short emergency fallback. These punches are recorded as <b>RFID/code</b> punches, never as fingerprint or face.</td></tr>
+<tr><td>Require employee code before fingerprint scan</td><td>Employees type their code, then scan their finger (extra safety).</td></tr>
+<tr><td>Automatically verify and punch by face</td><td>The face check starts by itself when one face stays in the oval. Recommended on.</td></tr>
+<tr><td>Enable kiosk fullscreen mode on startup</td><td>Fills the whole screen at start-up.</td></tr>
+<tr><td>Allow Multi-Face walk-through mode <b>PASSIVE LIVE CHECK</b></td><td><b>Off by default.</b> When on, the Camera tab also offers Multi-Face Stream, which recognises several people walking past. Instead of the head-turn check it uses a <b>passive live check</b>: each face must <b>blink</b>, must <b>not be shown on a phone, screen or printed photo</b>, and must have <b>its own head and shoulders</b> in view. A face shown on a phone or screen is refused and HR gets a high-priority notification. A video of a person blinking can still pass, so the 1-on-1 check stays the strictest.</td></tr>
+<tr><td>Allow unverified fingerprint bridge</td><td>Keep <b>off</b>. Only for an older URU4500Bridge.exe, or one running as a Windows service, that cannot prove it was started by this kiosk (see section G6). Not recommended.</td></tr>
+<tr><td>IP camera URL</td><td>Optional. For live face punching use an <b>rtsp://</b> address (needs FFmpeg on the kiosk PC). Hikvision: <span class="ui">rtsp://CAMERA-IP:554/Streaming/Channels/101</span> (main stream). Mount the camera at head height with people passing <b>3–4 m</b> away and set <b>Zoom 2–3</b>, so each face is at least about 60 pixels wide. A snapshot (…/picture) address only attaches a photo.</td></tr>
+</table>
+<p>The footer has <span class="ui">Check Biometric Driver Host</span> and <span class="ui">Test Scanner</span> (tests the fingerprint reader without recording attendance). Further down, <b>Sync Target</b> shows the <b>Kiosk version</b> and server address.</p>
+<div class="box danger"><span class="t">Warning — Clear Local Cache</span><p>The <b>Danger Zone</b> button <span class="ui">Clear Local Cache</span> permanently deletes punches stored on this PC that have not been sent yet. Use it only when your IT person asks, and after a successful Sync. It needs the admin PIN.</p></div>
+<h3>Server address</h3>
+<ul>
+  <li><b>http://</b> (without the "s") is accepted only for an IP address, for example <b>http://192.168.1.10:8080</b>, or for localhost.</li>
+  <li>A server <b>name</b> such as <b>HEADOFFICE</b> or <b>hr.local</b> needs <b>https://</b>. On a Windows server, your IT person runs <b>Enable-Https.ps1</b> and installs its certificate (CA) on the kiosk PC — see the Windows Server guide. Otherwise you see <span class="msg">Server address must use https…</span>.</li>
+  <li>If you type a name without http:// or https://, the kiosk uses https://.</li>
+  <li>Setup codes created on a Windows server that runs on plain http already contain the server's IP address, so they work without extra steps.</li>
+</ul>
+
+<h2 id="kiosk-punch"><span class="num">G4</span>Punching in and out at the kiosk</h2>
+<h3>With a fingerprint</h3>
+<ol class="steps">
+  <li>On the <span class="ui">Fingerprint</span> tab, (optionally) type your code.</li>
+  <li>Place the enrolled finger flat on the reader (or press <span class="ui">SCAN FINGERPRINT</span>).</li>
+  <li>The result card shows your name and <b>Punch In Recorded</b> or <b>Punch Out Recorded</b>.</li>
+</ol>
+<h3>With your face — one at a time (1-on-1 Challenge, the normal way)</h3>
+<p>This is the default face mode: one person at a time, with the head-turn ("liveness") check. See the steps further below.</p>
+<h3>With your face — several people at once (Multi-Face Stream, only if switched on)</h3>
+<div class="box important"><span class="t">Important — off unless an administrator allows it</span><p>Multi-Face Stream appears only after <b>Allow Multi-Face walk-through mode</b> is switched on in Settings. Each face must blink once while it is in view; a face shown on a phone, screen or printed photo is refused, nothing is recorded and HR is notified (the photo stays on the kiosk, in its event log).</p></div>
+<figure><img src="shots/81-kiosk-camera-multi.png"><figcaption><b>Camera tab, Multi-Face Stream.</b> Each face gets a box with a name and status. (The picture was taken without a webcam.)</figcaption></figure>
+<ol class="steps">
+  <li>On the <span class="ui">Camera</span> tab choose <span class="ui">Multi-Face Stream (Boxes)</span>.</li>
+  <li>Walk up and look at the camera for a moment. Each face gets a box; when recognised it shows your name and <b>PUNCHED IN · time</b> or <b>PUNCHED OUT · time</b>.</li>
+</ol>
+<table>
+<tr><th>Label on the face box</th><th>Meaning</th></tr>
+<tr><td>Aligning face… / Verifying 1/3…</td><td>Hold still, looking at the camera.</td></tr>
+<tr><td>PUNCHED IN / PUNCHED OUT · time (green)</td><td>Done.</td></tr>
+<tr><td>Already Recorded (blue)</td><td>You punched in the last few minutes; nothing more to do.</td></tr>
+<tr><td>Face not enrolled · See HR</td><td>Your face is not enrolled (or must be enrolled again). See HR.</td></tr>
+<tr><td>Ambiguous · Enter Code</td><td>Your face looks too similar to someone else's. Type your employee code, then look at the camera.</td></tr>
+<tr><td>Not recognized</td><td>No match, or the face matched someone already shown on screen. Step forward one at a time.</td></tr>
+<tr><td>Look at camera · Hold still</td><td>Face turned away, too small or moving.</td></tr>
+<tr><td>Blink to confirm</td><td>Look at the camera and blink once. The kiosk punches only a face it has seen blink.</td></tr>
+<tr><td>Face the camera</td><td>The kiosk could not confirm a real person (for example a phone or photo near the face, or the shoulders hidden behind someone). Step forward on your own and face the camera.</td></tr>
+<tr><td>Sync kiosk in Settings</td><td>The kiosk has no employee data. Press Sync or register it.</td></tr>
+</table>
+<h3>1-on-1 Challenge — step by step</h3>
+<figure><img src="shots/82-kiosk-camera-single.png"><figcaption><b>1-on-1 Challenge (Oval)</b> with the head-turn liveness steps.</figcaption></figure>
+<ol class="steps">
+  <li>On the <span class="ui">Camera</span> tab, <span class="ui">1-on-1 Challenge (Oval)</span> is selected by default. Only one person should be in front of the camera.</li>
+  <li>Put your face inside the oval and hold still (or press <span class="ui">CAPTURE &amp; PUNCH</span>).</li>
+  <li>Follow the prompts: <i>Center your face</i> → <i>Turn LEFT</i> → <i>Return to center</i> → <i>Turn RIGHT</i> → <i>Live person verified</i>. A photo is saved as evidence.</li>
+</ol>
+<h3>Choosing a reason when you go out</h3>
+<p>When you punch while already IN, the kiosk asks <span class="ui">Select Checkout Reason</span>. Tap one (or press its number):</p>
+<table>
+<tr><th style="width:45%">Short break — your next punch is a <b>return</b></th><th>Ends your day</th></tr>
+<tr><td>2 Lunch Break · 3 Tea Break · 4 Official Duty · 5 Client Meeting · 6 Site Visit · 7 Personal Work · 8 Medical Appointment · 12 Prayer</td><td>1 End of Shift · 9 Emergency Leave · 10 Half-Day Leave · 11 Sick Leave</td></tr>
+</table>
+<p class="small">After a day-ending reason, punching again shows <span class="msg">Attendance is already completed today…</span>. Ask HR if it needs correcting.</p>
+<div class="box note"><span class="t">Good to know — night shifts, Fridays and Ramadan</span><p>If your shift runs past midnight, your punch-out after midnight closes the shift you started the evening before. Punches between midnight and 5 AM get the correct date. The kiosk also uses your Friday and Ramadan timings when HR has set them on your record.</p></div>
+<p class="small">Punches made by typing an employee code are recorded as <b>RFID/code</b> punches, never as fingerprint or face punches.</p>
+<h3>Staff from another branch</h3>
+<p>Use the <span class="ui">Camera</span> tab, type your <b>complete</b> employee ID first, then complete the face check. This needs internet; fingerprint cannot be used for another branch.</p>
+
+<h2 id="kiosk-sync"><span class="num">G5</span>Internet problems, syncing and exiting</h2>
+<ul>
+  <li>Every punch is saved on the PC first and then sent to the server. If the internet is down, punches wait (<b>Pending Sync</b> above 0, <b>Synced</b> light amber) and are sent automatically every 5 minutes, or when you press <span class="ui">Sync</span>. The server accepts waiting punches up to 8 days old — fix internet problems quickly.</li>
+  <li>New employees, faces and fingerprints reach the kiosk at the next sync.</li>
+  <li>If the sync line says <span class="msg">Not registered — open Settings to register this kiosk</span>, register it again (section G3). This also happens if an administrator clicked <b>Disconnect</b>.</li>
+  <li><b>The server checks the kiosk's clock.</b> A punch is sent to HR for review (Needs Review) when the kiosk's clock is more than <b>10 minutes</b> wrong, or when a punch saved offline reaches the server more than <b>12 hours</b> late. Keep the PC's date, time and time zone correct (Pakistan time, set automatically — section G1) and fix internet problems quickly.</li>
+  <li>If HR has corrected someone's attendance for a day, the kiosk cannot overwrite that correction. It can still add the missing punch-out.</li>
+  <li>To close the kiosk, click <span class="ui">Exit</span>, enter the admin PIN and confirm <span class="ui">Exit Kiosk</span>. Attendance cannot be recorded until it is started again.</li>
+</ul>
+<figure><img src="shots/86-kiosk-exit.png" style="max-height:80mm"><figcaption><b>Exit attendance kiosk?</b> Nothing happens until you confirm.</figcaption></figure>
+
+<h2 id="kiosk-problems"><span class="num">G6</span>Kiosk problems and messages</h2>
+<table>
+<tr><th>Message</th><th>What to do</th></tr>
+<tr><td><span class="msg">Camera Is Busy</span></td><td>Close other programs using the webcam (Teams, Zoom, browser, the HR enrollment page) and try again.</td></tr>
+<tr><td><span class="msg">Camera Unavailable — permission was denied</span></td><td>Windows Settings → Privacy → Camera → allow desktop apps; restart the kiosk.</td></tr>
+<tr><td><span class="msg">More than one face detected…</span></td><td>1-on-1 mode needs exactly one person in view.</td></tr>
+<tr><td><span class="msg">Camera locked after repeated failures…</span></td><td>Wait 30 seconds or use the fingerprint.</td></tr>
+<tr><td><span class="msg">Please wait … seconds before punching again.</span></td><td>Punches less than 2 minutes apart are ignored.</td></tr>
+<tr><td><span class="msg">Fingerprint not recognized. Please try again.</span></td><td>Clean the reader and finger; press flat; use the enrolled finger.</td></tr>
+<tr><td><span class="msg">No fingerprint templates were found…</span></td><td>Press Sync; check registration; ask HR to enroll fingerprints.</td></tr>
+<tr><td><span class="msg">Fingerprint reader is unavailable.</span> / FP Bridge red</td><td>Reconnect the reader; click Check Biometric Driver Host in Settings. The kiosk starts its own fingerprint bridge (URU4500Bridge.exe) with a secret and checks it before use. An <b>older bridge installed as a Windows service</b> is refused: copy the new <b>URU4500Bridge.exe</b> from the kiosk package over the old one (or let the kiosk installer replace it). Only if that is impossible, switch on <b>Allow unverified fingerprint bridge</b> in Settings (not recommended).</td></tr>
+<tr><td><span class="msg">Enter admin PIN</span> / <span class="msg">Wrong PIN.</span></td><td>Settings, Exit, Clear Local Cache, registering or removing the device key and testing an IP camera need the admin PIN. After 5 wrong PINs, wait (30 seconds at first, up to 15 minutes).</td></tr>
+<tr><td><span class="msg">ADMIN PIN REQUIRED</span></td><td>The admin session ended (5 minutes idle, or Settings was closed). Enter the PIN again.</td></tr>
+<tr><td><span class="msg">Server address must use https…</span></td><td>Use https:// for a server name, or http:// with the server's IP address (section G3).</td></tr>
+<tr><td><span class="msg">That month is locked for payroll.</span></td><td>The punch is for a month already closed — HR must correct it as an adjustment.</td></tr>
+<tr><td><span class="msg">This employee account is terminated / suspended.</span></td><td>Contact HR.</td></tr>
+</table>
+
+<h2 id="tablet-kiosk"><span class="num">G7</span>Using an Android tablet or phone as a kiosk</h2>
+<ol class="steps">
+  <li>Install the mobile app on the tablet (section F1).</li>
+  <li>Sign in with a <b>Kiosk Terminal</b> account (not an employee's). The screen turns sideways and fills the whole screen in kiosk mode, opening straight on face recognition.</li>
+  <li>Tap the gear to open <b>Mobile Kiosk Settings</b>: set the Terminal ID, location and assigned branch (or company-wide), and whether to punch automatically when one face is centred. Tap <span class="ui">SAVE KIOSK SETTINGS</span>.</li>
+  <li>Employees stand in front of the camera. Choose <b>Multi-Face Stream</b> (walk-in, several people) or <b>1-on-1 Liveness</b> (one person, head-turn check). A success screen says <b>ACCESS GRANTED</b> and <i>Welcome … Check-In registered at …</i>.</li>
+  <li>To leave kiosk mode, open the gear and tap <span class="ui">LOG OFF / EXIT KIOSK</span>.</li>
+</ol>
+<p class="small">Buttons in the tablet settings: START / RETRY CAMERA, ANDROID CAMERA PERMISSION (opens the app permissions) and FLUSH LOCAL WEB CACHE (does not delete saved attendance).</p>
+<p class="small">The Android app does not allow its data to be backed up or copied to another phone. When a tablet is replaced, install the app on the new one and sign in again with the Kiosk Terminal account.</p>
+
+
+<div class="part"><div class="label">PART H</div><div class="title">Looking after your data</div>
+<div class="lead">Backups and restoring. For administrators only.</div></div>
+
+<h2 id="backup"><span class="num">H1</span>Data Backup</h2>
+<figure><img src="shots/60-backup.png"><figcaption><b>Database Backup &amp; Restore.</b></figcaption></figure>
+<h3>Make a backup (do this at least weekly, and before any big change)</h3>
+<ol class="steps">
+  <li>Open <span class="ui">Data Backup</span> (under SYSTEM).</li>
+  <li>Click <span class="ui">Backup All Data</span>. A file named <i>database-backup-…-full.json</i> is downloaded.</li>
+  <li>Store it somewhere safe and private (for example an encrypted company drive), because it contains salaries and CNICs.</li>
+</ol>
+<p>To back up only some lists, tick them in <b>Collections</b> (or use the Operational / All / None buttons) and click <span class="ui">Backup Selected Collections</span>.</p>
+<div class="box note"><span class="t">Good to know</span><p>This screen backs up the main lists (employees, attendance, leave, loans, payroll runs and so on). Your IT person should also keep full server backups of the database, which include everything (payslips, approval history, audit log).</p></div>
+<h3>Restore from a backup</h3>
+<ol class="steps">
+  <li>Click <span class="ui">Choose Backup File</span> and pick the backup file.</li>
+  <li>Tick the lists to restore. Tick <span class="ui">Merge backup without deleting current documents first</span> if you only want to add back missing items.</li>
+  <li>Type the word <b>RESTORE</b> in the confirmation box and click <span class="ui">Restore Backup</span>.</li>
+</ol>
+<div class="box danger"><span class="t">Warning — Clear and Delete buttons</span><p><span class="ui">Clear Operational Data</span> (type CLEANUP) and <span class="ui">Delete Selected Collections</span> (type DELETE) remove data permanently. A safety backup is taken first, but only use these with your IT person, for example when removing test data before going live. Payroll runs, payslips and approval records can never be deleted.</p></div>
+
+<div class="part"><div class="label">PART I</div><div class="title">Help &amp; answers</div>
+<div class="lead">Quick answers to common questions and problems, and the meaning of words used in this guide.</div></div>
+
+<h2 id="faq"><span class="num">I1</span>Frequently asked questions</h2>
+<h4>I changed a tax rate but payroll still uses the old one.</h4>
+<p>Rate changes are proposals until a second person approves them in 1. Statutory Config (section B1).</p>
+<h4>A worker has no bank account. Can I still pay them?</h4>
+<p>Yes, if an administrator switches on <b>Bank account not mandatory</b> in Company Options (section B6). Set the worker's Salary Payment Method to Cash or Cheque. They are left out of the bank file and appear on the cash / cheque list.</p>
+<h4>My sales team's commission is in Excel. Do I have to type it?</h4>
+<p>No. Use <span class="ui">Import from Excel / CSV</span> in 10. Payroll Processing (section B6, part 4). Download the template first.</p>
+<h4>The Approve button is grey.</h4>
+<p>You prepared this item, so someone else must approve it. Move the mouse over the button to read why.</p>
+<h4>Payroll says the register must be locked, but I locked it.</h4>
+<p>Something changed after locking (new attendance, leave, a holiday). Click Reopen Register, give the reason, check, and lock again.</p>
+<h4>An employee is missing from payroll.</h4>
+<p>Only Active and On-Leave employees are included. Check their status, and that their joining date is before the month ends.</p>
+<h4>An employee's tax looks wrong.</h4>
+<p>Check the tax slabs against the current FBR rates (rates typed as percentages, e.g. 11 for 11%; the built-in table is for Tax Year 2027, section B1), whether a surcharge rate is set, the tax year and effective date, the employee's prior-employer income and tax (for mid-year joiners), and their perquisites. Use the payslip's tax panel (taxable income so far, projected yearly income) to follow the calculation.</p>
+<h4>A kiosk does not recognise someone.</h4>
+<p>Check the face box label (section G4). Most often the face needs enrolling again (section D2), the kiosk needs a Sync, or the light is poor.</p>
+<h4>Two people were recognised as the same person.</h4>
+<p>This was a problem with the old face method and is fixed by the October 2026 upgrade. Make sure every kiosk runs version 1.0.2 or later and that every face has been enrolled again.</p>
+<h4>Nobody knows the kiosk's admin PIN.</h4>
+<p>The PIN cannot be read back and there is no reset button on the kiosk. Contact your IT person or your system supplier. Keep the PIN written down in a safe place to avoid this.</p>
+<h4>Many kiosk punches are waiting in Needs Review.</h4>
+<p>Check that the kiosk PC's clock and time zone are correct and its internet works (section G5). Multi-Face punches are no longer sent to review automatically (kiosk 1.0.46 and later); older kiosks still send every multi-face punch to review, so update them.</p>
+<h4>An employee cannot see the Attend tab in the app.</h4>
+<p>Phone attendance needs a mobile-duty assignment for that day (section D3). On normal days they use the kiosk.</p>
+<h4>An employee cannot see their payslip in the app.</h4>
+<p>Payslips appear only after the month's payroll is marked <b>Disbursed</b>, and only if their login is linked to their employee record.</p>
+<h4>Someone forgot their password.</h4>
+<p>An administrator resets it in User Management → Edit → Reset password, after confirming their identity (section B5). If you still know your password and just want a new one, change it yourself in My Security → Change password (section A5).</p>
+<h4>Someone lost the phone with their authenticator app.</h4>
+<p>Two administrators reset their MFA in User Management → MFA recovery requests (section B5). Then the person sets it up again.</p>
+<h4>How do I give a new employee a mobile login?</h4>
+<p>Add them in 3. Employee Directory, then in User Management create a login with role Employee and link it to their name (section B5).</p>
+<h4>Where do I change working hours, Ramadan or Friday timings?</h4>
+<p>On each employee's record (3. Employee Directory → Edit Record). Enter Ramadan dates every year.</p>
+<h4>We have an Optional holiday. Is everyone off?</h4>
+<p>No. Staff who want the day off apply for leave for it; everyone else works and is paid normally (section B4).</p>
+<h4>The Payroll Preview shows different figures from what I expected.</h4>
+<p>Once a month has a payroll run, the preview shows that run's saved payslips (the bank-file amounts). Changes made after the run do not appear until the run is cancelled and run again, or are paid as arrears in a later month.</p>
+<h4>A final settlement cannot be processed.</h4>
+<p>Check Asset Management: a settlement cannot be processed or paid while any asset is still assigned to the employee. Mark them returned first (section C5).</p>
+<h4>Can I import employees from Excel?</h4>
+<p>Not at present; employees are added one by one with Onboard Employee.</p>
+
+<h2 id="troubleshooting"><span class="num">I2</span>Common messages and what to do</h2>
+<table>
+<tr><th style="width:44%">Message</th><th>Meaning and action</th></tr>
+<tr><td><span class="msg">Your secure session expired. Please sign in again.</span></td><td>You were inactive too long. Sign in again.</td></tr>
+<tr><td><span class="msg">Access Denied</span></td><td>Your role does not include this page. Ask your administrator.</td></tr>
+<tr><td><span class="msg">Maker-checker control: …</span></td><td>You cannot approve your own work, or the item was already decided. Ask a colleague.</td></tr>
+<tr><td><span class="msg">Kindly fill in all required fields.</span></td><td>A required box (marked *) is empty.</td></tr>
+<tr><td><span class="msg">CNIC format must be valid (e.g. 42101-1234567-3)</span></td><td>Type the 13 CNIC digits.</td></tr>
+<tr><td><span class="msg">Mobile Contact must start with +923…</span></td><td>Type a Pakistani mobile number (for example 0321-4444444 or +92 321 4444444); it is tidied to +923XXXXXXXXX when you leave the box. Check that it has the right number of digits.</td></tr>
+<tr><td><span class="msg">Employee code must start with … (company prefix).</span></td><td>Tick Auto, or start the code with your company prefix.</td></tr>
+<tr><td><span class="msg">IBAN must be a 24-character Pakistan IBAN…</span></td><td>Copy the IBAN from the bank letter — PK + 22 characters. Spaces and small letters are fine.</td></tr>
+<tr><td><span class="msg">This IBAN is not valid: its check digits do not match…</span></td><td>One character is mistyped. Compare the IBAN with the bank letter character by character.</td></tr>
+<tr><td><span class="msg">CNIC … already belongs to …</span></td><td>Another employee already has this CNIC. Check the number, or open the other record.</td></tr>
+<tr><td><span class="msg">Approval blocked: … leave balance …</span></td><td>Not enough leave days. Record the extra as Unpaid leave.</td></tr>
+<tr><td><span class="msg">Attendance period cannot be locked: N exception(s) require review.</span></td><td>Clear the review box in 7. Attendance.</td></tr>
+<tr><td><span class="msg">Payroll refused: …</span></td><td>See the table in section E4, step 3.</td></tr>
+<tr><td><span class="msg">Configure a bank file template in Statutory Config first.</span></td><td>Set up your bank's file layout (section B1).</td></tr>
+<tr><td><span class="msg">Sync Warning</span> in the top bar</td><td>Some data did not load. Refresh the page; if it continues, tell your IT person.</td></tr>
+<tr><td><span class="msg">Allow pop-ups to open the printable document.</span></td><td>Allow pop-ups for this site in your browser, then click again.</td></tr>
+</table>
+
+<h2 id="routines"><span class="num">I3</span>Routines at a glance</h2>
+<h4>Every day</h4>
+<ul class="checklist"><li>Check the dashboard's Manager Approval Inbox and Compliance alerts.</li><li>Decide attendance corrections and leave requests.</li><li>Check that each kiosk's Online and Synced lights are green.</li></ul>
+<h4>Every month</h4>
+<ul class="checklist"><li>Follow the month-end checklist (section E1).</li><li>File FBR, EOBI and social-security returns; record the FBR CPR.</li><li>Make a backup (section H1).</li></ul>
+<h4>Every year</h4>
+<ul class="checklist"><li>Before July payroll: new tax year, tax slabs and rates — checked against the new Finance Act on the FBR website, proposed and approved (section B1).</li><li>Add next year's public holidays, including Eid dates when announced (section B4).</li><li>Update Ramadan dates on employee records.</li><li>Issue section 149 salary tax certificates (section E4).</li></ul>
+<h4>When people join or leave</h4>
+<ul class="checklist"><li>Joiner: add the employee, enroll face/fingerprint, create a mobile login if needed, complete the onboarding checklist.</li><li>Leaver: Trigger Exit → second-person approval → collect assets → process and pay the settlement → switch their login to Inactive.</li></ul>
+
+<h2 id="glossary"><span class="num">I4</span>Words used in this guide</h2>
+<table>
+<tr><th style="width:26%">Word</th><th>Meaning</th></tr>
+<tr><td>Approve / maker-checker</td><td>One person prepares a change, a different person checks and approves it.</td></tr>
+<tr><td>Attendance register</td><td>The day-by-day record of each employee for a month, used by payroll.</td></tr>
+<tr><td>Lock (certify) register</td><td>Freeze a month's attendance so payroll can use it and nobody can change it silently.</td></tr>
+<tr><td>Payroll run</td><td>The salary calculation for all employees for one month.</td></tr>
+<tr><td>Draft / Approved / Disbursed</td><td>A payroll run that is prepared / checked by a second person / actually paid.</td></tr>
+<tr><td>Bank advice / bank file</td><td>The list of salary payments uploaded to the bank's portal.</td></tr>
+<tr><td>Punch</td><td>Recording arrival (IN) or departure (OUT).</td></tr>
+<tr><td>Kiosk</td><td>A PC or tablet at the entrance where employees punch with face or fingerprint.</td></tr>
+<tr><td>Liveness check</td><td>Turning the head left and right so the system knows a real person is present, not a photo.</td></tr>
+<tr><td>Enroll</td><td>Saving someone's face or fingerprint so they can be recognised.</td></tr>
+<tr><td>Sync</td><td>The kiosk exchanging data with the server.</td></tr>
+<tr><td>Geofence</td><td>The area around a branch where phone punches count as on-site.</td></tr>
+<tr><td>Mobile duty</td><td>Permission for an employee to punch from their phone on given dates.</td></tr>
+<tr><td>Regularization</td><td>A request to correct a missed or wrong punch.</td></tr>
+<tr><td>MFA / two-step verification</td><td>Signing in with a password plus a 6-digit code from your phone or email.</td></tr>
+<tr><td>CNIC</td><td>Computerised National Identity Card number (13 digits).</td></tr>
+<tr><td>NTN</td><td>National Tax Number from FBR.</td></tr>
+<tr><td>IBAN</td><td>International bank account number — 24 characters starting with PK.</td></tr>
+<tr><td>EOBI</td><td>Employees' Old-Age Benefits Institution — pension contributions (employee 1%, employer 5% of the minimum wage, by default).</td></tr>
+<tr><td>PESSI / SESSI / provincial social security</td><td>Provincial employee social-security contributions (Punjab, Sindh, KP, Balochistan, ICT).</td></tr>
+<tr><td>FBR</td><td>Federal Board of Revenue — income tax.</td></tr>
+<tr><td>CPR / PSID</td><td>Payment receipt number for tax deposited with FBR.</td></tr>
+<tr><td>Section 149 certificate</td><td>The yearly certificate of salary and tax deducted, given to each employee.</td></tr>
+<tr><td>Gratuity</td><td>A lump sum paid when an employee leaves, based on years of service.</td></tr>
+<tr><td>Final settlement</td><td>Everything owed to a leaving employee: gratuity, leave encashment, notice pay, pending salary, minus loans.</td></tr>
+<tr><td>Arrears</td><td>Money owed for past months (for example a back-dated increase), paid in the current month.</td></tr>
+<tr><td>Provident fund (PF)</td><td>Savings fund; employee and employer each contribute a percentage of basic pay.</td></tr>
+<tr><td>Perquisite</td><td>A taxable benefit such as a company car or accommodation.</td></tr>
+</table>
+
+<div class="box note" style="margin-top:16pt"><span class="t">About this guide</span>
+<p>Edition 23-Nov-2026, written for the web portal, mobile app and kiosk version 1.0.2 and later. The screenshots show an imaginary company with made-up people and amounts. If a screen looks different from this guide, your system may be newer — ask your administrator for the latest edition.</p></div>
+</body>
+</html>

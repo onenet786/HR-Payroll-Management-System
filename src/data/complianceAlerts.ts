@@ -3,6 +3,7 @@ import type { EditionFeatures } from './edition';
 import { attendanceLocations, impossibleTravel } from './geofence';
 import { employeeProvince, establishmentRule, provincialPolicy } from './provincialCompliance';
 import { resolveWageBasis } from './masterData';
+import { paymentMethodOf } from './companyRules';
 
 export type ComplianceSeverity = 'Critical' | 'Warning' | 'Info';
 export type ComplianceCategory = 'Overtime' | 'Weekly rest' | 'Location' | 'Biometric' | 'Manual attendance' | 'Documents' | 'Registration' | 'Bank' | 'Minimum wage';
@@ -127,9 +128,13 @@ export function complianceAlerts(inputs: ComplianceInputs): ComplianceAlert[] {
     if (features?.socialSecurity !== false && !employee.socialSecurityNumber?.trim() && !employee.socialSecurityExemptionReason?.trim()) add('Warning', 'Registration', 'social-security', 'Provincial social-security registration is missing without a documented exemption reason.');
 
     const iban = (employee.iban || '').replace(/\s/g, '');
+    // Company Options "bank account not mandatory": cash and cheque employees need no bank account.
+    const companyOptions = config?.companyOptions || {};
+    const paidOtherwise = companyOptions.bankDetailsOptional && paymentMethodOf(employee, companyOptions, features?.bankPayroll !== false) !== 'Bank';
     if (!employee.bankAccountNumber?.trim() && !iban) {
-      if (features?.bankPayroll === false) add('Info', 'Bank', 'missing', 'No bank account recorded; salary is paid in cash.');
-      else add('Critical', 'Bank', 'missing', 'Bank account is missing.');
+      if (paidOtherwise) { /* paid in cash or by cheque by choice */ }
+      else if (features?.bankPayroll === false) add('Info', 'Bank', 'missing', 'No bank account recorded; salary is paid in cash.');
+      else add('Critical', 'Bank', 'missing', companyOptions.bankDetailsOptional ? 'Paid by bank, but the bank account is missing.' : 'Bank account is missing.');
     }
     else if (iban && !/^PK\d{2}[A-Z0-9]{20}$/i.test(iban)) add('Critical', 'Bank', 'iban', 'IBAN is not a valid 24-character Pakistan IBAN.');
     if ((employee.bankAccountNumber || iban) && !employee.bankVerifiedAt) add('Info', 'Bank', 'unverified', 'Bank account has not been verified against a cheque or bank letter.');

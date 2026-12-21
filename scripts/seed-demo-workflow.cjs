@@ -27,6 +27,80 @@ var import_bcryptjs = __toESM(require("bcryptjs"), 1);
 var import_dotenv = __toESM(require("dotenv"), 1);
 var import_pg = __toESM(require("pg"), 1);
 
+// src/data/masterCodes.ts
+var ascii = (value = "") => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+var words = (value = "") => ascii(value).match(/[A-Z0-9]+/g) ?? [];
+var compactToken = (value = "", max = 8) => words(value).join("").slice(0, max);
+var readableToken = (value = "", max = 6) => {
+  const parts = words(value);
+  if (parts.length > 1) return parts.map((part) => part[0]).join("").slice(0, max);
+  return (parts[0] ?? "").slice(0, max);
+};
+var recordToken = (record, max = 8) => compactToken(record?.code, max) || readableToken(record?.name, max);
+var companyCodeToken = (company) => compactToken(company?.code, 8) || readableToken(company?.name, 6);
+var normalizeManualMasterCode = (value = "") => (value || "").trim().toUpperCase();
+function nextUniqueMasterCode(base, records, currentId = "") {
+  if (!base) return "";
+  const used = new Set(records.filter((record) => record.id !== currentId && record.code).map((record) => normalizeManualMasterCode(record.code ?? "")));
+  if (!used.has(base)) return base;
+  let suffix = 2;
+  while (used.has(`${base}-${String(suffix).padStart(2, "0")}`)) suffix += 1;
+  return `${base}-${String(suffix).padStart(2, "0")}`;
+}
+function designationCodeBase(title, company, branch, department) {
+  const tokens = [companyCodeToken(company), recordToken(branch), recordToken(department), readableToken(title)];
+  return tokens.every(Boolean) ? tokens.join("-") : "";
+}
+function departmentCodeBase(name, company, branch) {
+  const tokens = [companyCodeToken(company), recordToken(branch), readableToken(name)];
+  return tokens.every(Boolean) ? tokens.join("-") : "";
+}
+function zoneCodeBase(name, company) {
+  const tokens = [companyCodeToken(company), "ZN", readableToken(name, 8)];
+  return tokens.every(Boolean) ? tokens.join("-") : "";
+}
+function ucTownCodeBase(name, zone) {
+  const child = ascii(name).replace(/^\s*(?:(?:UC|TOWN)\s*[-_./]*\s*)+/i, "");
+  const tokens = [words(zone?.code).join("-"), "UC", compactToken(child, 8)];
+  return tokens.every(Boolean) ? tokens.join("-") : "";
+}
+function wageTypeCodeBase(name, company) {
+  const tokens = [companyCodeToken(company), "WT", readableToken(name, 6)];
+  return tokens.every(Boolean) ? tokens.join("-") : "";
+}
+function generateMasterCode(kind, input, records, currentId = "") {
+  const base = kind === "department" ? departmentCodeBase(input.name, input.company, input.branch) : kind === "designation" ? designationCodeBase(input.title, input.company, input.branch, input.department) : kind === "zone" ? zoneCodeBase(input.name, input.company) : kind === "ucTown" ? ucTownCodeBase(input.name, input.zone) : wageTypeCodeBase(input.name, input.company);
+  return nextUniqueMasterCode(base, records, currentId);
+}
+var LEGAL_SUFFIXES = /\b(?:pvt|private|ltd|limited|llc|inc|corp|corporation|co|company|pk|pakistan|smc|plc)\b\.?/gi;
+function companyInitialsPrefix(name) {
+  const cleaned = (name || "").replace(/\(.*?\)/g, " ").replace(LEGAL_SUFFIXES, " ");
+  const parts = cleaned.replace(/([a-z0-9])([A-Z])/g, "$1 $2").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").split(/[^A-Za-z0-9]+/).filter(Boolean);
+  if (!parts.length) return "EMP";
+  let prefix = parts.map((part) => part[0]).join("").slice(0, 3);
+  const last = parts[parts.length - 1];
+  for (let index = 1; prefix.length < 3 && index < last.length; index += 1) prefix += last[index];
+  return prefix.toUpperCase().padEnd(3, "X");
+}
+
+// src/data/companyRules.ts
+var SALARY_PAYMENT_METHODS = ["Bank", "Cash", "Cheque"];
+var hasBankDetails = (employee) => Boolean(String(employee.bankName || "").trim() && String(employee.bankAccountNumber || "").trim());
+function paymentMethodOf(employee, options = {}, bankPayroll = true) {
+  if (!options.bankDetailsOptional) return bankPayroll || hasBankDetails(employee) ? "Bank" : "Cash";
+  if (employee.paymentMethod && SALARY_PAYMENT_METHODS.includes(employee.paymentMethod)) return employee.paymentMethod;
+  return hasBankDetails(employee) ? "Bank" : "Cash";
+}
+function splitPackage(gross, options = {}) {
+  const basic = gross * 0.5;
+  const percent = Number(options.medicalPercentOfBasic || 0);
+  if (!(percent > 0)) return { basic, houseRent: gross * 0.3, conveyance: gross * 0.1, medical: gross * 0.1 };
+  const medical = basic * percent / 100;
+  if (options.medicalKeepOtherAllowances) return { basic, houseRent: gross * 0.3, conveyance: gross * 0.1, medical };
+  const rest = Math.max(0, gross - basic - medical);
+  return { basic, houseRent: rest * 0.75, conveyance: rest * 0.25, medical };
+}
+
 // src/data/attendanceRules.ts
 var DEFAULT_SHIFT = {
   id: "default-day-shift",
@@ -171,11 +245,12 @@ function employedDuring(employee, periodStart, periodEnd) {
 }
 var storedRegisterOptions = (options) => ({
   ...options.noPunchDayStatus && { noPunchDayStatus: options.noPunchDayStatus },
-  ...options.offDaysBeforeLeave && { offDaysBeforeLeave: true }
+  ...options.offDaysBeforeLeave && { offDaysBeforeLeave: true },
+  holidayRules: 2
 });
 function buildAttendanceRegister(attendances, employees, leaves, holidays, month, year, options = {}) {
   const attendanceByEmployeeDay = new Map(attendances.filter((item) => item.date.startsWith(`${year}-${String(month).padStart(2, "0")}`)).map((item) => [`${item.employeeId}|${item.date}`, item]));
-  const holidayDates = holidayDatesForYear(holidays, year);
+  const holidayDates = options.legacyHolidayDates ? new Set(holidays.map((item) => item.date)) : holidayDatesForYear(holidays, year);
   const lastDay = new Date(year, month, 0).getDate();
   const eligible = employees.filter((employee) => employedDuring(employee, dayKey(year, month, 1), dayKey(year, month, lastDay)));
   return eligible.flatMap((employee) => Array.from({ length: lastDay }, (_, offset) => {
@@ -302,6 +377,7 @@ function policyShift(shift, branch, policy) {
 // src/data/payrollComponents.ts
 var PAYROLL_COMPONENTS = [
   { type: "Bonus", kind: "earning", source: "Manual", taxable: true },
+  { type: "Reward", kind: "earning", source: "Import", taxable: true },
   { type: "Commission", kind: "earning", source: "Import", taxable: true },
   { type: "Tip", kind: "earning", source: "Import", taxable: true },
   { type: "Arrears", kind: "earning", source: "Manual", taxable: true },
@@ -528,10 +604,11 @@ function computePayslipDetails(employee, month, year, attendances, leaves, statC
       otherAllowances = employee.otherAllowances ?? 0;
       basicComponent = baseContractSalary;
     } else {
-      basicComponent = baseContractSalary * 0.5;
-      houseRentAllowance = baseContractSalary * 0.3;
-      conveyanceAllowance = baseContractSalary * 0.1;
-      medicalAllowance = baseContractSalary * 0.1;
+      const parts = splitPackage(baseContractSalary, statConfigs.companyOptions);
+      basicComponent = parts.basic;
+      houseRentAllowance = parts.houseRent;
+      conveyanceAllowance = parts.conveyance;
+      medicalAllowance = parts.medical;
     }
     const deductionDivisor = absenceDeductionBasis === "Scheduled Working Days" ? Math.max(1, scheduledWorkingDays) : absenceDeductionBasis === "Fixed 30 Days" ? 30 : totalDaysInMonth;
     const monthlyPackage = basicComponent + houseRentAllowance + conveyanceAllowance + medicalAllowance + otherAllowances;
@@ -620,6 +697,7 @@ function computePayslipDetails(employee, month, year, attendances, leaves, statC
     bankName: employee.bankName,
     bankAccountNumber: employee.bankAccountNumber,
     iban: employee.iban,
+    ...statConfigs.companyOptions?.bankDetailsOptional ? { paymentMethod: paymentMethodOf(employee, statConfigs.companyOptions) } : {},
     totalDaysInMonth,
     daysPresent: presentDays,
     daysAbsent: absentDays,
@@ -711,7 +789,11 @@ function payrollPreflight(employees, draftPayslips, historicalPayslips, branches
     if (!/^\d{5}-\d{7}-\d$/.test(employee.cnic || "")) add("Critical", "INVALID_CNIC", "CNIC is missing or invalid.");
     const cnicMatches = duplicateCNICs.get(normalizeIdentity(employee.cnic)) || [];
     if (cnicMatches.length > 1) add("Critical", "DUPLICATE_CNIC", `CNIC is also assigned to ${cnicMatches.filter((item) => item.id !== employee.id).map((item) => item.fullName).join(", ")}. Resolve the duplicate before payroll.`);
-    if (!employee.bankName?.trim() || !employee.bankAccountNumber?.trim()) {
+    const companyOptions = statutoryConfig?.companyOptions || {};
+    if (companyOptions.bankDetailsOptional) {
+      const method = paymentMethodOf(employee, companyOptions, bankPayroll);
+      if (method === "Bank" && (!employee.bankName?.trim() || !employee.bankAccountNumber?.trim())) add("Critical", "MISSING_BANK", "Paid by bank, but the bank name or account number is missing. Enter them or change the payment method to Cash or Cheque.");
+    } else if (!employee.bankName?.trim() || !employee.bankAccountNumber?.trim()) {
       if (bankPayroll) add("Critical", "MISSING_BANK", "Bank name or account number is missing.");
       else add("Warning", "MISSING_BANK", "No bank account recorded; this salary will be paid in cash.");
     }
@@ -793,62 +875,6 @@ function calculateFinalSettlement(employee, separationType, separationDate, leav
     pendingSalaryAmount: 0,
     totalSettlementAmount: gratuityAmount + leaveEncashmentAmount + noticePayAmount
   };
-}
-
-// src/data/masterCodes.ts
-var ascii = (value = "") => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
-var words = (value = "") => ascii(value).match(/[A-Z0-9]+/g) ?? [];
-var compactToken = (value = "", max = 8) => words(value).join("").slice(0, max);
-var readableToken = (value = "", max = 6) => {
-  const parts = words(value);
-  if (parts.length > 1) return parts.map((part) => part[0]).join("").slice(0, max);
-  return (parts[0] ?? "").slice(0, max);
-};
-var recordToken = (record, max = 8) => compactToken(record?.code, max) || readableToken(record?.name, max);
-var companyCodeToken = (company) => compactToken(company?.code, 8) || readableToken(company?.name, 6);
-var normalizeManualMasterCode = (value = "") => (value || "").trim().toUpperCase();
-function nextUniqueMasterCode(base, records, currentId = "") {
-  if (!base) return "";
-  const used = new Set(records.filter((record) => record.id !== currentId && record.code).map((record) => normalizeManualMasterCode(record.code ?? "")));
-  if (!used.has(base)) return base;
-  let suffix = 2;
-  while (used.has(`${base}-${String(suffix).padStart(2, "0")}`)) suffix += 1;
-  return `${base}-${String(suffix).padStart(2, "0")}`;
-}
-function designationCodeBase(title, company, branch, department) {
-  const tokens = [companyCodeToken(company), recordToken(branch), recordToken(department), readableToken(title)];
-  return tokens.every(Boolean) ? tokens.join("-") : "";
-}
-function departmentCodeBase(name, company, branch) {
-  const tokens = [companyCodeToken(company), recordToken(branch), readableToken(name)];
-  return tokens.every(Boolean) ? tokens.join("-") : "";
-}
-function zoneCodeBase(name, company) {
-  const tokens = [companyCodeToken(company), "ZN", readableToken(name, 8)];
-  return tokens.every(Boolean) ? tokens.join("-") : "";
-}
-function ucTownCodeBase(name, zone) {
-  const child = ascii(name).replace(/^\s*(?:(?:UC|TOWN)\s*[-_./]*\s*)+/i, "");
-  const tokens = [words(zone?.code).join("-"), "UC", compactToken(child, 8)];
-  return tokens.every(Boolean) ? tokens.join("-") : "";
-}
-function wageTypeCodeBase(name, company) {
-  const tokens = [companyCodeToken(company), "WT", readableToken(name, 6)];
-  return tokens.every(Boolean) ? tokens.join("-") : "";
-}
-function generateMasterCode(kind, input, records, currentId = "") {
-  const base = kind === "department" ? departmentCodeBase(input.name, input.company, input.branch) : kind === "designation" ? designationCodeBase(input.title, input.company, input.branch, input.department) : kind === "zone" ? zoneCodeBase(input.name, input.company) : kind === "ucTown" ? ucTownCodeBase(input.name, input.zone) : wageTypeCodeBase(input.name, input.company);
-  return nextUniqueMasterCode(base, records, currentId);
-}
-var LEGAL_SUFFIXES = /\b(?:pvt|private|ltd|limited|llc|inc|corp|corporation|co|company|pk|pakistan|smc|plc)\b\.?/gi;
-function companyInitialsPrefix(name) {
-  const cleaned = (name || "").replace(/\(.*?\)/g, " ").replace(LEGAL_SUFFIXES, " ");
-  const parts = cleaned.replace(/([a-z0-9])([A-Z])/g, "$1 $2").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").split(/[^A-Za-z0-9]+/).filter(Boolean);
-  if (!parts.length) return "EMP";
-  let prefix = parts.map((part) => part[0]).join("").slice(0, 3);
-  const last = parts[parts.length - 1];
-  for (let index = 1; prefix.length < 3 && index < last.length; index += 1) prefix += last[index];
-  return prefix.toUpperCase().padEnd(3, "X");
 }
 
 // scripts/seed-demo-workflow.ts
